@@ -20,9 +20,10 @@
   .gauge .num{font-family:"Arial Narrow","Segoe UI",system-ui,sans-serif;font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
   .gauge .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffd9a0}
   #topright{top:calc(10px + env(safe-area-inset-top,0px));right:10px;display:flex;gap:8px;align-items:stretch;pointer-events:auto}
-  #kills{padding:8px 14px;text-align:center}
-  #kills .num{font-family:"Arial Narrow","Segoe UI",system-ui,sans-serif;font-size:30px;font-weight:700;line-height:1;color:#ffd166;font-variant-numeric:tabular-nums}
-  #kills .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffd9a0}
+  #kills,#missiles{padding:8px 14px;text-align:center}
+  #kills .num,#missiles .num{font-family:"Arial Narrow","Segoe UI",system-ui,sans-serif;font-size:30px;font-weight:700;line-height:1;color:#ffd166;font-variant-numeric:tabular-nums}
+  #kills .lab,#missiles .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffd9a0}
+  #missiles .num{color:#ff9d7a}
   .iconbtn{min-width:48px;min-height:48px;border-radius:10px;border:1px solid rgba(255,209,102,.35);background:rgba(10,18,36,.6);color:#ffe9c4;font-size:13px;font-weight:700;padding:6px 10px;backdrop-filter:blur(6px)}
   .iconbtn:active{background:rgba(255,154,60,.55)}
 
@@ -43,8 +44,22 @@
   #btnFire{width:72px;height:72px;font-size:15px;background:rgba(190,40,25,.65);border-color:rgba(255,180,120,.8)}
   #btnFire.on,#btnFire:active{background:rgba(255,80,40,.9)}
   #btnRoll{font-size:14px}
-  #crosshair{top:50%;left:50%;transform:translate(-50%,-50%);color:rgba(255,230,180,.9);font-size:26px;font-weight:300;text-shadow:0 1px 5px #000;display:none}
+  #btnMissile{font-size:13px;background:rgba(150,70,20,.65);border-color:rgba(255,190,120,.85)}
+  #btnMissile:active{background:rgba(255,140,50,.9)}
+  #btnMissile.ready{box-shadow:0 0 0 2px rgba(255,70,50,.85),0 0 18px rgba(255,70,50,.7)}
+  #crosshair{top:50%;left:50%;transform:translate(-50%,-50%);color:rgba(255,230,180,.9);font-size:26px;font-weight:300;text-shadow:0 1px 5px #000;display:none;transition:color .12s}
   body.playing #crosshair{display:block}
+  #crosshair.locking{color:#ffd166}
+  #crosshair.locked{color:#ff4632;font-weight:700}
+  #lockMarker{position:fixed;z-index:5;width:54px;height:54px;margin:-27px 0 0 -27px;border:2px solid rgba(255,209,102,.9);
+    border-radius:6px;pointer-events:none;display:none;box-shadow:0 0 12px rgba(0,0,0,.45) inset}
+  #lockMarker.locked{border-color:#ff4632;animation:lockPulse .45s ease-in-out infinite alternate}
+  #lockMarker span{position:absolute;left:50%;top:-20px;transform:translateX(-50%);font-size:11px;font-weight:800;
+    letter-spacing:.12em;color:#ffd166;text-shadow:0 1px 5px #000;white-space:nowrap}
+  #lockMarker.locked span{color:#ff6a55}
+  @keyframes lockPulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+  #toast{top:calc(50% + 44px);left:50%;transform:translateX(-50%);color:#ffe9c4;font-weight:700;font-size:15px;
+    text-shadow:0 1px 6px #000;display:none;white-space:nowrap}
   #hint{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     font-size:13px;color:#ffe9c4;text-shadow:0 1px 5px #000;white-space:nowrap;pointer-events:none}
   @media (max-width:560px){
@@ -52,10 +67,15 @@
     #gauges{gap:12px;padding:7px 11px}
     .gauge .num{font-size:23px}
     .gauge:nth-child(3){display:none}
-    #topright{flex-wrap:wrap;justify-content:flex-end;width:204px}
-    #kills{padding:7px 11px}#kills .num{font-size:23px}
-    .padbtn{width:50px;height:50px;font-size:19px}
-    #btnFire{width:64px;height:64px}
+    #topright{flex-wrap:wrap;justify-content:flex-end;width:248px}
+    #kills,#missiles{padding:7px 10px}#kills .num,#missiles .num{font-size:23px}
+    #controls{gap:4px;padding-left:6px;padding-right:6px}
+    .cluster{gap:4px}
+    .padbtn{width:44px;height:44px;font-size:17px}
+    .padbtn.small{width:38px;height:38px;font-size:15px}
+    #btnFire{width:60px;height:60px}
+    #btnMissile{font-size:11px}
+    #btnRoll{font-size:12px}
     .iconbtn{min-height:42px;padding:5px 9px;font-size:12.5px}
     #enemyGuide{top:calc(148px + env(safe-area-inset-top,0px))}
     .sheet{padding:16px 18px}
@@ -101,6 +121,7 @@
 
 <div class="hud" id="topright">
   <div class="plate" id="kills"><div class="num" id="killCount">0/10</div><div class="lab">inimigos</div></div>
+  <div class="plate" id="missiles"><div class="num" id="missileCount">6</div><div class="lab">mísseis</div></div>
   <button class="iconbtn" id="layersBtn" type="button">Camadas</button>
   <button class="iconbtn" id="soundBtn" type="button" aria-label="Ligar ou desligar o som">Som</button>
   <button class="iconbtn" id="pauseBtn" type="button" aria-label="Pausar ou continuar">Pausa</button>
@@ -108,20 +129,25 @@
 
 <div class="hud plate" id="enemyGuide"><span id="arrow">▲</span> Inimigo a <b id="enemyDist">—</b> m</div>
 <div class="hud" id="crosshair">+</div>
+<div id="lockMarker"><span id="lockLabel">TRAVANDO</span></div>
+<div class="hud" id="toast"></div>
 <div class="hud" id="warn">Cuidado: perto da água!</div>
-<div id="hint">Setas ou WASD pilotam e giram · Espaço atira · B faz giro completo · Shift acelera</div>
+<div id="hint">Esquerda/direita gira · inclinar + puxar o manche (↑/W) faz a curva · Q/E leme · Espaço metralhadora · M míssil com trava · B giro completo</div>
 
 <div id="controls">
   <div class="cluster">
-    <div><div class="cap">Virar</div><button class="padbtn" id="btnLeft" type="button" aria-label="Virar para a esquerda">◀</button></div>
-    <div><button class="padbtn" id="btnRight" type="button" aria-label="Virar para a direita">▶</button></div>
+    <div><div class="cap">Leme Q</div><button class="padbtn small" id="btnRudderLeft" type="button" aria-label="Leme para a esquerda, tecla Q">Q</button></div>
+    <div><div class="cap">Girar</div><button class="padbtn" id="btnLeft" type="button" aria-label="Girar o avião para a esquerda">◀</button></div>
+    <div><button class="padbtn" id="btnRight" type="button" aria-label="Girar o avião para a direita">▶</button></div>
+    <div><div class="cap">Leme E</div><button class="padbtn small" id="btnRudderRight" type="button" aria-label="Leme para a direita, tecla E">E</button></div>
   </div>
   <div class="cluster">
-    <div><div class="cap">Subir</div><button class="padbtn" id="btnUp" type="button" aria-label="Subir">▲</button></div>
-    <div><div class="cap">Descer</div><button class="padbtn" id="btnDown" type="button" aria-label="Descer">▼</button></div>
+    <div><div class="cap">Puxar</div><button class="padbtn" id="btnUp" type="button" aria-label="Puxar o manche, nariz para cima">▲</button></div>
+    <div><div class="cap">Empurrar</div><button class="padbtn" id="btnDown" type="button" aria-label="Empurrar o manche, nariz para baixo">▼</button></div>
   </div>
   <div class="cluster">
     <div><div class="cap">Giro</div><button class="padbtn" id="btnRoll" type="button" aria-label="Fazer um giro completo com o avião">Giro</button></div>
+    <div><div class="cap">Míssil</div><button class="padbtn" id="btnMissile" type="button" aria-label="Lançar míssil no alvo travado">Míssil</button></div>
     <div><div class="cap">Atirar</div><button class="padbtn" id="btnFire" type="button" aria-label="Atirar nos inimigos">Tiro</button></div>
   </div>
   <div class="cluster">
@@ -132,7 +158,7 @@
 
 <section class="sheet" id="startSheet">
   <h1>ÚLTIMO <span>VOO</span></h1>
-  <p>Um caça voando baixo sobre o mar, no fim de tarde. Derrube os <b>10 aviões inimigos</b> seguindo a seta no topo da tela. Mire com a cruz no meio da tela e atire com <b>Espaço</b> ou no botão <b>Tiro</b>.</p>
+  <p>Um caça voando baixo sobre o mar, no fim de tarde. Derrube os <b>10 aviões inimigos</b> seguindo a seta no topo da tela. Voo de verdade: <b>esquerda/direita só gira</b> o avião; para fazer a curva, <b>incline e puxe o manche</b> (seta para cima ou W). <b>Q/E</b> é o leme, o pedal da cauda. <b>Espaço</b> é a metralhadora; segure o inimigo na mira até <b>travar</b> e lance o <b>míssil</b> com <b>M</b> ou no botão Míssil.</p>
   <p class="long">É o teste que você pediu, Júnior: dá para ficar bonito assim, de graça, com Three.js no navegador. Toque em <b>Camadas</b> para desligar e ligar cada camada do vídeo — forma, material, luz, atmosfera, partículas e movimento — e ver o que cada uma faz.</p>
   <div class="row">
     <button class="bigbtn" id="startBtn" type="button">Decolar</button>
@@ -478,22 +504,84 @@ function explode(pos){
   ex.life=1;
 }
 
+/* mísseis teleguiados + fumaça */
+var missileBodyMat=new THREE.MeshStandardMaterial({color:0xd8dde2,roughness:0.35,metalness:0.45});
+var missileTipMat=new THREE.MeshStandardMaterial({color:0xc23a22,roughness:0.4,metalness:0.3});
+function makeMissile(){
+  var g=new THREE.Group();
+  var body=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,3.4,12),missileBodyMat);
+  body.rotation.x=Math.PI/2;g.add(body);
+  var nose=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.9,12),missileTipMat);
+  nose.rotation.x=-Math.PI/2;nose.position.z=-2.15;g.add(nose);
+  [0,Math.PI/2].forEach(function(a){
+    var fin=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.07,0.7),missileTipMat);
+    fin.position.z=1.45;fin.rotation.z=a;g.add(fin);
+  });
+  var flame=new THREE.Mesh(new THREE.ConeGeometry(0.2,1.6,12),
+    new THREE.MeshBasicMaterial({color:0xffa63d,transparent:true,opacity:0.95}));
+  flame.rotation.x=Math.PI/2;flame.position.z=2.5;g.add(flame);
+  var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xff9a3d,transparent:true,opacity:0.9,depthWrite:false}));
+  glow.scale.set(1.6,1.6,1);glow.position.z=1.9;g.add(glow);
+  g.visible=false;scene.add(g);
+  return g;
+}
+var missiles=[];
+for(var mii=0;mii<8;mii++)missiles.push({group:makeMissile(),vel:new THREE.Vector3(),target:null,life:0,smokeT:0,lastPos:new THREE.Vector3()});
+var smokePuffs=[];
+for(var spi=0;spi<70;spi++){
+  var puff=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xe8e2da,transparent:true,opacity:0,depthWrite:false}));
+  puff.visible=false;scene.add(puff);
+  smokePuffs.push({sprite:puff,life:0});
+}
+var smokeIdx=0;
+function spawnSmoke(pos){
+  var p=smokePuffs[smokeIdx++%smokePuffs.length];
+  p.sprite.position.copy(pos);
+  p.sprite.scale.set(1.1,1.1,1);
+  p.sprite.material.opacity=0.5;
+  p.sprite.visible=true;
+  p.life=1;
+}
+
 /* ---------- estado do jogo ---------- */
 var state={
   mode:'menu', /* menu | flying | paused | done */
   pos:new THREE.Vector3(0,62,0),yaw:0.35,pitch:0,roll:0,
+  /* orientação de verdade: quaternion nos eixos do avião (nariz -Z, asa direita +X, topo +Y) */
+  quat:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0.35,0,'YXZ')),
   speed:42,targetSpeed:42,steerX:0,steerY:0,
   kills:0,totalKills:10,elapsed:0,freeFlight:false,menuAngle:0,
-  barrelT:-1,barrelDir:1,barrelStart:0
+  barrelT:-1,barrelDir:1,
+  missileAmmo:6,missileMax:6,missileCooldown:0,missileReloadT:0,missileSide:1,
+  lockTarget:null,lockTimer:0,locked:false,lockBeepT:0,toastT:0
 };
-var keys={},btnState={left:0,right:0,up:0,down:0,fire:0};
+var keys={},btnState={left:0,right:0,up:0,down:0,fire:0,rudderLeft:0,rudderRight:0};
 var dragSteer=null;
 
 function forwardVec(){
-  return new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(state.pitch,state.yaw,0,'YXZ'));
+  return new THREE.Vector3(0,0,-1).applyQuaternion(state.quat);
+}
+/* gira nos eixos do próprio avião: x = manche (nariz sobe/desce), y = leme, z = giro/rolagem */
+var _dq=new THREE.Quaternion(),_axis=new THREE.Vector3();
+function rotateBody(ax,ay,az,angle){
+  if(!angle)return;
+  _axis.set(ax,ay,az);
+  _dq.setFromAxisAngle(_axis,angle);
+  state.quat.multiply(_dq).normalize();
+}
+/* yaw/pitch/roll derivados da orientação, para câmera, guia e HUD */
+function syncAngles(){
+  var f=forwardVec();
+  var r=new THREE.Vector3(1,0,0).applyQuaternion(state.quat);
+  var u=new THREE.Vector3(0,1,0).applyQuaternion(state.quat);
+  if(Math.abs(f.x)+Math.abs(f.z)>0.001)state.yaw=Math.atan2(-f.x,-f.z);
+  state.pitch=Math.asin(Math.max(-1,Math.min(1,f.y)));
+  state.roll=Math.atan2(r.y,u.y); /* asa direita para baixo = roll negativo, como antes */
 }
 function placeEnemy(en,first){
-  var f=forwardVec();f.y=0;f.normalize();
+  var f=forwardVec();f.y=0;
+  if(f.lengthSq()<0.01)f.set(-Math.sin(state.yaw),0,-Math.cos(state.yaw));
+  f.normalize();
   var side=new THREE.Vector3(-f.z,0,f.x);
   var dist=first?260+Math.random()*80:280+Math.random()*160;
   en.group.position.copy(state.pos).addScaledVector(f,dist)
@@ -576,6 +664,30 @@ function boomSound(){
   src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
 }
 
+function beep(freq,dur,vol){
+  if(!audio||!soundOn)return;
+  var ctx=audio.ctx,t=ctx.currentTime;
+  var o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(vol||0.08,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+0.02);
+}
+function launchSound(){
+  if(!audio||!soundOn)return;
+  var ctx=audio.ctx,t=ctx.currentTime;
+  var len=Math.floor(ctx.sampleRate*0.9),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len*0.7);
+  var src=ctx.createBufferSource();src.buffer=buf;
+  var f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;
+  f.frequency.setValueAtTime(300,t);
+  f.frequency.exponentialRampToValueAtTime(2400,t+0.55);
+  var g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.34,t+0.08);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
+  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
+}
+
 /* ---------- camadas ---------- */
 var layers=[
   {id:'forma',name:'1 · Forma',desc:'O desenho do avião: fuselagem afunilada, asas varridas, cauda dupla, cabine. Desligada, sobram caixas simples.'},
@@ -604,6 +716,7 @@ function applyLayers(){
   cloudsGroup.visible=layerOn.particulas;
   trails.forEach(function(t){t.pts.visible=layerOn.particulas;});
   explosions.forEach(function(ex){ex.pts.visible=layerOn.particulas;ex.smoke.visible=layerOn.particulas;});
+  smokePuffs.forEach(function(p){if(p.life>0)p.sprite.visible=layerOn.particulas;});
 }
 var layerList=document.getElementById('layerList');
 layers.forEach(function(layer){
@@ -651,11 +764,17 @@ function startFlight(){
   if(audio&&audio.ctx.state==='suspended')audio.ctx.resume();
   state.mode='flying';state.kills=0;state.elapsed=0;state.freeFlight=false;state.barrelT=-1;
   state.pos.set(0,62,0);state.yaw=0.35;state.pitch=0;state.roll=0;
+  state.quat.setFromEuler(new THREE.Euler(0,0.35,0,'YXZ'));
   state.speed=42;state.targetSpeed=42;
+  state.missileAmmo=state.missileMax;state.missileCooldown=0;state.missileReloadT=0;
+  state.lockTarget=null;state.lockTimer=0;state.locked=false;state.toastT=0;
   trails.forEach(function(t){t.history.length=0;});
   snapCamera=true;
   resetEnemies();
   bullets.forEach(function(b){b.life=0;b.mesh.visible=false;});
+  missiles.forEach(function(m){m.life=0;m.target=null;m.group.visible=false;});
+  smokePuffs.forEach(function(p){p.life=0;p.sprite.visible=false;});
+  $('missileCount').textContent=String(state.missileAmmo);
   $('startSheet').classList.add('hidden');
   $('endSheet').classList.add('hidden');
   setPlayingUI(true);
@@ -687,16 +806,20 @@ function holdButton(id,key){
   el.addEventListener('pointercancel',off);
   el.addEventListener('click',function(){
     /* toque rápido também dá um empurrãozinho, para testar sem segurar */
-    if(key==='left')state.roll+=0.28;
-    if(key==='right')state.roll-=0.28;
-    if(key==='up')state.pitch=Math.min(0.55,state.pitch+0.05);
-    if(key==='down')state.pitch=Math.max(-0.55,state.pitch-0.05);
+    if(key==='left')rotateBody(0,0,1,0.28);
+    if(key==='right')rotateBody(0,0,1,-0.28);
+    if(key==='up')rotateBody(1,0,0,0.05);
+    if(key==='down')rotateBody(1,0,0,-0.05);
+    if(key==='rudderLeft')rotateBody(0,1,0,0.06);
+    if(key==='rudderRight')rotateBody(0,1,0,-0.06);
   });
 }
 holdButton('btnLeft','left');holdButton('btnRight','right');
 holdButton('btnUp','up');holdButton('btnDown','down');
 holdButton('btnFire','fire');
+holdButton('btnRudderLeft','rudderLeft');holdButton('btnRudderRight','rudderRight');
 $('btnRoll').addEventListener('click',function(){startBarrel();});
+$('btnMissile').addEventListener('pointerdown',function(e){e.preventDefault();tryLaunchMissile();});
 $('btnFast').addEventListener('click',function(){state.targetSpeed=Math.min(88,state.targetSpeed+9);});
 $('btnSlow').addEventListener('click',function(){state.targetSpeed=Math.max(24,state.targetSpeed-9);});
 
@@ -704,6 +827,7 @@ window.addEventListener('keydown',function(e){
   keys[e.key.toLowerCase()]=true;
   if(e.key===' '){e.preventDefault();if(state.mode==='menu')startFlight();}
   if((e.key.toLowerCase()==='b'||e.key.toLowerCase()==='r')&&state.mode==='flying'&&!e.repeat)startBarrel();
+  if(e.key.toLowerCase()==='m'&&state.mode==='flying'&&!e.repeat)tryLaunchMissile();
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>=0)e.preventDefault();
 });
 window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
@@ -741,8 +865,7 @@ function startBarrel(){
   if(state.mode!=='flying'||state.barrelT>=0)return;
   var sx=(keys['arrowright']||keys['d']||btnState.right)?1:((keys['arrowleft']||keys['a']||btnState.left)?-1:1);
   state.barrelDir=sx;
-  state.barrelStart=state.roll;
-  state.barrelT=0;
+  state.barrelT=0;state.barrelEase=0;
 }
 function fireBullet(){
   fireSide=-fireSide;
@@ -781,6 +904,98 @@ function killEnemy(en){
   }
 }
 
+function showToast(text){
+  $('toast').textContent=text;
+  $('toast').style.display='block';
+  state.toastT=1.4;
+}
+function tryLaunchMissile(){
+  if(state.mode!=='flying')return;
+  if(!state.locked||!state.lockTarget||!state.lockTarget.alive){
+    showToast('Sem trava de mira — segure o inimigo na cruz');
+    beep(220,0.12,0.07);
+    return;
+  }
+  if(state.missileCooldown>0)return;
+  if(state.missileAmmo<=0){
+    showToast('Sem míssil — recarregando');
+    beep(220,0.12,0.07);
+    return;
+  }
+  var m=null;
+  for(var i=0;i<missiles.length;i++)if(missiles[i].life<=0){m=missiles[i];break;}
+  if(!m)return;
+  state.missileAmmo--;
+  state.missileCooldown=0.7;
+  $('missileCount').textContent=String(state.missileAmmo);
+  state.missileSide=-state.missileSide;
+  var start=new THREE.Vector3(state.missileSide*3.6,-0.55,0.6).applyQuaternion(state.quat).add(state.pos);
+  m.group.position.copy(start);
+  m.vel.copy(forwardVec()).multiplyScalar(state.speed+18);
+  m.vel.y-=4; /* solta da asa e cai um pouquinho antes de acelerar */
+  m.target=state.lockTarget;
+  m.lastPos.copy(state.lockTarget.group.position);
+  m.life=9;m.smokeT=0;
+  m.group.visible=true;
+  launchSound();
+}
+/* trava de mira: inimigo perto da cruz por ~0,8 s trava; marcador fecha sobre ele */
+function updateLock(dt){
+  var candidate=null,bestAngle=0.23;
+  if(state.mode==='flying'){
+    var f=forwardVec();
+    enemies.forEach(function(en){
+      if(!en.alive)return;
+      var to=en.group.position.clone().sub(state.pos);
+      var dist=to.length();
+      if(dist>680||dist<25)return;
+      var angle=f.angleTo(to.normalize());
+      if(angle<bestAngle){bestAngle=angle;candidate=en;}
+    });
+  }
+  if(candidate&&candidate===state.lockTarget){
+    if(!state.locked){
+      state.lockTimer+=dt;
+      state.lockBeepT-=dt;
+      if(state.lockBeepT<=0){beep(980,0.07,0.06);state.lockBeepT=0.22;}
+      if(state.lockTimer>=0.8){
+        state.locked=true;
+        beep(1560,0.28,0.11);
+        showToast('Alvo travado — M ou botão Míssil');
+      }
+    }
+  }else if(candidate){
+    state.lockTarget=candidate;state.lockTimer=0;state.locked=false;state.lockBeepT=0;
+  }else if(state.locked&&state.lockTarget&&state.lockTarget.alive){
+    /* já travado: só solta se o alvo sair bem da frente ou sumir de alcance */
+    var toL=state.lockTarget.group.position.clone().sub(state.pos);
+    if(toL.length()>820||forwardVec().angleTo(toL.normalize())>0.55){
+      state.lockTarget=null;state.lockTimer=0;state.locked=false;
+    }
+  }else{
+    state.lockTarget=null;state.lockTimer=0;state.locked=false;
+  }
+  /* marcador sobre o alvo, projetado na tela */
+  var marker=$('lockMarker'),cross=$('crosshair');
+  cross.className='hud'+(state.locked?' locked':(state.lockTarget?' locking':''));
+  $('btnMissile').classList.toggle('ready',!!state.locked);
+  if(state.lockTarget&&state.lockTarget.alive&&state.mode==='flying'){
+    var p=state.lockTarget.group.position.clone().project(camera);
+    if(p.z<1){
+      marker.style.display='block';
+      marker.style.left=((p.x*0.5+0.5)*window.innerWidth)+'px';
+      marker.style.top=((-p.y*0.5+0.5)*window.innerHeight)+'px';
+      marker.className=state.locked?'locked':'';
+      $('lockLabel').textContent=state.locked?'TRAVADO':'TRAVANDO';
+      var shrink=state.locked?54:54+(1-Math.min(1,state.lockTimer/0.8))*46;
+      marker.style.width=shrink+'px';marker.style.height=shrink+'px';
+      marker.style.margin=(-shrink/2)+'px 0 0 '+(-shrink/2)+'px';
+      return;
+    }
+  }
+  marker.style.display='none';
+}
+
 function step(dt,t){
   var flying=state.mode==='flying';
   var menu=state.mode==='menu'||state.mode==='done';
@@ -802,46 +1017,75 @@ function step(dt,t){
     state.yaw+=Math.sin(t*0.12)*0.05*dt;
     state.pitch=Math.sin(t*0.3)*0.05;
     state.roll=Math.sin(t*0.12+0.6)*0.22;
+    state.quat.setFromEuler(new THREE.Euler(state.pitch,state.yaw,state.roll,'YXZ'));
     state.speed+=(40-state.speed)*dt*0.6;
   }else if(flying){
     state.elapsed+=dt;
-    if(sy!==0)state.pitch=Math.max(-0.55,Math.min(0.55,state.pitch+sy*0.62*dt));
-    else state.pitch+=(0-state.pitch)*Math.min(1,dt*0.55);
+    syncAngles();
+    /* VOO REALISTA: esquerda/direita SÓ gira (rolagem). Não curva sozinho.
+       A curva vem de inclinar + puxar o manche: a sustentação, perpendicular
+       às asas, puxa o nariz para o lado da inclinação, como num avião real.
+       De ponta-cabeça, puxar o manche desce e curva invertido. */
     if(state.barrelT>=0){
-      /* giro completo animado (botão Giro ou tecla B) */
+      /* giro completo animado (botão Giro ou tecla B), em volta do eixo do nariz */
       state.barrelT+=dt/1.15;
       var bt=Math.min(1,state.barrelT);
       var ease=bt<0.5?2*bt*bt:1-Math.pow(-2*bt+2,2)/2;
-      state.roll=state.barrelStart-state.barrelDir*Math.PI*2*ease;
-      if(bt>=1){state.roll=state.barrelStart-state.barrelDir*Math.PI*2;state.barrelT=-1;}
+      rotateBody(0,0,1,-state.barrelDir*Math.PI*2*(ease-(state.barrelEase||0)));
+      state.barrelEase=ease;
+      if(bt>=1)state.barrelT=-1;
     }else if(sx!==0){
       /* segurar esquerda/direita gira sem parar: passa de ponta-cabeça e completa a volta */
-      state.roll-=sx*(layerOn.movimento?1.9:1.2)*dt;
+      rotateBody(0,0,1,-sx*(layerOn.movimento?1.9:1.2)*dt);
     }else{
-      /* soltou: nivela bem devagar para o lado mais perto, sem travar invertido */
-      var level=Math.round(state.roll/(Math.PI*2))*Math.PI*2;
-      state.roll+=(level-state.roll)*Math.min(1,dt*0.45);
+      /* soltou: mantém a inclinação, nivelando só bem devagar */
+      rotateBody(0,0,1,-Math.sin(state.roll)*0.05*dt);
     }
-    /* a curva vem da inclinação: de ponta-cabeça ela inverte, como num avião de verdade */
-    state.yaw+=Math.sin(state.roll)*0.8*dt-sx*0.12*dt;
-    state.speed+=(state.targetSpeed-state.speed)*Math.min(1,dt*0.8);
-    /* tiro: Espaço, F ou botão Tiro segurado */
+    /* manche: puxar (cima/W) sobe o nariz, empurrar (baixo/S) desce,
+       sempre em volta do eixo das asas, respeitando a inclinação atual */
+    if(sy!==0)rotateBody(1,0,0,sy*0.85*dt);
+    /* leme (pedal da cauda): Q nariz para a esquerda, E para a direita,
+       com leve inclinação contrária natural */
+    var rud=((keys['e']||btnState.rudderRight)?1:0)-((keys['q']||btnState.rudderLeft)?1:0);
+    if(rud!==0){
+      rotateBody(0,1,0,-rud*0.5*dt);
+      rotateBody(0,0,1,rud*0.10*dt);
+    }
+    syncAngles();
+    /* subir perde velocidade, descer ganha, como de verdade */
+    var effTarget=Math.max(20,Math.min(95,state.targetSpeed-forwardVec().y*16));
+    state.speed+=(effTarget-state.speed)*Math.min(1,dt*0.8);
+    /* metralhadora: Espaço, F ou botão Tiro segurado */
     fireCooldown-=dt;
     if((keys[' ']||keys['f']||btnState.fire)&&fireCooldown<=0){
       fireBullet();fireCooldown=0.14;
     }
+    /* míssil: recarga de 1 a cada 4 s, até o máximo */
+    state.missileCooldown=Math.max(0,state.missileCooldown-dt);
+    if(state.missileAmmo<state.missileMax){
+      state.missileReloadT+=dt;
+      if(state.missileReloadT>=4){
+        state.missileReloadT=0;state.missileAmmo++;
+        $('missileCount').textContent=String(state.missileAmmo);
+      }
+    }else state.missileReloadT=0;
   }
 
   if(state.mode!=='paused'){
     var f=forwardVec();
     state.pos.addScaledVector(f,state.speed*dt);
-    if(state.pos.y<9){state.pos.y=9;if(state.pitch<0)state.pitch=0.04;}
-    if(state.pos.y>230){state.pos.y=230;if(state.pitch>0)state.pitch=-0.03;}
+    if(flying){
+      /* inclinado ou de ponta-cabeça, a sustentação não segura tudo:
+         o nariz tende a cair se não puxar o manche */
+      state.pos.y-=(1-Math.cos(state.roll))*3.5*dt;
+    }
+    if(state.pos.y<9)state.pos.y=9;
+    if(state.pos.y>230)state.pos.y=230;
   }
 
   var bob=(!reduced&&layerOn.movimento)?Math.sin(t*1.7)*0.14:0;
   plane.position.copy(state.pos);plane.position.y+=bob;
-  plane.quaternion.setFromEuler(new THREE.Euler(state.pitch,state.yaw,state.roll,'YXZ'));
+  plane.quaternion.copy(state.quat);
 
   /* chamas e luzes */
   var flameScale=0.75+(state.speed/88)*0.9+(reduced?0:Math.random()*0.16);
@@ -913,6 +1157,53 @@ function step(dt,t){
         }
       }
     });
+    /* mísseis perseguindo o alvo travado, com curva limitada (não é instantâneo) */
+    missiles.forEach(function(m){
+      if(m.life<=0)return;
+      m.life-=dt;
+      if(m.target&&m.target.alive)m.lastPos.copy(m.target.group.position);
+      var toTarget=m.lastPos.clone().sub(m.group.position);
+      var distT=toTarget.length();
+      if(distT<13){
+        m.life=0;m.group.visible=false;
+        if(m.target&&m.target.alive)killEnemy(m.target);
+        else{explode(m.group.position);boomSound();}
+        m.target=null;
+        return;
+      }
+      if(m.life<=0){m.group.visible=false;m.target=null;return;}
+      /* acelera até a velocidade de cruzeiro e curva atrás do alvo */
+      var speedNow=Math.min(150,m.vel.length()+190*dt);
+      var desired=toTarget.normalize();
+      var curDir=m.vel.clone().normalize();
+      var maxTurn=1.7*dt;
+      var angle=curDir.angleTo(desired);
+      var newDir;
+      if(angle<=maxTurn)newDir=desired;
+      else{
+        var axis=new THREE.Vector3().crossVectors(curDir,desired);
+        if(axis.lengthSq()<0.0001)axis.set(0,1,0);
+        axis.normalize();
+        newDir=curDir.applyAxisAngle(axis,maxTurn);
+      }
+      m.vel.copy(newDir).multiplyScalar(speedNow);
+      m.group.position.addScaledVector(m.vel,dt);
+      m.group.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),newDir);
+      m.smokeT-=dt;
+      if(m.smokeT<=0){
+        spawnSmoke(m.group.position.clone().addScaledVector(newDir,-2.2));
+        m.smokeT=0.03;
+      }
+    });
+    /* fumaça dos mísseis se dissipando */
+    smokePuffs.forEach(function(p){
+      if(p.life<=0)return;
+      p.life-=dt*0.55;
+      var sc=p.sprite.scale.x+dt*7;
+      p.sprite.scale.set(sc,sc,1);
+      p.sprite.material.opacity=Math.max(0,p.life)*0.5;
+      if(p.life<=0)p.sprite.visible=false;
+    });
     /* explosões */
     explosions.forEach(function(ex){
       if(ex.life<=0)return;
@@ -958,6 +1249,13 @@ function step(dt,t){
     camera.rotation.z+=Math.sin(state.roll)*0.42;
     var targetFov=layerOn.movimento?56+(state.speed/88)*15:58;
     if(Math.abs(fov-targetFov)>0.05){fov+=(targetFov-fov)*Math.min(1,dt*2.4);camera.fov=fov;camera.updateProjectionMatrix();}
+  }
+
+  /* trava de mira e aviso curto */
+  if(state.mode!=='paused')updateLock(dt);
+  if(state.toastT>0){
+    state.toastT-=dt;
+    if(state.toastT<=0)$('toast').style.display='none';
   }
 
   /* som do motor */
