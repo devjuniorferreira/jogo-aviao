@@ -45,13 +45,15 @@ A seta no topo da tela aponta para o inimigo mais próximo, com a distância. Ao
 
 Melhoria visual em camadas, uma por vez, sem mudar a lógica do jogo:
 
-1. **Forma** — caça com fuselagem afilada, canopy em gota com piloto e HUD, asas enflechadas com LERX, entradas de ar, cauda dupla, bocais metálicos, míssil nas pontas das asas e tanque sob as asas. Inimigos com a mesma silhueta de caça.
-2. **Material** — pintura procedural em canvas (painéis, rebites, sujeira, marcações), materiais PBR com reflexo do ambiente (céu/mar/sol gerados em canvas), canopy com clearcoat, mar com ondas perturbadas e caminho dourado do sol, ilhas com areia/vegetação/rocha por altura e árvores instanciadas.
-3. **Luz** — sol baixo dourado com sombras suaves (PCFSoft, 1024), luz hemisférica céu/mar, preenchimento frio e rim light, tone mapping ACES.
-4. **Atmosfera** — céu em degradê rosa/laranja com faixas de nuvem no horizonte, sol com halo, névoa dourada e haze na distância, nuvens em sprites macios tingidos.
-5. **Partículas** — rastro de condensação em fitas com fade (forte em curva), vapor sobre as asas, pós-combustão azul ao acelerar com Shift, clarão da metralhadora, poeira no ar perto da câmera, explosões com flash e luz.
-6. **Movimento** — câmera com atraso, balanço e tremida sutil, campo de visão que abre com a velocidade e a pós-combustão, microvibração do motor, asas que flexionam na curva e aileron/elevator/rudder mexendo com as entradas.
+1. **Forma** — caça com fuselagem afilada, radome, canopy em gota com piloto e HUD, LERX, asas enflechadas, entradas de ar com túnel e pás do compressor, cauda dupla, bocais com pétalas vetoriais, míssil nas pontas das asas, tanque sob as asas, luzes de navegação e strobe piscando. Inimigos com a mesma silhueta, boca de entrada de ar, míssil e luzes.
+2. **Material** — pintura procedural em canvas 2048 (painéis, rebites, sujeira, fuligem, marcações) com mapas de relevo e rugosidade procedurais, para a luz quebrar na superfície como metal de verdade. Reflexo de ambiente do pôr do sol via PMREM (borrado por rugosidade), canopy físico com clearcoat e índice de refração. Mar com ondas em quatro escalas, espuma nas cristas e anel de espuma animado ao redor das ilhas, caminho dourado do sol com glitter.
+3. **Luz** — sol baixo dourado mais forte com sombras suaves (1024 no celular, 2048 no computador), hemisférica céu/mar, preenchimento frio, rim light, ACES calibrado e vinheta com correção de cor de cinema (overlay barato, sem pós-processamento pesado).
+4. **Atmosfera** — céu em shader com degradê completo, halo e núcleo do sol, raios crepusculares falsos, faixas de nuvem em duas frequências, estrelas fracas no alto, névoa dourada, haze no horizonte e nuvens com borda dourada e base escura.
+5. **Partículas** — rastro de condensação em fitas mais longas e densas, vapor sobre as asas, pós-combustão azul com diamantes de choque ao acelerar com Shift, clarão da metralhadora, poeira no ar, explosões com flash e luz.
+6. **Movimento** — câmera com atraso, balanço e tremida, campo de visão que abre com velocidade e pós-combustão, microvibração, asas flexionando e aileron/elevator/rudder mexendo com as entradas. Ilhas com relevo por ruído (não cone perfeito), rochas na beira, árvores instanciadas e cor por altura.
 
-Performance pensada para celular modesto: sem pós-processamento pesado, pixelRatio com teto de 1.5, nuvens em sprites, árvores instanciadas, geometrias reaproveitadas e sombra só nas peças grandes do caça.
+**Qualidade adaptativa**: o jogo detecta aparelho fraco (toque, pouca memória/núcleos, tela pequena) e ajusta resolução interna, sombra, nuvens, poeira e detalhe miúdo; durante o voo, se o fps cair, a resolução interna baixa sozinha e volta a subir quando sobra fôlego. Meta: 60 fps no Galaxy A15; no computador, resolução e sombras vão mais alto.
+
+Limite honesto: sem modelo 3D externo nem texturas fotográficas, o teto é um jogo web bonito e convincente, não um AAA de console. Com um modelo pronto de boa qualidade (Sketchfab/Poly Pizza), o realismo sobe mais um nível.
 
 Feito com Three.js, sem build. O código do jogo está em `index.html` e a biblioteca em `assets/three.min.js`. Os aviões (o do jogador e os inimigos) e os mísseis foram montados só com geometrias do Three.js, sem modelo baixado. A orientação do avião usa quaternion nos eixos do próprio avião (manche, leme e rolagem separados), por isso inclinar + puxar curva, e de ponta-cabeça os comandos invertem como num avião de verdade.
