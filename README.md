@@ -22,6 +22,7 @@ npx serve .
 - **Shift / Ctrl**: acelerar / frear. Subir perde velocidade, descer ganha.
 - **Arrastar o dedo ou o mouse**: girar e manche no celular.
 - **Botões na tela**: leme Q/E, girar, puxar/empurrar o manche, **Giro**, **Míssil**, **Tiro**, freio e motor.
+- **Tela cheia**: botão na tela inicial e no topo durante o voo. No celular, entra em tela cheia e tenta virar para deitado; se o navegador não deixar travar a orientação, mostra a dica para virar o celular. Tocando de novo, sai da tela cheia e destrava a orientação quando possível.
 
 ### Armas
 
@@ -45,7 +46,7 @@ A seta no topo da tela aponta para o inimigo mais próximo, com a distância. Ao
 
 Melhoria visual em camadas, uma por vez, sem mudar a lógica do jogo:
 
-1. **Forma** — modelo 3D de caça pronto (CC0), embutido em base64 em `assets/caca.js` e carregado de forma assíncrona depois que o menu aparece; enquanto carrega, ou se falhar, voa o caça montado por código (fuselagem afilada, canopy em gota, asas enflechadas, cauda dupla) como reserva, sem tela travada. Inimigos são o mesmo modelo clonado, tingido de vermelho escuro. Chamas, pós-combustão, rastro nas pontas das asas, vapor, strobe e luzes de navegação são reaproveitados por cima do modelo, recalibrados pela caixa dele. Como o modelo é malha única, as superfícies móveis e a flexão das asas só existem no avião de reserva.
+1. **Forma** — caça e inimigos montados por código, peça por peça: fuselagem afilada, nariz pontudo, canopy em gota com piloto, asas enflechadas, entradas de ar, cauda dupla, bocais, mísseis e tanques. Os inimigos usam a mesma silhueta procedural, em vermelho escuro com faixa amarela. Chamas, pós-combustão, rastro nas pontas das asas, vapor, strobe e luzes de navegação ficam por cima do avião, e as superfícies móveis e a flexão das asas respondem aos comandos.
 2. **Material** — pintura procedural em canvas 2048 (painéis, rebites, sujeira, fuligem, marcações) com mapas de relevo e rugosidade procedurais, para a luz quebrar na superfície como metal de verdade. Reflexo de ambiente do pôr do sol via PMREM (borrado por rugosidade), canopy físico com clearcoat e índice de refração. Mar com ondas em quatro escalas, espuma nas cristas e anel de espuma animado ao redor das ilhas, caminho dourado do sol com glitter.
 3. **Luz** — sol baixo dourado mais forte com sombras suaves (1024 no celular, 2048 no computador), hemisférica céu/mar, preenchimento frio, rim light, ACES calibrado e vinheta com correção de cor de cinema (overlay barato, sem pós-processamento pesado).
 4. **Atmosfera** — céu em shader com degradê completo, disco e halo do sol controlados (brilho forte só perto dele, sem estourar a tela), raios crepusculares falsos, estrelas fracas no alto, névoa dourada, haze no horizonte e nuvens com volume em três alturas: sombreamento interno, borda dourada do lado do sol e base escura.
@@ -54,13 +55,13 @@ Melhoria visual em camadas, uma por vez, sem mudar a lógica do jogo:
 
 **Qualidade adaptativa**: o jogo detecta aparelho fraco (toque, pouca memória/núcleos, tela pequena) e ajusta resolução interna, sombra, nuvens, poeira e detalhe miúdo; durante o voo, se o fps cair, a resolução interna baixa sozinha e volta a subir quando sobra fôlego. Meta: 60 fps no Galaxy A15; no computador, resolução e sombras vão mais alto.
 
-Limite honesto: mesmo com modelo 3D pronto, o teto é um jogo web bonito e convincente, não um AAA de console. O modelo é malha única e um pouco assimétrico (eixo do nariz com leve desvio, compensado na rotação), então superfícies móveis não mexem nele.
+Limite honesto: o teto é um jogo web bonito e convincente, não um AAA de console. O avião procedural é estilizado, mas mantém as superfícies móveis e a flexão das asas mexendo com os comandos.
 
-Feito com Three.js, sem build. O código do jogo está em `index.html`, a biblioteca em `assets/three.min.js` e o modelo do caça embutido em base64 em `assets/caca.js`. O modelo vai embutido assim porque a ferramenta de publicação só aceita arquivos de texto UTF-8 e recusou o GLB binário; no navegador ele é decodificado e lido com `GLTFLoader.parse`. O push inclui `README.md`, `index.html`, `assets/three.min.js` e `assets/caca.js`, todos texto. Os mísseis e o avião de reserva foram montados só com geometrias do Three.js. A orientação do avião usa quaternion nos eixos do próprio avião (manche, leme e rolagem separados), por isso inclinar + puxar curva, e de ponta-cabeça os comandos invertem como num avião de verdade.
+Feito com Three.js, sem build. O código do jogo está em `index.html` e a biblioteca em `assets/three.min.js`; o push inclui só `README.md`, `index.html` e `assets/three.min.js`. Os aviões e os mísseis foram montados só com geometrias do Three.js. A orientação do avião usa quaternion nos eixos do próprio avião (manche, leme e rolagem separados), por isso inclinar + puxar curva, e de ponta-cabeça os comandos invertem como num avião de verdade.
 
-## Créditos do modelo 3D
+## Nota sobre o modelo removido
 
-- `assets/caca.js`: o GLB embutido em base64 (ver acima) do modelo "Modern Fighter Jet", gerado com Mint Modeler (Mint), página https://mint.gg/free-3d-models/modern-fighter-jet , licença CC0 1.0 Universal (domínio público, uso comercial e redistribuição livres, sem obrigação de crédito). Texturas embutidas reduzidas de 2048 para 1024 para rodar leve no celular.
+Em 29/12/2026, a pedido do Júnior, o modelo 3D CC0 que tinha sido testado foi removido do carregamento e o avião procedural anterior voltou, nas duas fases e nos inimigos. O arquivo `assets/caca.js` pode continuar no repositório remoto sem uso; o jogo não o carrega mais e ele não precisa entrar nos próximos pushes.
 
 ## Fase 2 · Canyon do filme
 

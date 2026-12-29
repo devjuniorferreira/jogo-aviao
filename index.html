@@ -24,7 +24,7 @@
   #kills .num,#missiles .num{font-family:"Arial Narrow","Segoe UI",system-ui,sans-serif;font-size:30px;font-weight:700;line-height:1;color:#ffd166;font-variant-numeric:tabular-nums}
   #kills .lab,#missiles .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffd9a0}
   #missiles .num{color:#ff9d7a}
-  .iconbtn{min-width:48px;min-height:48px;border-radius:10px;border:1px solid rgba(255,209,102,.35);background:rgba(10,18,36,.6);color:#ffe9c4;font-size:13px;font-weight:700;padding:6px 10px;backdrop-filter:blur(6px)}
+  .iconbtn{white-space:nowrap;min-width:48px;min-height:48px;border-radius:10px;border:1px solid rgba(255,209,102,.35);background:rgba(10,18,36,.6);color:#ffe9c4;font-size:13px;font-weight:700;padding:6px 10px;backdrop-filter:blur(6px)}
   .iconbtn:active{background:rgba(255,154,60,.55)}
 
   #enemyGuide{top:calc(86px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:5px 14px;font-size:14px;font-weight:600;color:#ffe9c4;white-space:nowrap}
@@ -206,6 +206,7 @@
   <button class="iconbtn" id="layersBtn" type="button">Camadas</button>
   <button class="iconbtn" id="soundBtn" type="button" aria-label="Ligar ou desligar o som">Som</button>
   <button class="iconbtn" id="pauseBtn" type="button" aria-label="Pausar ou continuar">Pausa</button>
+  <button class="iconbtn" id="fullscreenBtn" type="button" aria-label="Entrar em tela cheia e virar para deitado" aria-pressed="false">Tela cheia</button>
 </div>
 
 <div class="hud plate" id="enemyGuide"><span id="arrow">▲</span> <span id="guideLabel">Inimigo a</span> <b id="enemyDist">—</b> m</div>
@@ -248,6 +249,7 @@
   </div>
   <div class="row">
     <button class="ghostbtn" id="startLayersBtn" type="button">Ver as camadas</button>
+    <button class="ghostbtn" id="startFullscreenBtn" type="button" aria-label="Entrar em tela cheia e virar para deitado" aria-pressed="false">Tela cheia</button>
   </div>
 </section>
 
@@ -258,7 +260,7 @@
   <div class="recipe">
     <h3>Como fazer de graça</h3>
     <p><b>Three.js</b> — biblioteca gratuita de 3D no navegador (é a que roda aqui). <b>Modelos prontos</b> — Sketchfab e Poly Pizza têm avião e caminhão grátis. <b>IA de código</b> — Claude Code, Cursor ou eu: peça uma camada por vez, nunca “deixa realista” de uma vez.</p>
-    <p>O caça usa um modelo 3D pronto gratuito (CC0), com o avião montado por código como reserva enquanto ele carrega.</p>
+    <p>O caça e os inimigos deste jogo são montados por código, peça por peça, com superfícies móveis que respondem aos comandos.</p>
   </div>
   <div class="row"><button class="bigbtn" id="closeLayersBtn" type="button">Voltar ao voo</button></div>
 </section>
@@ -1135,10 +1137,9 @@ var simple=new THREE.Group();simple.visible=false;plane.add(simple);
   m.position.set(b[3],b[4],b[5]);simple.add(m);
 });
 
-/* ---------- modelo 3D do caça (CC0), com o procedural de reserva ----------
-   Carrega assíncrono: até chegar (ou se falhar), voa o caça montado por código.
-   Chamas, rastro, vapor, strobe e luzes moram num grupo próprio (fxGroup),
-   por cima de qualquer um dos dois aviões. */
+/* ---------- efeitos do caça procedural ----------
+   Chamas, vapor, strobe e luzes moram num grupo próprio (fxGroup),
+   por cima do avião montado por código. */
 var fxGroup=new THREE.Group();plane.add(fxGroup);
 var navLights=[];
 flames.forEach(function(fl){
@@ -1150,98 +1151,7 @@ detailed.children.slice().forEach(function(o){
   if(o.userData.nav){fxGroup.add(o);navLights.push(o);}
 });
 fxGroup.add(strobe);
-var modelGroup=new THREE.Group();modelGroup.visible=false;plane.add(modelGroup);
-var modelReady=false,modelMesh=null,modelMat=null,enemyModelMat=null;
 var wingTipX=5.0,trailZ=1.95,flameBaseZ=5.95;
-function makeModelInstance(mat,srcMesh,boxCenter,scale){
-  var yaw=new THREE.Group();
-  /* nariz do arquivo em +Z (com leve desvio medido de ~16 graus): vira para -Z do jogo */
-  yaw.rotation.y=Math.PI-0.28;
-  var mesh=srcMesh.clone();
-  mesh.material=mat;
-  mesh.scale.setScalar(scale);
-  mesh.position.copy(boxCenter).multiplyScalar(-scale);
-  mesh.castShadow=true;mesh.receiveShadow=true;
-  yaw.add(mesh);
-  return {group:yaw,mesh:mesh};
-}
-function onFighterModelLoaded(gltf){
-    var src=null;
-    gltf.scene.traverse(function(o){if(o.isMesh&&!src)src=o;});
-    if(!src)return;
-    var box=new THREE.Box3().setFromObject(gltf.scene);
-    var size=box.getSize(new THREE.Vector3());
-    var center=box.getCenter(new THREE.Vector3());
-    var scale=11/size.z; /* ~5,8: mesmo comprimento do caça procedural */
-    modelMat=src.material.clone();
-    /* metal convincente banhado de dourado, não preto no pôr do sol */
-    modelMat.metalness=0.62;
-    modelMat.roughness=0.92;
-    modelMat.envMapIntensity=1.45;
-    if(modelMat.emissive){modelMat.emissive.setHex(0x2a1408);modelMat.emissiveIntensity=0.35;}
-    var inst=makeModelInstance(modelMat,src,center,scale);
-    modelGroup.add(inst.group);modelMesh=inst.mesh;
-    enemyModelMat=modelMat.clone();
-    enemyModelMat.color.setHex(0x9a3a30); /* tinge a textura de vermelho escuro */
-    enemyModelMat.envMapIntensity=1.2;
-    if(enemyModelMat.emissive){enemyModelMat.emissive.setHex(0x2a0a06);enemyModelMat.emissiveIntensity=0.4;}
-    enemies.forEach(function(en){
-      var ei=makeModelInstance(enemyModelMat,src,center,scale);
-      ei.group.visible=false;
-      en.group.add(ei.group);en.modelGroup=ei.group;en.modelMesh=ei.mesh;
-      var eglow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xff5a2a,transparent:true,opacity:0.85,depthWrite:false,blending:THREE.AdditiveBlending}));
-      eglow.scale.set(2.4,2.4,1);eglow.position.set(0,-0.35,5.6);
-      ei.group.add(eglow);
-    });
-    /* efeitos recalibrados pela caixa do modelo */
-    wingTipX=size.x*scale/2-0.1;
-    trailZ=1.15;flameBaseZ=size.z*scale/2+0.55;
-    flames.forEach(function(fl){
-      fl.outer.position.set(fl.outer.position.x,-0.35,flameBaseZ+0.65);
-      fl.inner.position.set(fl.inner.position.x,-0.35,flameBaseZ+0.25);
-      fl.glow.position.set(fl.glow.position.x,-0.35,flameBaseZ-0.35);
-      if(fl.diamonds)fl.diamonds.forEach(function(d){d.position.y=-0.35;});
-    });
-    vaporSprites.forEach(function(v,i){
-      v.position.set((i===0?1:-1)*wingTipX*0.55,0.35,0.6);
-      v.scale.set(5.6,1.6,1);
-    });
-    navLights.forEach(function(n){
-      n.position.set((n.position.x>0?1:-1)*wingTipX,-0.05,1.0);
-    });
-    strobe.position.set(0,0.25,size.z*scale/2-0.15);
-    exhaustLight.position.set(0,0,flameBaseZ+0.9);
-    modelReady=true;
-    applyLayers();
-}
-function loadFighterModel(){
-  if(!THREE.GLTFLoader)return; /* sem carregador, fica o procedural */
-  /* O GLB vai embutido em base64 em assets/caca.js (a ferramenta de
-     publicação só aceita texto UTF-8). Carrega esse script só depois que
-     o menu já apareceu, para não travar a tela inicial; até lá, e se
-     qualquer etapa falhar, voa o caça procedural de reserva. */
-  function start(){
-    var script=document.createElement('script');
-    script.src='assets/caca.js';
-    script.onload=function(){
-      try{
-        var b64=window.CACA_GLB_BASE64;
-        if(!b64)throw new Error('modelo embutido ausente');
-        var bin=atob(b64);
-        window.CACA_GLB_BASE64=null; /* libera a string grande */
-        var bytes=new Uint8Array(bin.length);
-        for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-        new THREE.GLTFLoader().parse(bytes.buffer,'',onFighterModelLoaded,
-          function(){modelReady=false; /* erro no modelo: segue com o procedural */});
-      }catch(e){modelReady=false;}
-    };
-    script.onerror=function(){modelReady=false;};
-    document.head.appendChild(script);
-  }
-  if(window.requestIdleCallback)requestIdleCallback(start,{timeout:2000});
-  else setTimeout(start,50);
-}
-loadFighterModel();
 
 /* rastros de condensação: fitas com largura e fade (bem mais bonitas que pontos) */
 var TRAIL=96;
@@ -1346,7 +1256,17 @@ function makeEnemyPlane(){
     eNav.position.set(side*4.8,0,1.62);g.add(eNav);
   });
   var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xff5a2a,transparent:true,opacity:0.85,depthWrite:false,blending:THREE.AdditiveBlending}));
-  glow.scale.set(2.4,2.4,1);glow.position.z=5.3;g.add(glow);
+  glow.scale.set(2.4,2.4,1);glow.position.z=5.3;glow.userData.glow=true;g.add(glow);
+  var detailedChildren=g.children.slice();
+  detailedChildren.forEach(function(o){if(o.isMesh)o.userData.mat=o.material;});
+  var simpleEnemy=new THREE.Group();simpleEnemy.visible=false;
+  [[1.05,0.95,10,0,0,0],[9.4,0.18,2,0,0,0.7],[4.4,0.16,1.2,0,0,4.4],[0.18,1.7,1.4,0,0.75,4.3]].forEach(function(b){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(b[0],b[1],b[2]),flatMat);
+    m.position.set(b[3],b[4],b[5]);simpleEnemy.add(m);
+  });
+  g.add(simpleEnemy);
+  g.userData.detailedChildren=detailedChildren;
+  g.userData.simpleEnemy=simpleEnemy;
   scene.add(g);
   return g;
 }
@@ -1761,8 +1681,8 @@ function launchSound(){
 
 /* ---------- camadas ---------- */
 var layers=[
-  {id:'forma',name:'1 · Forma',desc:'O modelo 3D do caça, com forma de avião de verdade. Desligada, sobram caixas simples e os inimigos voltam ao desenho por código.'},
-  {id:'material',name:'2 · Material',desc:'Textura e metal do modelo refletindo o pôr do sol, e mar com caminho dourado. Desligado, o avião vira cinza fosco.'},
+  {id:'forma',name:'1 · Forma',desc:'O caça e os inimigos montados por código, com fuselagem afilada, asas enflechadas e cauda dupla. Desligada, sobram caixas simples.'},
+  {id:'material',name:'2 · Material',desc:'Pintura, metal e canopy refletindo o pôr do sol, e mar com caminho dourado. Desligado, os aviões viram cinza fosco.'},
   {id:'luz',name:'3 · Luz',desc:'Sol baixo dourado com sombras suaves, luz do céu e do mar e brilho na borda do avião. Desligada, a luz fica chapada.'},
   {id:'atmosfera',name:'4 · Atmosfera',desc:'Céu em degradê rosa e laranja, sol com brilho, névoa dourada e distância com neblina. Desligada, o céu vira um azul liso.'},
   {id:'particulas',name:'5 · Partículas',desc:'Nuvens macias, rastro de condensação, vapor nas asas, pós-combustão e explosões. Desligadas, o ar fica vazio.'},
@@ -1770,20 +1690,19 @@ var layers=[
 ];
 var layerOn={forma:true,material:true,luz:true,atmosfera:true,particulas:true,movimento:true};
 function applyLayers(){
-  /* forma ligada: modelo 3D quando já carregou, procedural enquanto isso;
-     forma desligada: caixas simples e inimigos de volta ao desenho por código */
-  detailed.visible=layerOn.forma&&!modelReady;
-  modelGroup.visible=layerOn.forma&&modelReady;
+  /* forma ligada: caça e inimigos procedurais detalhados;
+     forma desligada: caixas simples, sem chama/luz flutuando sobre elas */
+  detailed.visible=layerOn.forma;
   simple.visible=!layerOn.forma;
-  fxGroup.visible=layerOn.forma; /* sem forma, sem chama/luz flutuando sobre as caixas */
-  if(modelMesh)modelMesh.material=layerOn.material?modelMat:flatMat;
+  fxGroup.visible=layerOn.forma;
   enemies.forEach(function(en){
-    var showModel=modelReady&&layerOn.forma;
-    if(en.modelGroup)en.modelGroup.visible=!!showModel;
-    if(en.modelMesh)en.modelMesh.material=layerOn.material?enemyModelMat:flatMat;
-    en.group.children.forEach(function(o){
-      if(o!==en.modelGroup)o.visible=!showModel;
+    var detailedChildren=en.group.userData.detailedChildren||[];
+    detailedChildren.forEach(function(o){
+      o.visible=layerOn.forma;
+      if(o.isMesh&&o.userData.mat)o.material=layerOn.material?o.userData.mat:flatMat;
+      if(o.userData.glow)o.visible=layerOn.forma&&layerOn.material&&layerOn.particulas;
     });
+    if(en.group.userData.simpleEnemy)en.group.userData.simpleEnemy.visible=!layerOn.forma;
   });
   detailed.traverse(function(o){
     if(o.isMesh&&o.userData.mat)o.material=layerOn.material?o.userData.mat:flatMat;
@@ -1899,6 +1818,7 @@ function startFlight(ph){
   trails.forEach(function(t){t.history.length=0;});
   snapCamera=true;
   resetEnemies();
+  if(phase===2)enemies.forEach(function(en){en.group.visible=false;});
   bullets.forEach(function(b){b.life=0;b.mesh.visible=false;});
   missiles.forEach(function(m){m.life=0;m.target=null;m.group.visible=false;});
   smokePuffs.forEach(function(p){p.life=0;p.sprite.visible=false;});
@@ -1994,11 +1914,83 @@ window.addEventListener('pointermove',function(e){
 });
 window.addEventListener('pointerup',function(){dragStart=null;dragSteer=null;});
 
-window.addEventListener('resize',function(){
-  camera.aspect=window.innerWidth/window.innerHeight;
+/* ---------- tela cheia + deitado no celular ---------- */
+var fullscreenButtons=[$('fullscreenBtn'),$('startFullscreenBtn')];
+function isFullscreen(){
+  return !!(document.fullscreenElement||document.webkitFullscreenElement);
+}
+function syncFullscreenButtons(){
+  var on=isFullscreen();
+  fullscreenButtons.forEach(function(btn){
+    if(!btn)return;
+    btn.textContent=on?'Sair da tela cheia':'Tela cheia';
+    btn.setAttribute('aria-pressed',String(on));
+    btn.setAttribute('aria-label',on?'Sair da tela cheia':'Entrar em tela cheia e virar para deitado');
+  });
+}
+function resizeGame(){
+  camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth,window.innerHeight);
+}
+function waitMs(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
+async function lockLandscape(){
+  var orientation=window.screen&&window.screen.orientation;
+  if(!orientation||!orientation.lock)return false;
+  for(var attempt=0;attempt<2;attempt++){
+    try{
+      var result=orientation.lock('landscape');
+      if(result&&result.then)await result;
+      return true;
+    }catch(e){
+      /* Alguns navegadores só liberam a trava um instante depois da tela cheia. */
+      if(attempt===0&&isFullscreen())await waitMs(250);
+      else return false;
+    }
+  }
+  return false;
+}
+async function toggleFullscreen(){
+  try{
+    if(isFullscreen()){
+      var orientation=window.screen&&window.screen.orientation;
+      try{if(orientation&&orientation.unlock)orientation.unlock();}catch(e){}
+      var exit=document.exitFullscreen||document.webkitExitFullscreen;
+      if(exit){
+        var exitResult=exit.call(document);
+        if(exitResult&&exitResult.then)await exitResult;
+      }
+    }else{
+      var root=document.documentElement;
+      var request=root&&(root.requestFullscreen||root.webkitRequestFullscreen);
+      if(!request)throw new Error('tela cheia indisponível');
+      var requestResult=request.call(root);
+      if(requestResult&&requestResult.then)await requestResult;
+      var locked=await lockLandscape();
+      if(!locked&&window.innerHeight>window.innerWidth)showToast('Vire o celular para deitado');
+    }
+  }catch(e){
+    /* iOS e alguns navegadores não deixam travar a orientação: não quebra o jogo. */
+    showToast(window.innerHeight>window.innerWidth?
+      'Vire o celular para deitado':'Tela cheia não liberada neste navegador');
+  }finally{
+    syncFullscreenButtons();
+    resizeGame();
+  }
+}
+fullscreenButtons.forEach(function(btn){
+  if(btn)btn.addEventListener('click',function(){toggleFullscreen();});
 });
+if(document.addEventListener){
+  document.addEventListener('fullscreenchange',function(){syncFullscreenButtons();resizeGame();});
+  document.addEventListener('webkitfullscreenchange',function(){syncFullscreenButtons();resizeGame();});
+}
+window.addEventListener('resize',resizeGame);
+window.addEventListener('orientationchange',function(){
+  resizeGame();
+  setTimeout(resizeGame,250);
+});
+syncFullscreenButtons();
 
 /* ---------- laço principal ---------- */
 var lastNow=performance.now(),elapsedT=0;
