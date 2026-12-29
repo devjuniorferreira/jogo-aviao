@@ -20,14 +20,14 @@
   .gauge .num{font-family:"Arial Narrow","Segoe UI",system-ui,sans-serif;font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
   .gauge .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffd9a0}
   #topright{top:calc(10px + env(safe-area-inset-top,0px));right:10px;display:flex;gap:8px;align-items:stretch;pointer-events:auto}
-  #rings{padding:8px 14px;text-align:center}
-  #rings .num{font-family:"Arial Narrow","Segoe UI",system-ui,sans-serif;font-size:30px;font-weight:700;line-height:1;color:#ffd166;font-variant-numeric:tabular-nums}
-  #rings .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffd9a0}
+  #kills{padding:8px 14px;text-align:center}
+  #kills .num{font-family:"Arial Narrow","Segoe UI",system-ui,sans-serif;font-size:30px;font-weight:700;line-height:1;color:#ffd166;font-variant-numeric:tabular-nums}
+  #kills .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffd9a0}
   .iconbtn{min-width:48px;min-height:48px;border-radius:10px;border:1px solid rgba(255,209,102,.35);background:rgba(10,18,36,.6);color:#ffe9c4;font-size:13px;font-weight:700;padding:6px 10px;backdrop-filter:blur(6px)}
   .iconbtn:active{background:rgba(255,154,60,.55)}
 
-  #ringGuide{top:calc(86px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:5px 14px;font-size:14px;font-weight:600;color:#ffe9c4;white-space:nowrap}
-  #ringGuide b{color:#ffd166;font-variant-numeric:tabular-nums}
+  #enemyGuide{top:calc(86px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:5px 14px;font-size:14px;font-weight:600;color:#ffe9c4;white-space:nowrap}
+  #enemyGuide b{color:#ffd166;font-variant-numeric:tabular-nums}
   #arrow{display:inline-block;color:#ffd166;font-size:16px;transition:transform .15s linear}
   #warn{top:128px;left:50%;transform:translateX(-50%);color:#ffb3a0;font-weight:700;font-size:15px;text-shadow:0 1px 6px #000;display:none}
 
@@ -40,6 +40,11 @@
   .padbtn{width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,209,102,.45);background:rgba(10,18,36,.55);color:#fff;font-size:22px;font-weight:700;backdrop-filter:blur(6px);touch-action:none}
   .padbtn.on,.padbtn:active{background:rgba(255,154,60,.75)}
   .padbtn.small{width:50px;height:50px;font-size:20px}
+  #btnFire{width:72px;height:72px;font-size:15px;background:rgba(190,40,25,.65);border-color:rgba(255,180,120,.8)}
+  #btnFire.on,#btnFire:active{background:rgba(255,80,40,.9)}
+  #btnRoll{font-size:14px}
+  #crosshair{top:50%;left:50%;transform:translate(-50%,-50%);color:rgba(255,230,180,.9);font-size:26px;font-weight:300;text-shadow:0 1px 5px #000;display:none}
+  body.playing #crosshair{display:block}
   #hint{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     font-size:13px;color:#ffe9c4;text-shadow:0 1px 5px #000;white-space:nowrap;pointer-events:none}
   @media (max-width:560px){
@@ -48,9 +53,11 @@
     .gauge .num{font-size:23px}
     .gauge:nth-child(3){display:none}
     #topright{flex-wrap:wrap;justify-content:flex-end;width:204px}
-    #rings{padding:7px 11px}#rings .num{font-size:23px}
+    #kills{padding:7px 11px}#kills .num{font-size:23px}
+    .padbtn{width:50px;height:50px;font-size:19px}
+    #btnFire{width:64px;height:64px}
     .iconbtn{min-height:42px;padding:5px 9px;font-size:12.5px}
-    #ringGuide{top:calc(148px + env(safe-area-inset-top,0px))}
+    #enemyGuide{top:calc(148px + env(safe-area-inset-top,0px))}
     .sheet{padding:16px 18px}
     .sheet h1{font-size:36px}
     .sheet p{font-size:14.5px}
@@ -84,7 +91,7 @@
 </style>
 </head>
 <body>
-<div id="scene" aria-label="Jogo de avião em 3D: voe pelo pôr do sol e atravesse as argolas douradas"></div>
+<div id="scene" aria-label="Jogo de avião em 3D: voe pelo pôr do sol e derrube os aviões inimigos"></div>
 
 <div class="hud plate" id="gauges">
   <div class="gauge"><div class="num" id="speed">0</div><div class="lab">km/h</div></div>
@@ -93,15 +100,16 @@
 </div>
 
 <div class="hud" id="topright">
-  <div class="plate" id="rings"><div class="num" id="ringCount">0/10</div><div class="lab">argolas</div></div>
+  <div class="plate" id="kills"><div class="num" id="killCount">0/10</div><div class="lab">inimigos</div></div>
   <button class="iconbtn" id="layersBtn" type="button">Camadas</button>
   <button class="iconbtn" id="soundBtn" type="button" aria-label="Ligar ou desligar o som">Som</button>
   <button class="iconbtn" id="pauseBtn" type="button" aria-label="Pausar ou continuar">Pausa</button>
 </div>
 
-<div class="hud plate" id="ringGuide"><span id="arrow">▲</span> Argola a <b id="ringDist">—</b> m</div>
+<div class="hud plate" id="enemyGuide"><span id="arrow">▲</span> Inimigo a <b id="enemyDist">—</b> m</div>
+<div class="hud" id="crosshair">+</div>
 <div class="hud" id="warn">Cuidado: perto da água!</div>
-<div id="hint">Setas ou WASD para pilotar · Shift acelera · arraste na tela no celular</div>
+<div id="hint">Setas ou WASD pilotam e giram · Espaço atira · B faz giro completo · Shift acelera</div>
 
 <div id="controls">
   <div class="cluster">
@@ -113,6 +121,10 @@
     <div><div class="cap">Descer</div><button class="padbtn" id="btnDown" type="button" aria-label="Descer">▼</button></div>
   </div>
   <div class="cluster">
+    <div><div class="cap">Giro</div><button class="padbtn" id="btnRoll" type="button" aria-label="Fazer um giro completo com o avião">Giro</button></div>
+    <div><div class="cap">Atirar</div><button class="padbtn" id="btnFire" type="button" aria-label="Atirar nos inimigos">Tiro</button></div>
+  </div>
+  <div class="cluster">
     <div><div class="cap">Freio</div><button class="padbtn small" id="btnSlow" type="button" aria-label="Diminuir a velocidade">−</button></div>
     <div><div class="cap">Motor</div><button class="padbtn small" id="btnFast" type="button" aria-label="Aumentar a velocidade">+</button></div>
   </div>
@@ -120,7 +132,7 @@
 
 <section class="sheet" id="startSheet">
   <h1>ÚLTIMO <span>VOO</span></h1>
-  <p>Um caça voando baixo sobre o mar, no fim de tarde. Atravesse as <b>10 argolas douradas</b> seguindo a seta no topo da tela.</p>
+  <p>Um caça voando baixo sobre o mar, no fim de tarde. Derrube os <b>10 aviões inimigos</b> seguindo a seta no topo da tela. Mire com a cruz no meio da tela e atire com <b>Espaço</b> ou no botão <b>Tiro</b>.</p>
   <p class="long">É o teste que você pediu, Júnior: dá para ficar bonito assim, de graça, com Three.js no navegador. Toque em <b>Camadas</b> para desligar e ligar cada camada do vídeo — forma, material, luz, atmosfera, partículas e movimento — e ver o que cada uma faz.</p>
   <div class="row">
     <button class="bigbtn" id="startBtn" type="button">Decolar</button>
@@ -142,7 +154,7 @@
 
 <section class="sheet hidden" id="endSheet">
   <h2>Voo completo</h2>
-  <p id="endText">Você atravessou as 10 argolas.</p>
+  <p id="endText">Você derrubou os 10 inimigos.</p>
   <div class="row">
     <button class="bigbtn" id="againBtn" type="button">Voar de novo</button>
     <button class="ghostbtn" id="freeBtn" type="button">Continuar livre</button>
@@ -400,48 +412,117 @@ function makeTrail(){
 }
 var trails=[makeTrail(),makeTrail()];
 
-/* ---------- argola ---------- */
-var ring=new THREE.Group();
-var ringMesh=new THREE.Mesh(new THREE.TorusGeometry(11,0.55,14,48),
-  new THREE.MeshStandardMaterial({color:0xffc94d,emissive:0xff9a1f,emissiveIntensity:1.4,roughness:0.3,metalness:0.6}));
-ring.add(ringMesh);
-var ringGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffb84d,transparent:true,opacity:0.5,depthWrite:false}));
-ringGlow.scale.set(34,34,1);ring.add(ringGlow);
-scene.add(ring);
+/* ---------- inimigos, tiros e explosões ---------- */
+var enemyMat=new THREE.MeshStandardMaterial({color:0x8e2320,roughness:0.45,metalness:0.3});
+var enemyWingMat=new THREE.MeshStandardMaterial({color:0x5c1716,roughness:0.5,metalness:0.3,side:THREE.DoubleSide});
+var enemyGlassMat=new THREE.MeshStandardMaterial({color:0x2a0f0e,roughness:0.15,metalness:0.4});
+function makeEnemyPlane(){
+  var g=new THREE.Group();
+  var body=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.85,9,14),enemyMat);
+  body.rotation.x=Math.PI/2;body.castShadow=true;g.add(body);
+  var nose=new THREE.Mesh(new THREE.ConeGeometry(0.55,2.6,14),enemyMat);
+  nose.rotation.x=-Math.PI/2;nose.position.z=-5.7;g.add(nose);
+  var canopy=new THREE.Mesh(new THREE.SphereGeometry(0.55,16,12),enemyGlassMat);
+  canopy.scale.set(0.85,0.6,2.2);canopy.position.set(0,0.5,-1.6);g.add(canopy);
+  [1,-1].forEach(function(side){
+    var wing=new THREE.Mesh(new THREE.BoxGeometry(4.6,0.16,1.9),enemyWingMat);
+    wing.position.set(side*2.5,-0.05,0.7);wing.rotation.y=side*-0.28;wing.castShadow=true;g.add(wing);
+    var tail=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.14,1.0),enemyWingMat);
+    tail.position.set(side*1.15,0.05,4.1);tail.rotation.y=side*-0.25;g.add(tail);
+    var fin=new THREE.Mesh(new THREE.BoxGeometry(0.14,1.7,1.3),enemyWingMat);
+    fin.position.set(side*0.55,0.8,4.15);g.add(fin);
+    var stripe=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.2,1.92),
+      new THREE.MeshBasicMaterial({color:0xffd166}));
+    stripe.position.set(side*4.55,-0.05,1.32);stripe.rotation.y=side*-0.28;g.add(stripe);
+  });
+  var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xff5a2a,transparent:true,opacity:0.8,depthWrite:false}));
+  glow.scale.set(2.2,2.2,1);glow.position.z=4.8;g.add(glow);
+  scene.add(g);
+  return g;
+}
+var enemies=[];
+for(var ei=0;ei<3;ei++)enemies.push({group:makeEnemyPlane(),yaw:0,pitch:0,roll:0,speed:30,phase:Math.random()*10,respawn:0,alive:true});
 
-/* explosão de partículas ao atravessar */
-var burstGeo=new THREE.BufferGeometry();
-burstGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(90*3),3));
-var burst=new THREE.Points(burstGeo,new THREE.PointsMaterial({map:softTex,color:0xffd166,size:2.2,transparent:true,opacity:0,depthWrite:false}));
-burst.frustumCulled=false;scene.add(burst);
-var burstVel=[],burstLife=0;
-for(var bi=0;bi<90;bi++)burstVel.push(new THREE.Vector3());
+/* projéteis (tracers) */
+var bullets=[];
+var bulletGeo=new THREE.CylinderGeometry(0.09,0.09,3.4,6);bulletGeo.rotateX(Math.PI/2);
+var bulletMat=new THREE.MeshBasicMaterial({color:0xffe27a});
+for(var bui=0;bui<70;bui++){
+  var bm=new THREE.Mesh(bulletGeo,bulletMat);bm.visible=false;scene.add(bm);
+  bullets.push({mesh:bm,vel:new THREE.Vector3(),life:0});
+}
+var bulletIdx=0,fireCooldown=0,fireSide=1;
+
+/* explosões: partículas + fumaça */
+var explosions=[];
+for(var exi=0;exi<4;exi++){
+  var egeo=new THREE.BufferGeometry();
+  egeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(80*3),3));
+  var epts=new THREE.Points(egeo,new THREE.PointsMaterial({map:softTex,color:0xffa63d,size:3,transparent:true,opacity:0,depthWrite:false}));
+  epts.frustumCulled=false;scene.add(epts);
+  var smoke=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0x554e4a,transparent:true,opacity:0,depthWrite:false}));
+  smoke.scale.set(6,6,1);scene.add(smoke);
+  var vels=[];for(var evi=0;evi<80;evi++)vels.push(new THREE.Vector3());
+  explosions.push({pts:epts,geo:egeo,smoke:smoke,vels:vels,life:0});
+}
+var explosionIdx=0;
+function explode(pos){
+  var ex=explosions[explosionIdx++%explosions.length];
+  var arr=ex.geo.attributes.position.array;
+  for(var i=0;i<80;i++){
+    arr[i*3]=pos.x;arr[i*3+1]=pos.y;arr[i*3+2]=pos.z;
+    ex.vels[i].set((Math.random()-0.5)*46,(Math.random()-0.5)*46,(Math.random()-0.5)*46);
+  }
+  ex.geo.attributes.position.needsUpdate=true;
+  ex.smoke.position.copy(pos);ex.smoke.scale.set(7,7,1);
+  ex.life=1;
+}
 
 /* ---------- estado do jogo ---------- */
 var state={
   mode:'menu', /* menu | flying | paused | done */
   pos:new THREE.Vector3(0,62,0),yaw:0.35,pitch:0,roll:0,
   speed:42,targetSpeed:42,steerX:0,steerY:0,
-  rings:0,totalRings:10,elapsed:0,freeFlight:false,menuAngle:0
+  kills:0,totalKills:10,elapsed:0,freeFlight:false,menuAngle:0,
+  barrelT:-1,barrelDir:1,barrelStart:0
 };
-var keys={},btnState={left:0,right:0,up:0,down:0};
+var keys={},btnState={left:0,right:0,up:0,down:0,fire:0};
 var dragSteer=null;
 
 function forwardVec(){
   return new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(state.pitch,state.yaw,0,'YXZ'));
 }
-function spawnRing(first){
+function placeEnemy(en,first){
   var f=forwardVec();f.y=0;f.normalize();
   var side=new THREE.Vector3(-f.z,0,f.x);
-  var dist=first?230:240+Math.random()*140;
-  var lateral=first?0:(Math.random()-0.5)*220;
-  var alt=first?state.pos.y:Math.max(26,Math.min(150,state.pos.y+(Math.random()-0.5)*90));
-  ring.position.copy(state.pos).addScaledVector(f,dist).addScaledVector(side,lateral);
-  ring.position.y=alt;
-  ring.rotation.set(0,state.yaw,0);
-  ring.visible=true;
+  var dist=first?260+Math.random()*80:280+Math.random()*160;
+  en.group.position.copy(state.pos).addScaledVector(f,dist)
+    .addScaledVector(side,(Math.random()-0.5)*190);
+  en.group.position.y=Math.max(28,Math.min(155,state.pos.y+(Math.random()-0.5)*80));
+  if(Math.random()<0.55){ /* vem de frente, cruzando */
+    en.yaw=state.yaw+Math.PI+(Math.random()-0.5)*0.9;
+    en.speed=30+Math.random()*10;
+  }else{ /* mesmo sentido, mais lento: dá para perseguir */
+    en.yaw=state.yaw+(Math.random()-0.5)*0.5;
+    en.speed=24+Math.random()*7;
+  }
+  en.pitch=(Math.random()-0.5)*0.12;
+  en.roll=0;en.alive=true;en.respawn=0;
+  en.group.visible=true;
 }
-spawnRing(true);
+function resetEnemies(){
+  enemies.forEach(function(en,i){placeEnemy(en,true);en.group.position.add(new THREE.Vector3((i-1)*70,(i-1)*14,-i*70));});
+}
+resetEnemies();
+function nearestEnemy(){
+  var best=null,bestD=1e12;
+  enemies.forEach(function(en){
+    if(!en.alive)return;
+    var d=state.pos.distanceToSquared(en.group.position);
+    if(d<bestD){bestD=d;best=en;}
+  });
+  return best;
+}
 
 /* ---------- som ---------- */
 var audio=null,soundOn=true;
@@ -470,13 +551,38 @@ function chime(){
   });
 }
 
+function shotSound(){
+  if(!audio||!soundOn)return;
+  var ctx=audio.ctx,t=ctx.currentTime;
+  var o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='square';
+  o.frequency.setValueAtTime(720,t);
+  o.frequency.exponentialRampToValueAtTime(140,t+0.09);
+  g.gain.setValueAtTime(0.10,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.1);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.11);
+}
+function boomSound(){
+  if(!audio||!soundOn)return;
+  var ctx=audio.ctx,t=ctx.currentTime;
+  var len=Math.floor(ctx.sampleRate*0.5),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ctx.createBufferSource();src.buffer=buf;
+  var f=ctx.createBiquadFilter();f.type='lowpass';
+  f.frequency.setValueAtTime(900,t);
+  f.frequency.exponentialRampToValueAtTime(90,t+0.45);
+  var g=ctx.createGain();g.gain.setValueAtTime(0.5,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
+  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
+}
+
 /* ---------- camadas ---------- */
 var layers=[
   {id:'forma',name:'1 · Forma',desc:'O desenho do avião: fuselagem afunilada, asas varridas, cauda dupla, cabine. Desligada, sobram caixas simples.'},
   {id:'material',name:'2 · Material',desc:'A pintura, o metal e o vidro da cabine. Desligado, tudo vira cinza fosco, sem brilho.'},
   {id:'luz',name:'3 · Luz',desc:'O sol baixo de fim de tarde, com sombra e brilho na borda. Desligada, a luz fica chapada, como meio-dia nublado.'},
   {id:'atmosfera',name:'4 · Atmosfera',desc:'Céu em degradê, névoa dourada e o reflexo do sol no mar. Desligada, o céu vira um azul liso.'},
-  {id:'particulas',name:'5 · Partículas',desc:'Nuvens, rastro nas pontas das asas e brilho ao atravessar a argola. Desligadas, o ar fica vazio.'},
+  {id:'particulas',name:'5 · Partículas',desc:'Nuvens, rastro nas pontas das asas e explosões dos inimigos. Desligadas, o ar fica vazio.'},
   {id:'movimento',name:'6 · Movimento',desc:'Câmera que persegue com atraso, campo de visão que abre ao acelerar e inclinação nas curvas. Desligado, tudo fica rígido.'}
 ];
 var layerOn={forma:true,material:true,luz:true,atmosfera:true,particulas:true,movimento:true};
@@ -497,7 +603,7 @@ function applyLayers(){
   oceanUniforms.uAtmo.value=layerOn.atmosfera?1:0;
   cloudsGroup.visible=layerOn.particulas;
   trails.forEach(function(t){t.pts.visible=layerOn.particulas;});
-  burst.visible=layerOn.particulas;
+  explosions.forEach(function(ex){ex.pts.visible=layerOn.particulas;ex.smoke.visible=layerOn.particulas;});
 }
 var layerList=document.getElementById('layerList');
 layers.forEach(function(layer){
@@ -543,22 +649,23 @@ $('closeLayersBtn').addEventListener('click',closeLayers);
 function startFlight(){
   initAudio();
   if(audio&&audio.ctx.state==='suspended')audio.ctx.resume();
-  state.mode='flying';state.rings=0;state.elapsed=0;state.freeFlight=false;
+  state.mode='flying';state.kills=0;state.elapsed=0;state.freeFlight=false;state.barrelT=-1;
   state.pos.set(0,62,0);state.yaw=0.35;state.pitch=0;state.roll=0;
   state.speed=42;state.targetSpeed=42;
   trails.forEach(function(t){t.history.length=0;});
   snapCamera=true;
-  spawnRing(true);
+  resetEnemies();
+  bullets.forEach(function(b){b.life=0;b.mesh.visible=false;});
   $('startSheet').classList.add('hidden');
   $('endSheet').classList.add('hidden');
   setPlayingUI(true);
-  $('ringCount').textContent='0/'+state.totalRings;
+  $('killCount').textContent='0/'+state.totalKills;
 }
 $('startBtn').addEventListener('click',startFlight);
 $('againBtn').addEventListener('click',startFlight);
 $('freeBtn').addEventListener('click',function(){
   state.freeFlight=true;state.mode='flying';setPlayingUI(true);
-  $('endSheet').classList.add('hidden');spawnRing(false);
+  $('endSheet').classList.add('hidden');resetEnemies();
 });
 $('pauseBtn').addEventListener('click',function(){
   if(state.mode==='flying'){state.mode='paused';$('pauseBtn').textContent='Voltar';}
@@ -580,20 +687,23 @@ function holdButton(id,key){
   el.addEventListener('pointercancel',off);
   el.addEventListener('click',function(){
     /* toque rápido também dá um empurrãozinho, para testar sem segurar */
-    if(key==='left')state.yaw+=0.06;
-    if(key==='right')state.yaw-=0.06;
+    if(key==='left')state.roll+=0.28;
+    if(key==='right')state.roll-=0.28;
     if(key==='up')state.pitch=Math.min(0.55,state.pitch+0.05);
     if(key==='down')state.pitch=Math.max(-0.55,state.pitch-0.05);
   });
 }
 holdButton('btnLeft','left');holdButton('btnRight','right');
 holdButton('btnUp','up');holdButton('btnDown','down');
+holdButton('btnFire','fire');
+$('btnRoll').addEventListener('click',function(){startBarrel();});
 $('btnFast').addEventListener('click',function(){state.targetSpeed=Math.min(88,state.targetSpeed+9);});
 $('btnSlow').addEventListener('click',function(){state.targetSpeed=Math.max(24,state.targetSpeed-9);});
 
 window.addEventListener('keydown',function(e){
   keys[e.key.toLowerCase()]=true;
   if(e.key===' '){e.preventDefault();if(state.mode==='menu')startFlight();}
+  if((e.key.toLowerCase()==='b'||e.key.toLowerCase()==='r')&&state.mode==='flying'&&!e.repeat)startBarrel();
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>=0)e.preventDefault();
 });
 window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
@@ -627,25 +737,47 @@ function wrapAround(obj,range){
   if(dz>range/2)obj.position.z-=range;else if(dz<-range/2)obj.position.z+=range;
 }
 
-function collectRing(){
-  state.rings++;
-  $('ringCount').textContent=state.rings+'/'+state.totalRings;
-  chime();
-  var arr=burstGeo.attributes.position.array;
-  for(var i=0;i<90;i++){
-    arr[i*3]=ring.position.x;arr[i*3+1]=ring.position.y;arr[i*3+2]=ring.position.z;
-    burstVel[i].set((Math.random()-0.5)*26,(Math.random()-0.5)*26,(Math.random()-0.5)*26);
+function startBarrel(){
+  if(state.mode!=='flying'||state.barrelT>=0)return;
+  var sx=(keys['arrowright']||keys['d']||btnState.right)?1:((keys['arrowleft']||keys['a']||btnState.left)?-1:1);
+  state.barrelDir=sx;
+  state.barrelStart=state.roll;
+  state.barrelT=0;
+}
+function fireBullet(){
+  fireSide=-fireSide;
+  var b=bullets[bulletIdx++%bullets.length];
+  var dir=forwardVec();
+  /* ajuda de mira: se um inimigo estiver quase na mira, o tiro curva para ele */
+  var en=nearestEnemy();
+  if(en){
+    var toEn=en.group.position.clone().sub(state.pos);
+    var dist=toEn.length();
+    if(dist<520&&dir.angleTo(toEn.clone().normalize())<0.21){
+      var lead=en.group.position.clone()
+        .addScaledVector(new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(en.pitch,en.yaw,0,'YXZ')),en.speed*dist/300);
+      dir=lead.sub(state.pos).normalize();
+    }
   }
-  burstGeo.attributes.position.needsUpdate=true;
-  burstLife=1;
-  if(state.rings>=state.totalRings&&!state.freeFlight){
+  var muzzle=new THREE.Vector3(fireSide*3.9,-0.15,-0.4).applyQuaternion(plane.quaternion).add(state.pos);
+  b.mesh.position.copy(muzzle);
+  b.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir.clone().negate());
+  b.vel.copy(dir).multiplyScalar(300+state.speed);
+  b.life=1.6;b.mesh.visible=true;
+  shotSound();
+}
+function killEnemy(en){
+  en.alive=false;en.group.visible=false;en.respawn=2.2;
+  explode(en.group.position);
+  boomSound();
+  if(state.mode!=='flying')return;
+  state.kills++;
+  $('killCount').textContent=state.kills+'/'+state.totalKills;
+  if(state.kills>=state.totalKills&&!state.freeFlight){
     state.mode='done';
     var mins=Math.floor(state.elapsed/60),secs=Math.floor(state.elapsed%60);
-    $('endText').textContent='Você atravessou as 10 argolas em '+mins+':'+(secs<10?'0':'')+secs+', voando no pôr do sol. Bonito o bastante, Júnior?';
+    $('endText').textContent='Você derrubou os 10 inimigos em '+mins+':'+(secs<10?'0':'')+secs+', voando no pôr do sol. Mandou bem, Júnior!';
     $('endSheet').classList.remove('hidden');setPlayingUI(false);
-    ring.visible=false;
-  }else{
-    spawnRing(false);
   }
 }
 
@@ -673,12 +805,31 @@ function step(dt,t){
     state.speed+=(40-state.speed)*dt*0.6;
   }else if(flying){
     state.elapsed+=dt;
-    state.yaw-=sx*0.62*dt;
     if(sy!==0)state.pitch=Math.max(-0.55,Math.min(0.55,state.pitch+sy*0.62*dt));
     else state.pitch+=(0-state.pitch)*Math.min(1,dt*0.55);
-    var rollTarget=layerOn.movimento?-sx*0.95:-sx*0.35;
-    state.roll+=(rollTarget-state.roll)*Math.min(1,dt*4.5);
+    if(state.barrelT>=0){
+      /* giro completo animado (botão Giro ou tecla B) */
+      state.barrelT+=dt/1.15;
+      var bt=Math.min(1,state.barrelT);
+      var ease=bt<0.5?2*bt*bt:1-Math.pow(-2*bt+2,2)/2;
+      state.roll=state.barrelStart-state.barrelDir*Math.PI*2*ease;
+      if(bt>=1){state.roll=state.barrelStart-state.barrelDir*Math.PI*2;state.barrelT=-1;}
+    }else if(sx!==0){
+      /* segurar esquerda/direita gira sem parar: passa de ponta-cabeça e completa a volta */
+      state.roll-=sx*(layerOn.movimento?1.9:1.2)*dt;
+    }else{
+      /* soltou: nivela bem devagar para o lado mais perto, sem travar invertido */
+      var level=Math.round(state.roll/(Math.PI*2))*Math.PI*2;
+      state.roll+=(level-state.roll)*Math.min(1,dt*0.45);
+    }
+    /* a curva vem da inclinação: de ponta-cabeça ela inverte, como num avião de verdade */
+    state.yaw+=Math.sin(state.roll)*0.8*dt-sx*0.12*dt;
     state.speed+=(state.targetSpeed-state.speed)*Math.min(1,dt*0.8);
+    /* tiro: Espaço, F ou botão Tiro segurado */
+    fireCooldown-=dt;
+    if((keys[' ']||keys['f']||btnState.fire)&&fireCooldown<=0){
+      fireBullet();fireCooldown=0.14;
+    }
   }
 
   if(state.mode!=='paused'){
@@ -726,23 +877,60 @@ function step(dt,t){
   sun.target.position.copy(state.pos);
   islands.forEach(function(o){wrapAround(o,2200);});
   clouds.forEach(function(o){wrapAround(o,2000);if(state.mode!=='paused')o.position.x+=dt*1.6;});
-  ringMesh.rotation.z+=dt*0.5;
-  var pulse=1+Math.sin(t*3)*0.03;ring.scale.set(pulse,pulse,pulse);
 
-  /* argola alcançada */
-  if(flying&&ring.visible){
-    if(state.pos.distanceTo(ring.position)<15)collectRing();
-  }
-  if(burstLife>0&&state.mode!=='paused'){
-    burstLife-=dt*0.9;
-    var barr=burstGeo.attributes.position.array;
-    for(var bi2=0;bi2<90;bi2++){
-      barr[bi2*3]+=burstVel[bi2].x*dt;
-      barr[bi2*3+1]+=burstVel[bi2].y*dt;
-      barr[bi2*3+2]+=burstVel[bi2].z*dt;
-    }
-    burstGeo.attributes.position.needsUpdate=true;
-    burst.material.opacity=Math.max(0,burstLife)*0.95;
+  /* inimigos voando */
+  if(state.mode!=='paused'){
+    enemies.forEach(function(en){
+      if(!en.alive){
+        en.respawn-=dt;
+        if(en.respawn<=0&&(state.mode==='flying'||menu))placeEnemy(en,false);
+        return;
+      }
+      en.phase+=dt;
+      en.yaw+=Math.sin(en.phase*0.45)*0.14*dt;
+      en.roll+=((-Math.sin(en.phase*0.45)*0.55)-en.roll)*Math.min(1,dt*2);
+      var ef=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(en.pitch,en.yaw,0,'YXZ'));
+      en.group.position.addScaledVector(ef,en.speed*dt);
+      en.group.position.y+=Math.sin(en.phase*1.3)*3.2*dt;
+      if(en.group.position.y<16)en.group.position.y=16;
+      if(en.group.position.y>190)en.group.position.y=190;
+      en.group.quaternion.setFromEuler(new THREE.Euler(en.pitch,en.yaw,en.roll,'YXZ'));
+      /* longe demais ou ficou para trás: reaparece à frente */
+      if(state.pos.distanceTo(en.group.position)>850)placeEnemy(en,false);
+    });
+    /* tiros andando e acertando (raio folgado, para ser divertido no celular) */
+    bullets.forEach(function(b){
+      if(b.life<=0)return;
+      b.life-=dt;
+      b.mesh.position.addScaledVector(b.vel,dt);
+      if(b.life<=0){b.mesh.visible=false;return;}
+      for(var hi=0;hi<enemies.length;hi++){
+        var en2=enemies[hi];
+        if(en2.alive&&b.mesh.position.distanceTo(en2.group.position)<10){
+          b.life=0;b.mesh.visible=false;
+          killEnemy(en2);
+          break;
+        }
+      }
+    });
+    /* explosões */
+    explosions.forEach(function(ex){
+      if(ex.life<=0)return;
+      ex.life-=dt*0.75;
+      var earr=ex.geo.attributes.position.array;
+      for(var ei2=0;ei2<80;ei2++){
+        earr[ei2*3]+=ex.vels[ei2].x*dt;
+        earr[ei2*3+1]+=ex.vels[ei2].y*dt-6*dt;
+        earr[ei2*3+2]+=ex.vels[ei2].z*dt;
+        ex.vels[ei2].multiplyScalar(1-dt*1.6);
+      }
+      ex.geo.attributes.position.needsUpdate=true;
+      ex.pts.material.opacity=Math.max(0,ex.life)*0.95;
+      var sc=7+(1-Math.max(0,ex.life))*22;
+      ex.smoke.scale.set(sc,sc,1);
+      ex.smoke.material.opacity=Math.max(0,ex.life)*0.4;
+      ex.smoke.position.y+=dt*4;
+    });
   }
 
   /* câmera */
@@ -767,7 +955,7 @@ function step(dt,t){
     }
     var look=forwardVec().multiplyScalar(20).add(state.pos);look.y+=1.2;
     camera.lookAt(look);
-    camera.rotation.z+=state.roll*0.32;
+    camera.rotation.z+=Math.sin(state.roll)*0.42;
     var targetFov=layerOn.movimento?56+(state.speed/88)*15:58;
     if(Math.abs(fov-targetFov)>0.05){fov+=(targetFov-fov)*Math.min(1,dt*2.4);camera.fov=fov;camera.updateProjectionMatrix();}
   }
@@ -784,9 +972,10 @@ function step(dt,t){
   $('alt').textContent=String(Math.round(state.pos.y));
   var mins=Math.floor(state.elapsed/60),secs=Math.floor(state.elapsed%60);
   $('time').textContent=mins+':'+(secs<10?'0':'')+secs;
-  var toRing=tmpV.copy(ring.position).sub(state.pos);
-  $('ringDist').textContent=ring.visible?String(Math.round(toRing.length())):'—';
-  var bearing=Math.atan2(-toRing.x,-toRing.z);
+  var near=nearestEnemy();
+  var toEnemy=near?tmpV.copy(near.group.position).sub(state.pos):tmpV.set(0,0,-1);
+  $('enemyDist').textContent=near?String(Math.round(toEnemy.length())):'—';
+  var bearing=Math.atan2(-toEnemy.x,-toEnemy.z);
   var diff=bearing-state.yaw;
   while(diff>Math.PI)diff-=Math.PI*2;
   while(diff<-Math.PI)diff+=Math.PI*2;
