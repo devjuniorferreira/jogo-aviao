@@ -243,7 +243,7 @@
 </section>
 
 <section class="sheet hidden" id="endSheet">
-  <h2>Voo completo</h2>
+  <h2 id="endTitle">Voo completo</h2>
   <p id="endText">Você derrubou os 10 inimigos.</p>
   <div class="row">
     <button class="bigbtn" id="againBtn" type="button">Voar de novo</button>
@@ -474,6 +474,7 @@ for(var i=0;i<16;i++){
     pv.y=ty+1.4*ts;mtx.compose(pv,q,sc);trunks.setMatrixAt(t,mtx);
   }
   isl.add(foliage);isl.add(trunks);
+  isl.userData.R=R;isl.userData.H=H; /* para saber a altura do terreno na colisão */
   isl.position.set((rand()-0.5)*2200,0,(rand()-0.5)*2200);
   scene.add(isl);islands.push(isl);
 }
@@ -893,6 +894,142 @@ function explode(pos){
   ex.life=1;
 }
 
+/* ---------- queda: espirro, espuma, destroços, fogo e fumaça (pools reutilizados) ---------- */
+var splashGeo=new THREE.BufferGeometry();
+splashGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(220*3),3));
+var splashPts=new THREE.Points(splashGeo,new THREE.PointsMaterial({map:softTex,color:0xf4fbff,size:2.6,transparent:true,opacity:0,depthWrite:false}));
+splashPts.frustumCulled=false;splashPts.visible=false;scene.add(splashPts);
+var splashVels=[];for(var svi=0;svi<220;svi++)splashVels.push(new THREE.Vector3());
+var splashLife=0;
+var bubbleGeo=new THREE.BufferGeometry();
+bubbleGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(80*3),3));
+var bubblePts=new THREE.Points(bubbleGeo,new THREE.PointsMaterial({map:softTex,color:0xdff4ff,size:1.1,transparent:true,opacity:0,depthWrite:false}));
+bubblePts.frustumCulled=false;bubblePts.visible=false;scene.add(bubblePts);
+var bubbleLife=0;
+var foamRings=[];
+for(var fri=0;fri<3;fri++){
+  var fr=new THREE.Mesh(new THREE.RingGeometry(0.86,1,40),
+    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+  fr.rotation.x=-Math.PI/2;fr.position.y=0.3;fr.visible=false;scene.add(fr);
+  foamRings.push({mesh:fr,delay:fri*0.35});
+}
+var foamLife=0;
+var crater=new THREE.Mesh(new THREE.CircleGeometry(10,24),
+  new THREE.MeshBasicMaterial({color:0x1c140e,transparent:true,opacity:0,depthWrite:false}));
+crater.rotation.x=-Math.PI/2;crater.visible=false;scene.add(crater);
+var debris=[];
+var debrisGeo=new THREE.BoxGeometry(1,0.35,1.6);
+var debrisMats=[new THREE.MeshStandardMaterial({color:0x3a3f45,roughness:0.7,metalness:0.4}),
+  new THREE.MeshStandardMaterial({color:0x8a4a26,roughness:0.85,metalness:0.2}),
+  new THREE.MeshStandardMaterial({color:0xc8ccd2,roughness:0.5,metalness:0.5})];
+for(var dbi=0;dbi<26;dbi++){
+  var dbm=new THREE.Mesh(debrisGeo,debrisMats[dbi%3]);
+  dbm.visible=false;scene.add(dbm);
+  debris.push({mesh:dbm,vel:new THREE.Vector3(),spin:new THREE.Vector3(),life:0,floor:0});
+}
+var crashSmoke=[],crashFire=[];
+for(var csi=0;csi<22;csi++){
+  var csm=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0x2e2a28,transparent:true,opacity:0,depthWrite:false}));
+  csm.visible=false;scene.add(csm);crashSmoke.push({sprite:csm,life:0,steam:false});
+}
+for(var cfi=0;cfi<12;cfi++){
+  var cfm=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xff8a3d,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+  cfm.visible=false;scene.add(cfm);crashFire.push({sprite:cfm,life:0});
+}
+var crashSmokeIdx=0,crashFireIdx=0;
+function spawnCrashSmoke(pos,steam){
+  var p=crashSmoke[crashSmokeIdx++%crashSmoke.length];
+  p.sprite.position.copy(pos);
+  p.sprite.position.x+=(Math.random()-0.5)*3;p.sprite.position.z+=(Math.random()-0.5)*3;
+  p.sprite.material.color.setHex(steam?0xf2f6f8:0x2e2a28);
+  p.sprite.scale.set(3.5,3.5,1);p.sprite.material.opacity=steam?0.45:0.55;
+  p.sprite.visible=layerOn.particulas;p.life=1;p.steam=!!steam;
+}
+function spawnCrashFire(pos){
+  var p=crashFire[crashFireIdx++%crashFire.length];
+  p.sprite.position.copy(pos);
+  p.sprite.position.x+=(Math.random()-0.5)*4;p.sprite.position.y+=Math.random()*1.5;
+  p.sprite.position.z+=(Math.random()-0.5)*4;
+  var sc=3+Math.random()*4;p.sprite.scale.set(sc,sc*1.25,1);
+  p.sprite.material.opacity=0.85;p.sprite.visible=layerOn.particulas;p.life=1;
+}
+function clearCrashFx(){
+  splashLife=0;bubbleLife=0;foamLife=0;
+  splashPts.visible=false;bubblePts.visible=false;
+  foamRings.forEach(function(r){r.mesh.visible=false;});
+  crater.visible=false;crater.material.opacity=0;
+  debris.forEach(function(d){d.life=0;d.mesh.visible=false;});
+  crashSmoke.forEach(function(p){p.life=0;p.sprite.visible=false;});
+  crashFire.forEach(function(p){p.life=0;p.sprite.visible=false;});
+  explosions.forEach(function(ex){ex.life=0;ex.pts.material.opacity=0;ex.smoke.material.opacity=0;ex.flash.material.opacity=0;});
+}
+function updateCrashFx(dt){
+  if(splashLife>0){
+    splashLife-=dt*0.55;
+    var sarr=splashGeo.attributes.position.array;
+    for(var i=0;i<220;i++){
+      sarr[i*3]+=splashVels[i].x*dt;sarr[i*3+1]+=splashVels[i].y*dt;sarr[i*3+2]+=splashVels[i].z*dt;
+      splashVels[i].y-=26*dt;
+      if(sarr[i*3+1]<0)sarr[i*3+1]=0;
+    }
+    splashGeo.attributes.position.needsUpdate=true;
+    splashPts.material.opacity=Math.max(0,Math.min(1,splashLife))*0.9;
+    if(splashLife<=0)splashPts.visible=false;
+  }
+  if(bubbleLife>0){
+    bubbleLife-=dt*0.4;
+    var barr=bubbleGeo.attributes.position.array;
+    for(var bi=0;bi<80;bi++){
+      barr[bi*3+1]+=dt*(2.2+(bi%5)*0.5);
+      barr[bi*3]+=Math.sin(elapsedT*3+bi)*dt*0.7;
+      if(barr[bi*3+1]>0.2)barr[bi*3+1]=-4-Math.random()*3;
+    }
+    bubbleGeo.attributes.position.needsUpdate=true;
+    bubblePts.material.opacity=Math.max(0,Math.min(1,bubbleLife))*0.75;
+    if(bubbleLife<=0)bubblePts.visible=false;
+  }
+  if(foamLife>0){
+    foamLife-=dt*0.32;
+    foamRings.forEach(function(r){
+      var age=(1-foamLife)*3.1-r.delay;
+      if(age<0){r.mesh.visible=false;return;}
+      var rad=4+age*26;
+      r.mesh.scale.set(rad,rad,1);
+      r.mesh.material.opacity=Math.max(0,0.55-age*0.16);
+      r.mesh.visible=layerOn.particulas&&r.mesh.material.opacity>0.01;
+    });
+    if(foamLife<=0)foamRings.forEach(function(r){r.mesh.visible=false;});
+  }
+  debris.forEach(function(d){
+    if(d.life<=0)return;
+    d.life-=dt*0.22;
+    d.vel.y-=24*dt;
+    d.mesh.position.addScaledVector(d.vel,dt);
+    d.mesh.rotation.x+=d.spin.x*dt;d.mesh.rotation.y+=d.spin.y*dt;d.mesh.rotation.z+=d.spin.z*dt;
+    if(d.mesh.position.y<d.floor+0.3){
+      d.mesh.position.y=d.floor+0.3;
+      d.vel.y*=-0.32;d.vel.x*=0.6;d.vel.z*=0.6;
+      d.spin.multiplyScalar(0.5);
+    }
+    if(d.life<=0)d.mesh.visible=false;
+  });
+  crashSmoke.forEach(function(p){
+    if(p.life<=0)return;
+    p.life-=dt*0.34;
+    var sc=p.sprite.scale.x+dt*8;p.sprite.scale.set(sc,sc,1);
+    p.sprite.position.y+=dt*(p.steam?3.2:5.2);
+    p.sprite.material.opacity=Math.max(0,p.life)*(p.steam?0.45:0.55);
+    if(p.life<=0)p.sprite.visible=false;
+  });
+  crashFire.forEach(function(p){
+    if(p.life<=0)return;
+    p.life-=dt*1.7;
+    p.sprite.position.y+=dt*3.4;
+    p.sprite.material.opacity=Math.max(0,p.life)*0.85;
+    if(p.life<=0)p.sprite.visible=false;
+  });
+}
+
 /* mísseis teleguiados + fumaça */
 var missileBodyMat=new THREE.MeshStandardMaterial({color:0xd8dde2,roughness:0.35,metalness:0.45});
 var missileTipMat=new THREE.MeshStandardMaterial({color:0xc23a22,roughness:0.4,metalness:0.3});
@@ -942,8 +1079,9 @@ var state={
   kills:0,totalKills:10,elapsed:0,freeFlight:false,menuAngle:0,
   barrelT:-1,barrelDir:1,
   missileAmmo:6,missileMax:6,missileCooldown:0,missileReloadT:0,missileSide:1,
-  lockTarget:null,lockTimer:0,locked:false,lockBeepT:0,toastT:0
+  lockTarget:null,lockTimer:0,locked:false,lockBeepT:0,toastT:0,crashed:false
 };
+var crash=null; /* animação de queda: {t,dur,type,gentle,vel,groundY,camYaw,fxT} */
 var keys={},btnState={left:0,right:0,up:0,down:0,fire:0,rudderLeft:0,rudderRight:0};
 var dragSteer=null;
 
@@ -1053,6 +1191,40 @@ function boomSound(){
   src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
 }
 
+function splashSound(strong){
+  if(!audio||!soundOn)return;
+  var ctx=audio.ctx,t=ctx.currentTime;
+  var dur=strong?1.1:0.8,len=Math.floor(ctx.sampleRate*dur);
+  var buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.4);
+  var src=ctx.createBufferSource();src.buffer=buf;
+  var f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=0.6;
+  f.frequency.setValueAtTime(strong?1500:1100,t);
+  f.frequency.exponentialRampToValueAtTime(320,t+dur*0.8);
+  var g=ctx.createGain();g.gain.setValueAtTime(strong?0.55:0.34,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
+}
+function crashSound(){
+  if(!audio||!soundOn)return;
+  var ctx=audio.ctx,t=ctx.currentTime;
+  var dur=1.3,len=Math.floor(ctx.sampleRate*dur);
+  var buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.1);
+  var src=ctx.createBufferSource();src.buffer=buf;
+  var f=ctx.createBiquadFilter();f.type='lowpass';
+  f.frequency.setValueAtTime(1100,t);
+  f.frequency.exponentialRampToValueAtTime(55,t+1.1);
+  var g=ctx.createGain();g.gain.setValueAtTime(0.85,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
+  var o=ctx.createOscillator(),og=ctx.createGain();
+  o.type='sine';o.frequency.setValueAtTime(64,t);
+  o.frequency.exponentialRampToValueAtTime(34,t+0.7);
+  og.gain.setValueAtTime(0.5,t);og.gain.exponentialRampToValueAtTime(0.0001,t+0.8);
+  o.connect(og);og.connect(ctx.destination);o.start(t);o.stop(t+0.85);
+}
+
 function beep(freq,dur,vol){
   if(!audio||!soundOn)return;
   var ctx=audio.ctx,t=ctx.currentTime;
@@ -1113,6 +1285,9 @@ function applyLayers(){
   });
   smokePuffs.forEach(function(p){if(p.life>0)p.sprite.visible=layerOn.particulas;});
   muzzleFlash.visible=layerOn.particulas;
+  splashPts.visible=layerOn.particulas&&splashLife>0;
+  bubblePts.visible=layerOn.particulas&&bubbleLife>0;
+  crater.visible=crater.material.opacity>0;
 }
 var layerList=document.getElementById('layerList');
 layers.forEach(function(layer){
@@ -1167,10 +1342,17 @@ function startFlight(){
   if(audio&&audio.ctx.state==='suspended')audio.ctx.resume();
   state.mode='flying';state.kills=0;state.elapsed=0;state.freeFlight=false;state.barrelT=-1;
   state.pos.set(0,62,0);state.yaw=0.35;state.pitch=0;state.roll=0;
+  /* nenhuma ilha alta em cima do ponto de partida, senão já nasce batendo */
+  islands.forEach(function(isl){
+    var dx=isl.position.x,dz=isl.position.z,lim=isl.userData.R+90;
+    if(dx*dx+dz*dz<lim*lim){isl.position.x+=700;isl.position.z-=700;}
+  });
   state.quat.setFromEuler(new THREE.Euler(0,0.35,0,'YXZ'));
   state.speed=42;state.targetSpeed=42;
   state.missileAmmo=state.missileMax;state.missileCooldown=0;state.missileReloadT=0;
   state.lockTarget=null;state.lockTimer=0;state.locked=false;state.toastT=0;
+  state.crashed=false;crash=null;clearCrashFx();plane.visible=true;
+  $('endTitle').textContent='Voo completo';
   trails.forEach(function(t){t.history.length=0;});
   snapCamera=true;
   resetEnemies();
@@ -1187,6 +1369,7 @@ function startFlight(){
 $('startBtn').addEventListener('click',startFlight);
 $('againBtn').addEventListener('click',startFlight);
 $('freeBtn').addEventListener('click',function(){
+  if(state.crashed){startFlight();state.freeFlight=true;return;}
   state.freeFlight=true;state.mode='flying';setPlayingUI(true);
   $('endSheet').classList.add('hidden');resetEnemies();
 });
@@ -1209,6 +1392,7 @@ function holdButton(id,key){
   el.addEventListener('pointerleave',off);
   el.addEventListener('pointercancel',off);
   el.addEventListener('click',function(){
+    if(state.mode!=='flying')return; /* durante a queda, controles desligados */
     /* toque rápido também dá um empurrãozinho, para testar sem segurar */
     if(key==='left')rotateBody(0,0,1,0.28);
     if(key==='right')rotateBody(0,0,1,-0.28);
@@ -1311,8 +1495,186 @@ function killEnemy(en){
   if(state.kills>=state.totalKills&&!state.freeFlight){
     state.mode='done';
     var mins=Math.floor(state.elapsed/60),secs=Math.floor(state.elapsed%60);
+    $('endTitle').textContent='Voo completo';
     $('endText').textContent='Você derrubou os 10 inimigos em '+mins+':'+(secs<10?'0':'')+secs+', voando no pôr do sol. Mandou bem, Júnior!';
     $('endSheet').classList.remove('hidden');setPlayingUI(false);
+  }
+}
+
+/* ---------- queda na água e batida na terra ---------- */
+/* altura do terreno em (x,z): 0 no mar, cone da ilha + faixa de areia */
+function terrainHeightAt(x,z){
+  var best=0;
+  for(var i=0;i<islands.length;i++){
+    var isl=islands[i],R=isl.userData.R,H=isl.userData.H;
+    var dx=x-isl.position.x,dz=z-isl.position.z;
+    var d=Math.sqrt(dx*dx+dz*dz);
+    if(d<R*1.20&&best<0.6)best=0.6; /* areia da praia */
+    if(d<R){
+      var h=(H-4)-H*(d/R); /* topo H-4 no centro, base -4 na borda do cone */
+      if(h>best)best=h;
+    }
+  }
+  return best;
+}
+function startCrash(type,groundY,gentle){
+  syncAngles();
+  var f=forwardVec();
+  crash={t:0,dur:3.8,type:type,gentle:!!gentle,groundY:groundY,
+    vel:f.clone().multiplyScalar(state.speed),camYaw:state.yaw,fxT:0,
+    rollDir:state.roll>=0?1:-1};
+  state.mode='crashing';state.crashed=true;state.barrelT=-1;
+  state.lockTarget=null;state.lockTimer=0;state.locked=false;
+  shakeT=Math.max(shakeT,gentle?0.7:2.2); /* câmera treme no impacto */
+  $('warn').style.display='none';
+  var pos=state.pos.clone();
+  if(type==='water'){
+    /* espirro: coluna de água subindo e abrindo */
+    var sarr=splashGeo.attributes.position.array;
+    var power=gentle?0.55:1.25;
+    for(var i=0;i<220;i++){
+      sarr[i*3]=pos.x+(Math.random()-0.5)*7;
+      sarr[i*3+1]=0.3;
+      sarr[i*3+2]=pos.z+(Math.random()-0.5)*7;
+      var a=Math.random()*Math.PI*2,rad=(2+Math.random()*11)*power;
+      splashVels[i].set(Math.cos(a)*rad+crash.vel.x*0.22,
+        (9+Math.random()*17)*power,
+        Math.sin(a)*rad+crash.vel.z*0.22);
+    }
+    splashGeo.attributes.position.needsUpdate=true;
+    splashLife=1.6;splashPts.visible=layerOn.particulas;
+    foamRings.forEach(function(r){
+      r.mesh.position.set(pos.x,0.3,pos.z);
+      r.mesh.scale.set(4,4,1);r.mesh.visible=false;
+    });
+    foamLife=1;
+    /* bolhas para quando afundar */
+    var barr=bubbleGeo.attributes.position.array;
+    for(var bi=0;bi<80;bi++){
+      barr[bi*3]=pos.x+(Math.random()-0.5)*9;
+      barr[bi*3+1]=-1-Math.random()*5;
+      barr[bi*3+2]=pos.z+(Math.random()-0.5)*9;
+    }
+    bubbleGeo.attributes.position.needsUpdate=true;
+    bubbleLife=0; /* liga quando o avião começa a afundar */
+    splashSound(!gentle);
+    if(!gentle){explode(pos);crashSound();}
+    else for(var si=0;si<5;si++)spawnCrashSmoke(pos,true);
+  }else{
+    /* terra: bola de fogo, destroços, poeira e marca escura no chão */
+    if(!gentle){
+      explode(pos);explode(pos.clone().add(new THREE.Vector3(0,2.5,0)));
+      crashSound();
+      crater.position.set(pos.x,groundY+0.22,pos.z);
+      crater.material.opacity=0.62;crater.visible=true;
+      for(var fi=0;fi<7;fi++)spawnCrashFire(pos);
+      for(var mi=0;mi<6;mi++)spawnCrashSmoke(pos,false);
+    }else{
+      for(var di2=0;di2<5;di2++)spawnCrashSmoke(pos,true); /* poeira do deslize */
+    }
+    debris.forEach(function(d,i){
+      if(gentle&&i>7){d.life=0;d.mesh.visible=false;return;}
+      d.mesh.position.copy(pos);
+      d.mesh.position.y+=1;
+      var a2=Math.random()*Math.PI*2,sp=(gentle?3:8)+Math.random()*(gentle?6:20);
+      d.vel.set(Math.cos(a2)*sp+crash.vel.x*0.35,
+        (gentle?2:6)+Math.random()*(gentle?4:15),
+        Math.sin(a2)*sp+crash.vel.z*0.35);
+      d.spin.set((Math.random()-0.5)*9,(Math.random()-0.5)*9,(Math.random()-0.5)*9);
+      var sc=0.6+Math.random()*1.5;d.mesh.scale.set(sc,sc,sc);
+      d.floor=groundY;d.life=1;d.mesh.visible=true;
+    });
+  }
+}
+function finishCrash(){
+  var type=crash.type,gentle=crash.gentle;
+  crash=null;state.mode='done';state.speed=0;state.targetSpeed=0;
+  var mins=Math.floor(state.elapsed/60),secs=Math.floor(state.elapsed%60);
+  var tempo=mins+':'+(secs<10?'0':'')+secs;
+  var titulo,texto;
+  if(type==='water'&&gentle){titulo='Pouso no mar';texto='Você pousou no mar e o avião afundou devagar. ';}
+  else if(type==='water'){titulo='Você caiu no mar';texto='O impacto na água foi forte demais. ';}
+  else if(gentle){titulo='Pouso na ilha';texto='Você deslizou na ilha e parou, com o avião inteiro. ';}
+  else{titulo='Você bateu na ilha';texto='A batida na terra foi forte demais. ';}
+  texto+='Inimigos abatidos: '+state.kills+' de '+state.totalKills+'. Tempo de voo: '+tempo+'.';
+  $('endTitle').textContent=titulo;
+  $('endText').textContent=texto;
+  $('freeBtn').textContent='Continuar livre';
+  $('endSheet').classList.remove('hidden');setPlayingUI(false);
+}
+function updateCrash(dt){
+  if(!crash)return;
+  crash.t+=dt;
+  var pos=state.pos;
+  if(crash.type==='water'){
+    /* perde velocidade rápido, inclina e afunda devagar */
+    var drag=crash.gentle?1.15:2.1;
+    crash.vel.x*=Math.max(0,1-drag*dt);
+    crash.vel.z*=Math.max(0,1-drag*dt);
+    pos.x+=crash.vel.x*dt;pos.z+=crash.vel.z*dt;
+    var sinkTarget=crash.gentle?-3.2:-6.5;
+    var floatY=crash.t<0.9?0.9:Math.max(sinkTarget,0.9-(crash.t-0.9)*(crash.gentle?1.15:2.4));
+    pos.y+=(floatY-pos.y)*Math.min(1,dt*2.6);
+    /* nariz sobe no toque, depois pesa e inclina para um lado afundando */
+    var pitchRate=crash.t<0.55?0.55:-0.30;
+    rotateBody(1,0,0,pitchRate*dt*(crash.gentle?1:1.7));
+    rotateBody(0,0,1,-crash.rollDir*(crash.t<0.8?0.25:0.42)*dt);
+    if(crash.t>1.1&&bubbleLife<=0){bubbleLife=1.4;bubblePts.visible=layerOn.particulas;}
+    crash.fxT-=dt;
+    if(crash.fxT<=0&&crash.t<2.6){
+      spawnCrashSmoke(new THREE.Vector3(pos.x,Math.max(0.6,pos.y+1),pos.z),crash.gentle);
+      if(!crash.gentle&&crash.t<1.4)spawnCrashFire(new THREE.Vector3(pos.x,1,pos.z));
+      crash.fxT=0.16;
+    }
+  }else{
+    /* terra: desliza/tomba perdendo velocidade, fogo e fumaça residuais */
+    var dragL=crash.gentle?0.85:1.9;
+    crash.vel.x*=Math.max(0,1-dragL*dt);
+    crash.vel.z*=Math.max(0,1-dragL*dt);
+    pos.x+=crash.vel.x*dt;pos.z+=crash.vel.z*dt;
+    crash.groundY=terrainHeightAt(pos.x,pos.z);
+    pos.y+=(crash.groundY+1.35-pos.y)*Math.min(1,dt*7);
+    if(!crash.gentle){
+      /* tomba para o lado e o nariz enterra */
+      rotateBody(0,0,1,-crash.rollDir*1.15*dt*Math.max(0,1-crash.t/1.6));
+      rotateBody(1,0,0,-0.55*dt*Math.max(0,1-crash.t/1.2));
+      rotateBody(0,1,0,crash.rollDir*0.5*dt*Math.max(0,1-crash.t/1.8));
+    }else{
+      rotateBody(1,0,0,-0.12*dt); /* nariz baixa deslizando */
+    }
+    crash.fxT-=dt;
+    if(crash.fxT<=0){
+      if(!crash.gentle){
+        spawnCrashFire(new THREE.Vector3(pos.x,pos.y+0.6,pos.z));
+        spawnCrashSmoke(new THREE.Vector3(pos.x,pos.y+1.6,pos.z),false);
+      }else if(crash.t<2.2){
+        spawnCrashSmoke(new THREE.Vector3(pos.x,crash.groundY+0.8,pos.z),true);
+      }
+      crash.fxT=crash.gentle?0.22:0.13;
+    }
+  }
+  state.speed=Math.sqrt(crash.vel.x*crash.vel.x+crash.vel.z*crash.vel.z);
+  syncAngles();
+  if(crash.t>=crash.dur)finishCrash();
+}
+/* checa batida depois de mover: água no nível 0, terra na altura da ilha */
+function checkCrash(){
+  if(state.mode!=='flying')return;
+  var groundY=terrainHeightAt(state.pos.x,state.pos.z);
+  var clearance=state.pos.y-groundY;
+  if(clearance>1.45)return; /* voo baixo normal não dispara */
+  syncAngles();
+  var f=forwardVec();
+  var descent=f.y*state.speed-(1-Math.cos(state.roll))*3.5; /* negativo = descendo */
+  var level=Math.abs(state.pitch)<0.38&&Math.abs(Math.sin(state.roll))<0.62;
+  if(groundY<=0.05){
+    var gentleWater=level&&state.speed<50&&descent>-7;
+    state.pos.y=Math.max(state.pos.y,0.9);
+    startCrash('water',0,gentleWater);
+  }else{
+    var gentleLand=level&&state.speed<40&&descent>-4.5;
+    state.pos.y=groundY+1.35;
+    startCrash('land',groundY,gentleLand);
   }
 }
 
@@ -1423,17 +1785,20 @@ function step(dt,t){
   sy+=btnState.up-btnState.down;
   if(dragSteer){sx+=dragSteer.x;sy+=dragSteer.y;}
   sx=Math.max(-1,Math.min(1,sx));sy=Math.max(-1,Math.min(1,sy));
+  if(state.mode==='crashing'){sx=0;sy=0;} /* controles desligados na animação de queda */
   visInput.roll=sx;visInput.pitch=sy;
-  visInput.rudder=((keys['e']||btnState.rudderRight)?1:0)-((keys['q']||btnState.rudderLeft)?1:0);
-  if(keys['shift'])state.targetSpeed=Math.min(88,state.targetSpeed+26*dt);
-  if(keys['control'])state.targetSpeed=Math.max(24,state.targetSpeed-26*dt);
+  visInput.rudder=state.mode==='crashing'?0:(((keys['e']||btnState.rudderRight)?1:0)-((keys['q']||btnState.rudderLeft)?1:0));
+  if(flying&&keys['shift'])state.targetSpeed=Math.min(88,state.targetSpeed+26*dt);
+  if(flying&&keys['control'])state.targetSpeed=Math.max(24,state.targetSpeed-26*dt);
 
   if(menu){
-    state.yaw+=Math.sin(t*0.12)*0.05*dt;
-    state.pitch=Math.sin(t*0.3)*0.05;
-    state.roll=Math.sin(t*0.12+0.6)*0.22;
-    state.quat.setFromEuler(new THREE.Euler(state.pitch,state.yaw,state.roll,'YXZ'));
-    state.speed+=(40-state.speed)*dt*0.6;
+    if(!state.crashed){
+      state.yaw+=Math.sin(t*0.12)*0.05*dt;
+      state.pitch=Math.sin(t*0.3)*0.05;
+      state.roll=Math.sin(t*0.12+0.6)*0.22;
+      state.quat.setFromEuler(new THREE.Euler(state.pitch,state.yaw,state.roll,'YXZ'));
+      state.speed+=(40-state.speed)*dt*0.6;
+    }
   }else if(flying){
     state.elapsed+=dt;
     syncAngles();
@@ -1486,15 +1851,17 @@ function step(dt,t){
     }else state.missileReloadT=0;
   }
 
-  if(state.mode!=='paused'){
+  if(state.mode==='crashing'){
+    updateCrash(dt); /* animação da queda: controles desligados */
+  }else if(state.mode!=='paused'&&!state.crashed){
     var f=forwardVec();
     state.pos.addScaledVector(f,state.speed*dt);
     if(flying){
       /* inclinado ou de ponta-cabeça, a sustentação não segura tudo:
          o nariz tende a cair se não puxar o manche */
       state.pos.y-=(1-Math.cos(state.roll))*3.5*dt;
-    }
-    if(state.pos.y<9)state.pos.y=9;
+      checkCrash(); /* bateu na água ou na ilha? começa a animação de queda */
+    }else if(state.pos.y<9)state.pos.y=9;
     if(state.pos.y>230)state.pos.y=230;
   }
 
@@ -1527,10 +1894,10 @@ function step(dt,t){
   });
 
   /* chamas, pós-combustão (Shift/motor forte) e luzes */
-  var abTarget=(keys['shift']||state.targetSpeed>=80)?1:0;
+  var abTarget=(flying&&(keys['shift']||state.targetSpeed>=80))?1:0;
   surf.ab+=(abTarget-surf.ab)*Math.min(1,dt*3.2);
   var flick=reduced?0:Math.random()*0.14;
-  var flameLen=0.72+(state.speed/88)*0.75+surf.ab*1.5+flick;
+  var flameLen=state.crashed?0.10:0.72+(state.speed/88)*0.75+surf.ab*1.5+flick;
   flames.forEach(function(fl){
     fl.outer.scale.set(1+surf.ab*0.25,flameLen,1+surf.ab*0.25);
     fl.inner.scale.set(1,flameLen*(0.85+surf.ab*0.5),1);
@@ -1543,7 +1910,7 @@ function step(dt,t){
   detailed.children.forEach(function(o){
     if(o.userData.nav)o.visible=layerOn.material&&(t%1.2)<0.85;
   });
-  exhaustLight.intensity=10+state.speed*0.13+surf.ab*26;
+  exhaustLight.intensity=state.crashed?1.5:10+state.speed*0.13+surf.ab*26;
   exhaustLight.color.setHex(surf.ab>0.45?0x6aa8ff:0xff8a3d);
   matNozzle.emissiveIntensity=0.10+surf.ab*0.85;
   if(muzzleT>0){muzzleT-=dt;if(muzzleT<=0)muzzleFlash.material.opacity=0;}
@@ -1551,7 +1918,7 @@ function step(dt,t){
 
   /* rastros de condensação: fortes em curva e alta velocidade */
   if(state.mode!=='paused'){
-    var trailStrength=layerOn.particulas?
+    var trailStrength=(layerOn.particulas&&!state.crashed)?
       Math.min(1,0.16+surf.gLoad*0.85+Math.max(0,state.speed-62)*0.014):0;
     [-5.0,5.0].forEach(function(x,i){
       var tip=new THREE.Vector3(x,-0.05,1.95).applyQuaternion(plane.quaternion).add(plane.position);
@@ -1592,6 +1959,7 @@ function step(dt,t){
 
   /* inimigos voando */
   if(state.mode!=='paused'){
+    updateCrashFx(dt);
     enemies.forEach(function(en){
       if(!en.alive){
         en.respawn-=dt;
@@ -1700,7 +2068,7 @@ function step(dt,t){
   if(menu){
     state.menuAngle+=dt*(reduced?0.03:0.11);
     var menuDist=smallScreen()?15.5:21;
-    tmpV.set(Math.sin(state.menuAngle)*menuDist,6.5+Math.sin(t*0.4)*2.2,Math.cos(state.menuAngle)*menuDist).add(state.pos);
+    tmpV.set(Math.sin(state.menuAngle)*menuDist,(state.crashed?9.5:6.5)+Math.sin(t*0.4)*2.2,Math.cos(state.menuAngle)*menuDist).add(state.pos);
     camPos.lerp(tmpV,Math.min(1,dt*2.2));
     camera.position.copy(camPos);
     camLook.lerp(tmpV2.set(state.pos.x,state.pos.y+0.6,state.pos.z),Math.min(1,dt*4));
@@ -1709,7 +2077,8 @@ function step(dt,t){
     camera.rotation.z+=camRoll;
     if(Math.abs(fov-54)>0.1){fov+=(54-fov)*dt*2;camera.fov=fov;camera.updateProjectionMatrix();}
   }else{
-    var back=(smallScreen()?new THREE.Vector3(0,5.4,13.2):new THREE.Vector3(0,4.6,17.5)).applyEuler(new THREE.Euler(state.pitch*0.45,state.yaw,0,'YXZ'));
+    var camYaw=crash?crash.camYaw:state.yaw;
+    var back=(smallScreen()?new THREE.Vector3(0,5.4,13.2):new THREE.Vector3(0,4.6,17.5)).applyEuler(new THREE.Euler(crash?0.10:state.pitch*0.45,camYaw,0,'YXZ'));
     tmpV.copy(state.pos).add(back);
     if(snapCamera){camPos.copy(tmpV);snapCamera=false;
       camLook.copy(forwardVec().multiplyScalar(20).add(state.pos));}
@@ -1734,7 +2103,7 @@ function step(dt,t){
     else camLook.copy(look);
     camera.lookAt(camLook);
     /* acompanha parte do giro, com atraso para não enjoar */
-    var rollTarget=layerOn.movimento?Math.sin(state.roll)*0.42:0;
+    var rollTarget=(layerOn.movimento&&!crash)?Math.sin(state.roll)*0.42:0;
     camRoll+=(rollTarget-camRoll)*Math.min(1,dt*4.5);
     camera.rotation.z+=camRoll;
     var targetFov=(layerOn.movimento?56+(state.speed/88)*14+surf.ab*4:58)-(smallScreen()?5:0);
@@ -1750,14 +2119,14 @@ function step(dt,t){
 
   /* som do motor */
   if(audio){
-    var target=(soundOn&&state.mode!=='paused')?0.035+(state.speed/88)*0.075:0;
+    var target=(soundOn&&state.mode!=='paused'&&!state.crashed)?0.035+(state.speed/88)*0.075:0;
     audio.gain.gain.setTargetAtTime(target,audio.ctx.currentTime,0.12);
     audio.filter.frequency.setTargetAtTime(320+state.speed*7,audio.ctx.currentTime,0.12);
   }
 
   /* HUD */
   $('speed').textContent=String(Math.round(state.speed*3.6));
-  $('alt').textContent=String(Math.round(state.pos.y));
+  $('alt').textContent=String(Math.max(0,Math.round(state.pos.y)));
   var mins=Math.floor(state.elapsed/60),secs=Math.floor(state.elapsed%60);
   $('time').textContent=mins+':'+(secs<10?'0':'')+secs;
   var near=nearestEnemy();
@@ -1768,7 +2137,10 @@ function step(dt,t){
   while(diff>Math.PI)diff-=Math.PI*2;
   while(diff<-Math.PI)diff+=Math.PI*2;
   $('arrow').style.transform='rotate('+(-diff*180/Math.PI)+'deg)';
-  $('warn').style.display=(flying&&state.pos.y<16)?'block':'none';
+  var groundBelow=terrainHeightAt(state.pos.x,state.pos.z);
+  var nearGround=flying&&(state.pos.y-groundBelow)<16;
+  $('warn').textContent=groundBelow>0.05?'Cuidado: perto da ilha!':'Cuidado: perto da água!';
+  $('warn').style.display=nearGround?'block':'none';
 }
 
 function loop(){

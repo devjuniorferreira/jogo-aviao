@@ -28,6 +28,15 @@ npx serve .
 - **Espaço ou F** (ou botão **Tiro** segurado): metralhadora. Mire com a cruz no meio da tela; o tiro tem uma ajuda de mira generosa.
 - **Míssil com trava**: segure um inimigo perto da cruz de mira por cerca de 0,8 segundo. O marcador fecha sobre ele, apita e fica vermelho: **alvo travado**. Aí aperte **M** ou o botão **Míssil**. Sem trava, não lança. O míssil sai da asa com fumaça e persegue o alvo, com curva limitada. São 6 mísseis, recarregando 1 a cada 4 segundos; o contador fica no topo da tela.
 
+### Queda e batida
+
+- Bater na **água** ou na **ilha** agora tem consequência: animação de queda de uns 4 segundos, com controles desligados, e depois a tela de fim mostrando o que aconteceu, os inimigos abatidos e o tempo.
+- **Água devagar e nivelado**: pouso forçado no mar, com espirro, espuma e anéis de onda; o avião flutua um pouco, inclina e afunda devagar com bolhas.
+- **Água rápido ou mergulhando**: impacto forte, explosão com o espirro e afunda mais rápido.
+- **Ilha rápido**: explosão, destroços voando, cratera, fogo e fumaça preta residual, avião tombando até parar.
+- **Praia devagar e nivelado**: desliza na areia levantando poeira e para inteiro.
+- O aviso no topo avisa perto da água ou perto da ilha. **Voar de novo** recomeça limpo; **Continuar livre** depois de uma queda recomeça voando livre.
+
 A seta no topo da tela aponta para o inimigo mais próximo, com a distância. Ao derrubar os 10, aparece a tela de fim, com opção de voar de novo ou continuar voando livre (os inimigos continuam aparecendo).
 
 - **Botão Camadas**: liga e desliga forma, material, luz, atmosfera, partículas e movimento, para ver o que cada camada visual faz.
