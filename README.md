@@ -36,11 +36,13 @@ A seta no topo da tela aponta para o inimigo mais próximo, com a distância. Ao
 
 Melhoria visual em camadas, uma por vez, sem mudar a lógica do jogo:
 
-1. Forma
-2. Material
-3. Luz
-4. Atmosfera
-5. Partículas
-6. Movimento
+1. **Forma** — caça com fuselagem afilada, canopy em gota com piloto e HUD, asas enflechadas com LERX, entradas de ar, cauda dupla, bocais metálicos, míssil nas pontas das asas e tanque sob as asas. Inimigos com a mesma silhueta de caça.
+2. **Material** — pintura procedural em canvas (painéis, rebites, sujeira, marcações), materiais PBR com reflexo do ambiente (céu/mar/sol gerados em canvas), canopy com clearcoat, mar com ondas perturbadas e caminho dourado do sol, ilhas com areia/vegetação/rocha por altura e árvores instanciadas.
+3. **Luz** — sol baixo dourado com sombras suaves (PCFSoft, 1024), luz hemisférica céu/mar, preenchimento frio e rim light, tone mapping ACES.
+4. **Atmosfera** — céu em degradê rosa/laranja com faixas de nuvem no horizonte, sol com halo, névoa dourada e haze na distância, nuvens em sprites macios tingidos.
+5. **Partículas** — rastro de condensação em fitas com fade (forte em curva), vapor sobre as asas, pós-combustão azul ao acelerar com Shift, clarão da metralhadora, poeira no ar perto da câmera, explosões com flash e luz.
+6. **Movimento** — câmera com atraso, balanço e tremida sutil, campo de visão que abre com a velocidade e a pós-combustão, microvibração do motor, asas que flexionam na curva e aileron/elevator/rudder mexendo com as entradas.
+
+Performance pensada para celular modesto: sem pós-processamento pesado, pixelRatio com teto de 1.5, nuvens em sprites, árvores instanciadas, geometrias reaproveitadas e sombra só nas peças grandes do caça.
 
 Feito com Three.js, sem build. O código do jogo está em `index.html` e a biblioteca em `assets/three.min.js`. Os aviões (o do jogador e os inimigos) e os mísseis foram montados só com geometrias do Three.js, sem modelo baixado. A orientação do avião usa quaternion nos eixos do próprio avião (manche, leme e rolagem separados), por isso inclinar + puxar curva, e de ponta-cabeça os comandos invertem como num avião de verdade.
