@@ -61,3 +61,15 @@ Feito com Three.js, sem build. O código do jogo está em `index.html`, a biblio
 ## Créditos do modelo 3D
 
 - `assets/caca.js`: o GLB embutido em base64 (ver acima) do modelo "Modern Fighter Jet", gerado com Mint Modeler (Mint), página https://mint.gg/free-3d-models/modern-fighter-jet , licença CC0 1.0 Universal (domínio público, uso comercial e redistribuição livres, sem obrigação de crédito). Texturas embutidas reduzidas de 2048 para 1024 para rodar leve no celular.
+
+## Fase 2 · Canyon do filme
+
+Na tela inicial dá para escolher **Fase 1 · Mar e inimigos** ou **Fase 2 · Canyon do filme**, inspirada na missão de Top Gun: Maverick.
+
+- Voe **baixo e rápido** pelo canyon sinuoso de paredes avermelhadas, com curvas que pedem inclinar + puxar o manche. A meta é **2:30** até a bomba no alvo; o HUD mostra o **ritmo** (adiantado ou atrasado) e a seta aponta para a próxima curva.
+- **Teto do radar**: subir acima das paredes no trecho do canyon acende o aviso "o radar vai te pegar"; ficar lá por mais de 3,5 segundos encerra a missão como detectado. Bater na parede ou no chão usa a animação de queda.
+- No fim do canyon, **suba por cima da montanha**, **mergulhe sobre o alvo** no vale (bunker com abertura marcada e feixe de luz) e solte a **bomba** com **M**, **Espaço** ou botão **Bomba**. A bomba cai com gravidade, sem teleguiar; o marcador no chão mostra onde ela vai cair e fica **verde** quando o impacto acerta o alvo. Errar permite tentar de novo: passar do alvo devolve você ao mergulho.
+- Depois do acerto, **puxe tudo e suba** por cima da montanha de saída. O medidor de **força G** no HUD chega perto de **10G** puxando forte em alta velocidade, com a visão escurecendo nas bordas. Passar o topo cumpre a missão, com tela de fim mostrando tempo total, tempo da bomba, G máximo e avaliação.
+- Falhas explicadas em português: bateu na parede, radar te pegou, errou o alvo, bateu na montanha ou não puxou o bastante na saída. **Tentar de novo** reinicia a fase; o outro botão volta para a Fase 1.
+
+O canyon é uma malha única gerada ao longo da rota (paredes em camadas de rocha, rio no fundo, pedras e arbustos instanciados), para rodar leve no celular com a mesma qualidade adaptativa da Fase 1.
