@@ -15,7 +15,7 @@ npx serve .
 ### Voo realista
 
 - **Esquerda/direita (setas ou A/D)**: só **gira** o avião (rolagem). Segurar continua girando, passa de ponta-cabeça e completa a volta. Girar sozinho **não** faz a curva.
-- **Inclinar + puxar o manche (seta para cima ou W)**: é assim que faz a **curva**, para o lado da inclinação, como num avião real. Empurrar o manche (seta para baixo ou S) desce o nariz. De ponta-cabeça, puxar o manche desce e curva invertido.
+- **Inclinar + puxar o manche (seta para baixo ou S)**: é assim que faz a **curva**, para o lado da inclinação, como num avião real. O manche é invertido, como na maioria dos jogos de avião: **S ou seta para baixo puxa e sobe o nariz; W ou seta para cima empurra e desce**. Os botões **Puxar/Empurrar** na tela têm o mesmo significado. De ponta-cabeça, puxar o manche desce e curva invertido.
 - **Q / E**: **leme**, o pedal da cauda. Gira o nariz para a esquerda/direita, com leve inclinação contrária natural.
 - Ao soltar o giro, o avião mantém a inclinação, nivelando só bem devagar. Inclinado ou invertido sem puxar o manche, o nariz tende a cair.
 - **B** ou botão **Giro**: giro completo animado (barrel roll).

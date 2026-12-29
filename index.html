@@ -132,7 +132,7 @@
 <div id="lockMarker"><span id="lockLabel">TRAVANDO</span></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="warn">Cuidado: perto da água!</div>
-<div id="hint">Esquerda/direita gira · inclinar + puxar o manche (↑/W) faz a curva · Q/E leme · Espaço metralhadora · M míssil com trava · B giro completo</div>
+<div id="hint">Esquerda/direita gira · inclinar + puxar o manche (↓/S) faz a curva · Q/E leme · Espaço metralhadora · M míssil com trava · B giro completo</div>
 
 <div id="controls">
   <div class="cluster">
@@ -158,7 +158,7 @@
 
 <section class="sheet" id="startSheet">
   <h1>ÚLTIMO <span>VOO</span></h1>
-  <p>Um caça voando baixo sobre o mar, no fim de tarde. Derrube os <b>10 aviões inimigos</b> seguindo a seta no topo da tela. Voo de verdade: <b>esquerda/direita só gira</b> o avião; para fazer a curva, <b>incline e puxe o manche</b> (seta para cima ou W). <b>Q/E</b> é o leme, o pedal da cauda. <b>Espaço</b> é a metralhadora; segure o inimigo na mira até <b>travar</b> e lance o <b>míssil</b> com <b>M</b> ou no botão Míssil.</p>
+  <p>Um caça voando baixo sobre o mar, no fim de tarde. Derrube os <b>10 aviões inimigos</b> seguindo a seta no topo da tela. Voo de verdade: <b>esquerda/direita só gira</b> o avião; para fazer a curva, <b>incline e puxe o manche</b> (seta para baixo ou S, como nos jogos de avião; W empurra e desce). <b>Q/E</b> é o leme, o pedal da cauda. <b>Espaço</b> é a metralhadora; segure o inimigo na mira até <b>travar</b> e lance o <b>míssil</b> com <b>M</b> ou no botão Míssil.</p>
   <p class="long">É o teste que você pediu, Júnior: dá para ficar bonito assim, de graça, com Three.js no navegador. Toque em <b>Camadas</b> para desligar e ligar cada camada do vídeo — forma, material, luz, atmosfera, partículas e movimento — e ver o que cada uma faz.</p>
   <div class="row">
     <button class="bigbtn" id="startBtn" type="button">Decolar</button>
@@ -838,7 +838,7 @@ container.addEventListener('pointerdown',function(e){dragStart={x:e.clientX,y:e.
 window.addEventListener('pointermove',function(e){
   if(!dragStart)return;
   dragSteer.x=Math.max(-1,Math.min(1,(e.clientX-dragStart.x)/90));
-  dragSteer.y=Math.max(-1,Math.min(1,(dragStart.y-e.clientY)/90));
+  dragSteer.y=Math.max(-1,Math.min(1,(e.clientY-dragStart.y)/90)); /* arrastar para baixo puxa o manche e sobe, igual ao S */
 });
 window.addEventListener('pointerup',function(){dragStart=null;dragSteer=null;});
 
@@ -1004,8 +1004,9 @@ function step(dt,t){
   var sx=0,sy=0;
   if(keys['arrowleft']||keys['a'])sx-=1;
   if(keys['arrowright']||keys['d'])sx+=1;
-  if(keys['arrowup']||keys['w'])sy+=1;
-  if(keys['arrowdown']||keys['s'])sy-=1;
+  /* manche invertido, como na maioria dos jogos de avião: S ou seta para baixo puxa e sobe o nariz; W ou seta para cima empurra e desce */
+  if(keys['arrowdown']||keys['s'])sy+=1;
+  if(keys['arrowup']||keys['w'])sy-=1;
   sx+=btnState.right-btnState.left;
   sy+=btnState.up-btnState.down;
   if(dragSteer){sx+=dragSteer.x;sy+=dragSteer.y;}
@@ -1041,7 +1042,7 @@ function step(dt,t){
       /* soltou: mantém a inclinação, nivelando só bem devagar */
       rotateBody(0,0,1,-Math.sin(state.roll)*0.05*dt);
     }
-    /* manche: puxar (cima/W) sobe o nariz, empurrar (baixo/S) desce,
+    /* manche invertido: puxar (baixo/S ou botão Puxar) sobe o nariz, empurrar (cima/W ou botão Empurrar) desce,
        sempre em volta do eixo das asas, respeitando a inclinação atual */
     if(sy!==0)rotateBody(1,0,0,sy*0.85*dt);
     /* leme (pedal da cauda): Q nariz para a esquerda, E para a direita,
