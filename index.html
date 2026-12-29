@@ -61,27 +61,91 @@
   #toast{top:calc(50% + 44px);left:50%;transform:translateX(-50%);color:#ffe9c4;font-weight:700;font-size:15px;
     text-shadow:0 1px 6px #000;display:none;white-space:nowrap}
   #hint{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    font-size:13px;color:#ffe9c4;text-shadow:0 1px 5px #000;white-space:nowrap;pointer-events:none}
-  @media (max-width:560px){
-    #hint{display:none}
-    #gauges{gap:12px;padding:7px 11px}
-    .gauge .num{font-size:23px}
-    .gauge:nth-child(3){display:none}
-    #topright{flex-wrap:wrap;justify-content:flex-end;width:248px}
-    #kills,#missiles{padding:7px 10px}#kills .num,#missiles .num{font-size:23px}
-    #controls{gap:4px;padding-left:6px;padding-right:6px}
-    .cluster{gap:4px}
-    .padbtn{width:44px;height:44px;font-size:17px}
-    .padbtn.small{width:38px;height:38px;font-size:15px}
+    max-width:min(92vw,760px);text-align:center;font-size:13px;line-height:1.35;color:#ffe9c4;
+    text-shadow:0 1px 5px #000;pointer-events:none;opacity:1;transition:opacity .8s ease}
+  #hint.gone{opacity:0}
+  .padbtn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1;padding:0}
+  .padbtn .blab{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+  /* computador com mouse/teclado: sem botoes de toque, so a dica curta embaixo */
+  @media (hover:hover) and (pointer:fine){
+    body.playing #controls{display:none}
+    #hint{bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+
+  /* celular/tablet: HUD compacto e botoes nos cantos */
+  @media (max-width:900px), (pointer:coarse) and (max-width:1100px){
+    .plate{background:rgba(10,18,36,.42);border-radius:8px}
+    #gauges{top:calc(6px + env(safe-area-inset-top,0px));left:calc(6px + env(safe-area-inset-left,0px));gap:10px;padding:4px 9px}
+    .gauge .num{font-size:19px}
+    .gauge .lab{font-size:8.5px;letter-spacing:.1em}
+    #topright{top:calc(6px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));gap:5px}
+    #kills,#missiles{padding:4px 9px}
+    #kills .num,#missiles .num{font-size:19px}
+    #kills .lab,#missiles .lab{font-size:8.5px;letter-spacing:.1em}
+    .iconbtn{min-width:0;min-height:36px;border-radius:8px;font-size:11.5px;padding:4px 8px;background:rgba(10,18,36,.45)}
+    #enemyGuide{top:calc(50px + env(safe-area-inset-top,0px));padding:3px 10px;font-size:12px}
+    #arrow{font-size:13px}
+    #warn{top:82px;font-size:13px}
+    #crosshair{font-size:20px}
+    #lockMarker{width:44px;height:44px;margin:-22px 0 0 -22px}
+    #toast{font-size:13px;white-space:normal;text-align:center;max-width:90vw}
+    #controls{gap:6px;padding:6px calc(8px + env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(8px + env(safe-area-inset-left,0px))}
+    .cluster{gap:6px}
+    .cluster .cap{display:none}
+    .padbtn{width:52px;height:52px;font-size:19px;background:rgba(10,18,36,.42)}
+    .padbtn.small{width:48px;height:48px;font-size:17px}
+    #btnFire{width:64px;height:64px;font-size:15px;background:rgba(190,40,25,.55)}
+    #btnMissile{width:56px;height:56px;font-size:12.5px}
+    #btnRoll{font-size:13px}
+    #hint{font-size:12px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .sheet{padding:14px 16px;max-height:calc(100dvh - 16px);overflow:auto}
+    .sheet h1{font-size:34px}
+    .sheet h2{font-size:25px}
+    .sheet p{font-size:14px;margin-top:6px}
+    .sheet .row{margin-top:12px}
+    .bigbtn,.ghostbtn{min-height:46px;font-size:16px}
+  }
+
+  /* celular deitado: altura e o recurso escasso, HUD e botoes bem baixos */
+  @media (orientation:landscape) and (max-height:500px){
+    #gauges{gap:9px;padding:3px 8px}
+    .gauge .num{font-size:17px}
+    #kills,#missiles{padding:3px 8px}
+    #kills .num,#missiles .num{font-size:17px}
+    .iconbtn{min-height:33px;font-size:11px;padding:3px 7px}
+    #enemyGuide{top:calc(44px + env(safe-area-inset-top,0px))}
+    #warn{top:74px}
+    #controls{padding-top:4px;padding-bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .padbtn{width:50px;height:50px}
+    .padbtn.small{width:46px;height:46px}
     #btnFire{width:60px;height:60px}
-    #btnMissile{font-size:11px}
-    #btnRoll{font-size:12px}
-    .iconbtn{min-height:42px;padding:5px 9px;font-size:12.5px}
-    #enemyGuide{top:calc(148px + env(safe-area-inset-top,0px))}
-    .sheet{padding:16px 18px}
-    .sheet h1{font-size:36px}
-    .sheet p{font-size:14.5px}
+    #btnMissile{width:54px;height:54px}
+    #hint{bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .sheet{width:min(640px,calc(100vw - 20px));bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:12px 16px}
+    .sheet h1{font-size:29px}
+    .sheet p{font-size:13.5px;line-height:1.35}
     .sheet .long{display:none}
+    .bigbtn,.ghostbtn{min-height:42px}
+    .layer{padding:8px 0}
+  }
+
+  /* celular em pe: grupos nos cantos inferiores, centro livre */
+  @media (orientation:portrait) and (max-width:700px){
+    .gauge:nth-child(3){display:none}
+    #topright{flex-wrap:wrap;justify-content:flex-end;width:196px}
+    #enemyGuide{top:calc(92px + env(safe-area-inset-top,0px))}
+    #warn{top:126px}
+    #controls{position:fixed;inset:0;display:none;padding:0}
+    body.playing #controls{display:block}
+    .cluster{position:absolute;pointer-events:auto}
+    .cluster.left{left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      display:grid;grid-template-columns:repeat(2,auto);gap:6px}
+    .cluster.speed{left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .cluster.pitch{right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      flex-direction:column;align-items:center}
+    .cluster.weapons{right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #hint{bottom:calc(232px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .sheet{bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
 
   .sheet{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -132,27 +196,27 @@
 <div id="lockMarker"><span id="lockLabel">TRAVANDO</span></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="warn">Cuidado: perto da água!</div>
-<div id="hint">Esquerda/direita gira · inclinar + puxar o manche (↓/S) faz a curva · Q/E leme · Espaço metralhadora · M míssil com trava · B giro completo</div>
+<div id="hint" class="gone">◀ ▶ gira · incline + puxe (S) para curvar · Q/E leme · Espaço tiro · M míssil</div>
 
 <div id="controls">
-  <div class="cluster">
-    <div><div class="cap">Leme Q</div><button class="padbtn small" id="btnRudderLeft" type="button" aria-label="Leme para a esquerda, tecla Q">Q</button></div>
-    <div><div class="cap">Girar</div><button class="padbtn" id="btnLeft" type="button" aria-label="Girar o avião para a esquerda">◀</button></div>
-    <div><button class="padbtn" id="btnRight" type="button" aria-label="Girar o avião para a direita">▶</button></div>
-    <div><div class="cap">Leme E</div><button class="padbtn small" id="btnRudderRight" type="button" aria-label="Leme para a direita, tecla E">E</button></div>
+  <div class="cluster left">
+    <button class="padbtn small" id="btnRudderLeft" type="button" aria-label="Leme para a esquerda, tecla Q">Q<span class="blab">leme</span></button>
+    <button class="padbtn small" id="btnRudderRight" type="button" aria-label="Leme para a direita, tecla E">E<span class="blab">leme</span></button>
+    <button class="padbtn" id="btnLeft" type="button" aria-label="Girar o avião para a esquerda">◀</button>
+    <button class="padbtn" id="btnRight" type="button" aria-label="Girar o avião para a direita">▶</button>
   </div>
-  <div class="cluster">
-    <div><div class="cap">Puxar</div><button class="padbtn" id="btnUp" type="button" aria-label="Puxar o manche, nariz para cima">▲</button></div>
-    <div><div class="cap">Empurrar</div><button class="padbtn" id="btnDown" type="button" aria-label="Empurrar o manche, nariz para baixo">▼</button></div>
+  <div class="cluster pitch">
+    <button class="padbtn" id="btnUp" type="button" aria-label="Puxar o manche, nariz para cima">▲<span class="blab">puxar</span></button>
+    <button class="padbtn" id="btnDown" type="button" aria-label="Empurrar o manche, nariz para baixo">▼<span class="blab">empurrar</span></button>
   </div>
-  <div class="cluster">
-    <div><div class="cap">Giro</div><button class="padbtn" id="btnRoll" type="button" aria-label="Fazer um giro completo com o avião">Giro</button></div>
-    <div><div class="cap">Míssil</div><button class="padbtn" id="btnMissile" type="button" aria-label="Lançar míssil no alvo travado">Míssil</button></div>
-    <div><div class="cap">Atirar</div><button class="padbtn" id="btnFire" type="button" aria-label="Atirar nos inimigos">Tiro</button></div>
+  <div class="cluster weapons">
+    <button class="padbtn" id="btnRoll" type="button" aria-label="Fazer um giro completo com o avião">Giro</button>
+    <button class="padbtn" id="btnMissile" type="button" aria-label="Lançar míssil no alvo travado">Míssil</button>
+    <button class="padbtn" id="btnFire" type="button" aria-label="Atirar nos inimigos">Tiro</button>
   </div>
-  <div class="cluster">
-    <div><div class="cap">Freio</div><button class="padbtn small" id="btnSlow" type="button" aria-label="Diminuir a velocidade">−</button></div>
-    <div><div class="cap">Motor</div><button class="padbtn small" id="btnFast" type="button" aria-label="Aumentar a velocidade">+</button></div>
+  <div class="cluster speed">
+    <button class="padbtn small" id="btnSlow" type="button" aria-label="Diminuir a velocidade">−<span class="blab">freio</span></button>
+    <button class="padbtn small" id="btnFast" type="button" aria-label="Aumentar a velocidade">+<span class="blab">motor</span></button>
   </div>
 </div>
 
@@ -1075,6 +1139,13 @@ applyLayers();
 var $=function(id){return document.getElementById(id);};
 var prevMode='menu';
 function setPlayingUI(on){document.body.classList.toggle('playing',!!on);}
+var hintTimer=null;
+function showHintBriefly(){
+  var h=$('hint');if(!h)return;
+  h.classList.remove('gone');
+  if(hintTimer)clearTimeout(hintTimer);
+  hintTimer=setTimeout(function(){h.classList.add('gone');},7000);
+}
 function openLayers(){
   setPlayingUI(false);
   if(state.mode==='flying'){prevMode='flying';state.mode='paused';}
@@ -1110,6 +1181,7 @@ function startFlight(){
   $('startSheet').classList.add('hidden');
   $('endSheet').classList.add('hidden');
   setPlayingUI(true);
+  showHintBriefly();
   $('killCount').textContent='0/'+state.totalKills;
 }
 $('startBtn').addEventListener('click',startFlight);
@@ -1186,6 +1258,7 @@ var visInput={roll:0,pitch:0,rudder:0}; /* entradas guardadas só para animar su
 var surf={ail:0,ele:0,rud:0,flex:0,ab:0,gLoad:0};
 var camLook=new THREE.Vector3(0,63,-20),camRoll=0;
 var camPos=new THREE.Vector3(18,70,26);
+function smallScreen(){return window.innerWidth<900||window.innerHeight<500;}
 var snapCamera=false;
 var tmpV=new THREE.Vector3(),tmpV2=new THREE.Vector3();
 var fov=58;
@@ -1626,7 +1699,8 @@ function step(dt,t){
   /* câmera: persegue com atraso, balança e abre a visão com a velocidade */
   if(menu){
     state.menuAngle+=dt*(reduced?0.03:0.11);
-    tmpV.set(Math.sin(state.menuAngle)*21,6.5+Math.sin(t*0.4)*2.2,Math.cos(state.menuAngle)*21).add(state.pos);
+    var menuDist=smallScreen()?15.5:21;
+    tmpV.set(Math.sin(state.menuAngle)*menuDist,6.5+Math.sin(t*0.4)*2.2,Math.cos(state.menuAngle)*menuDist).add(state.pos);
     camPos.lerp(tmpV,Math.min(1,dt*2.2));
     camera.position.copy(camPos);
     camLook.lerp(tmpV2.set(state.pos.x,state.pos.y+0.6,state.pos.z),Math.min(1,dt*4));
@@ -1635,7 +1709,7 @@ function step(dt,t){
     camera.rotation.z+=camRoll;
     if(Math.abs(fov-54)>0.1){fov+=(54-fov)*dt*2;camera.fov=fov;camera.updateProjectionMatrix();}
   }else{
-    var back=new THREE.Vector3(0,4.6,17.5).applyEuler(new THREE.Euler(state.pitch*0.45,state.yaw,0,'YXZ'));
+    var back=(smallScreen()?new THREE.Vector3(0,5.4,13.2):new THREE.Vector3(0,4.6,17.5)).applyEuler(new THREE.Euler(state.pitch*0.45,state.yaw,0,'YXZ'));
     tmpV.copy(state.pos).add(back);
     if(snapCamera){camPos.copy(tmpV);snapCamera=false;
       camLook.copy(forwardVec().multiplyScalar(20).add(state.pos));}
@@ -1655,7 +1729,7 @@ function step(dt,t){
     }else{
       camPos.copy(tmpV);camera.position.copy(tmpV);
     }
-    var look=forwardVec().multiplyScalar(20).add(state.pos);look.y+=1.2;
+    var look=forwardVec().multiplyScalar(20).add(state.pos);look.y+=smallScreen()?-0.6:1.2; /* mira mais baixa no celular: aviao sobe no quadro, longe dos botoes */
     if(layerOn.movimento&&!reduced)camLook.lerp(look,Math.min(1,dt*5.5));
     else camLook.copy(look);
     camera.lookAt(camLook);
@@ -1663,7 +1737,7 @@ function step(dt,t){
     var rollTarget=layerOn.movimento?Math.sin(state.roll)*0.42:0;
     camRoll+=(rollTarget-camRoll)*Math.min(1,dt*4.5);
     camera.rotation.z+=camRoll;
-    var targetFov=layerOn.movimento?56+(state.speed/88)*14+surf.ab*4:58;
+    var targetFov=(layerOn.movimento?56+(state.speed/88)*14+surf.ab*4:58)-(smallScreen()?5:0);
     if(Math.abs(fov-targetFov)>0.05){fov+=(targetFov-fov)*Math.min(1,dt*2.4);camera.fov=fov;camera.updateProjectionMatrix();}
   }
 
