@@ -242,7 +242,7 @@
   <div class="recipe">
     <h3>Como fazer de graça</h3>
     <p><b>Three.js</b> — biblioteca gratuita de 3D no navegador (é a que roda aqui). <b>Modelos prontos</b> — Sketchfab e Poly Pizza têm avião e caminhão grátis. <b>IA de código</b> — Claude Code, Cursor ou eu: peça uma camada por vez, nunca “deixa realista” de uma vez.</p>
-    <p>Este protótipo não usa modelo baixado: o caça foi montado só com código. Com um modelo 3D pronto de boa qualidade, o realismo sobe mais um nível.</p>
+    <p>O caça usa um modelo 3D pronto gratuito (CC0), com o avião montado por código como reserva enquanto ele carrega.</p>
   </div>
   <div class="row"><button class="bigbtn" id="closeLayersBtn" type="button">Voltar ao voo</button></div>
 </section>
@@ -326,9 +326,9 @@ var sky=new THREE.Mesh(
       ' col=mix(col,top,smoothstep(0.28,0.80,h));',
       ' col=mix(vec3(0.36,0.30,0.34),col,smoothstep(-0.25,0.0,h));',
       ' float s=max(dot(d,sunDir),0.0);',
-      ' col+=vec3(1.0,0.50,0.20)*pow(s,6.0)*0.38;',
-      ' col+=vec3(1.0,0.55,0.22)*pow(s,24.0)*0.65;',
-      ' col+=vec3(1.0,0.72,0.38)*pow(s,260.0)*1.9;',
+      ' col+=vec3(1.0,0.50,0.20)*pow(s,6.0)*0.20;',
+      ' col+=vec3(1.0,0.55,0.22)*pow(s,24.0)*0.42;',
+      ' col+=vec3(1.0,0.72,0.38)*pow(s,260.0)*1.25;',
       ' col+=vec3(1.0,0.92,0.74)*smoothstep(0.99935,0.99975,s)*2.6;',
       ' float az=atan(d.z,d.x);',
       ' float rays=pow(max(sin(az*14.0+sin(az*3.0)*2.2),0.0),6.0)*pow(s,3.0)*smoothstep(0.42,0.05,h)*smoothstep(-0.02,0.06,h);',
@@ -354,11 +354,11 @@ function softTexture(){
   return new THREE.CanvasTexture(c);
 }
 var softTex=softTexture();
-var sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffb066,transparent:true,opacity:0.75,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
-sunSprite.scale.set(950,950,1);
+var sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffb066,transparent:true,opacity:0.42,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
+sunSprite.scale.set(520,520,1);
 scene.add(sunSprite);
-var sunCore=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xfff0d0,transparent:true,opacity:0.95,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
-sunCore.scale.set(260,260,1);
+var sunCore=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xfff0d0,transparent:true,opacity:0.85,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
+sunCore.scale.set(150,150,1);
 scene.add(sunCore);
 /* ambiente procedural (céu/mar/sol) para os materiais PBR refletirem algo crível */
 function envTexture(){
@@ -463,19 +463,19 @@ function sandTexture(){
   tex.colorSpace=THREE.SRGBColorSpace;
   return tex;
 }
-var hillMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.96,metalness:0,envMapIntensity:0.25});
+var hillMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.96,metalness:0,envMapIntensity:0.35});
 var sandMat=new THREE.MeshStandardMaterial({map:sandTexture(),roughness:1,metalness:0,envMapIntensity:0.2});
 var treeMat=new THREE.MeshStandardMaterial({color:0x2c5a36,roughness:0.92,flatShading:true,envMapIntensity:0.25});
 var trunkMat=new THREE.MeshStandardMaterial({color:0x5a4230,roughness:1});
 var foamMat=new THREE.MeshBasicMaterial({color:0xfff3e0,transparent:true,opacity:0.20,depthWrite:false});
-var treeGeo=new THREE.ConeGeometry(3.4,12,7);
+var treeGeo=new THREE.ConeGeometry(3.4,12,9);
 var trunkGeo=new THREE.CylinderGeometry(0.45,0.6,4,6);
 var cSand=new THREE.Color(0xd9b380),cGrass=new THREE.Color(0x4a7a44),
     cForest=new THREE.Color(0x2e5d3a),cRock=new THREE.Color(0x7a7268),cTmp=new THREE.Color();
 for(var i=0;i<16;i++){
   var isl=new THREE.Group();
   var R=60+rand()*130,H=18+rand()*55;
-  var hillGeo=new THREE.ConeGeometry(R,H,30,7);
+  var hillGeo=new THREE.ConeGeometry(R,H,44,10);
   var pos=hillGeo.attributes.position;
   var colors=new Float32Array(pos.count*3);
   var islPhase=rand()*20;
@@ -485,15 +485,17 @@ for(var i=0;i<16;i++){
       var ang=Math.atan2(pos.getZ(v),pos.getX(v));
       var hn0=(y+H/2)/H;
       /* relevo com ruído suave (não cone perfeito), sem mudar a altura: colisão continua valendo */
-      var bump=1+Math.sin(ang*3+islPhase)*0.10*(1-hn0)+Math.sin(ang*7+islPhase*2.3+hn0*4)*0.055;
+      var bump=1+Math.sin(ang*3+islPhase)*0.13*(1-hn0)+Math.sin(ang*7+islPhase*2.3+hn0*4)*0.07
+        +Math.sin(ang*13+islPhase*4.1-hn0*7)*0.035+Math.sin(ang*23+hn0*11)*0.016;
       pos.setX(v,pos.getX(v)*bump);pos.setZ(v,pos.getZ(v)*bump);
     }
     /* cor por altura: areia na base, verde no meio, rocha no topo, com variação */
-    var hn=Math.max(0,Math.min(1,(y+H/2)/H+(rand()-0.5)*0.14));
+    var angC=Math.atan2(pos.getZ(v),pos.getX(v));
+    var hn=Math.max(0,Math.min(1,(y+H/2)/H+Math.sin(angC*5+islPhase*1.7)*0.05+Math.sin(angC*11+islPhase)*0.03));
     if(hn<0.14)cTmp.copy(cSand).lerp(cGrass,hn/0.14);
     else if(hn<0.55)cTmp.copy(cGrass).lerp(cForest,(hn-0.14)/0.41);
     else cTmp.copy(cForest).lerp(cRock,Math.min(1,(hn-0.55)/0.4));
-    var shade=0.88+rand()*0.24;
+    var shade=0.90+0.16*Math.sin(angC*9+islPhase*3.3+(y/H)*6)+0.06*Math.sin(angC*27-y*0.4);
     colors[v*3]=cTmp.r*shade;colors[v*3+1]=cTmp.g*shade;colors[v*3+2]=cTmp.b*shade;
   }
   hillGeo.setAttribute('color',new THREE.BufferAttribute(colors,3));
@@ -501,7 +503,10 @@ for(var i=0;i<16;i++){
   var hill=new THREE.Mesh(hillGeo,hillMat);hill.position.y=H/2-4;isl.add(hill);
   var sand=new THREE.Mesh(new THREE.CircleGeometry(R*1.20,26),sandMat);
   sand.rotation.x=-Math.PI/2;sand.position.y=0.6;isl.add(sand);
-  var foam=new THREE.Mesh(new THREE.RingGeometry(R*1.16,R*1.42,30),foamMat);
+  var wet=new THREE.Mesh(new THREE.RingGeometry(R*1.02,R*1.24,36),
+    new THREE.MeshStandardMaterial({color:0xa87f56,roughness:0.55,metalness:0,envMapIntensity:0.5}));
+  wet.rotation.x=-Math.PI/2;wet.position.y=0.45;isl.add(wet);
+  var foam=new THREE.Mesh(new THREE.RingGeometry(R*1.16,R*1.42,36),foamMat);
   foam.rotation.x=-Math.PI/2;foam.position.y=0.85;isl.add(foam);
   /* árvores instanciadas: 2 draw calls por ilha em vez de dezenas */
   var trees=Math.floor((14+rand()*20)*QUALITY.trees);
@@ -515,13 +520,14 @@ for(var i=0;i<16;i++){
     eul.set((rand()-0.5)*0.12,rand()*Math.PI,(rand()-0.5)*0.12);q.setFromEuler(eul);
     pv.set(Math.cos(a)*rr,ty+5*ts,Math.sin(a)*rr);sc.set(ts,ts,ts);
     mtx.compose(pv,q,sc);foliage.setMatrixAt(t,mtx);
+    foliage.setColorAt(t,cTmp.setHSL(0.33+rand()*0.05,0.42,0.20+rand()*0.14));
     pv.y=ty+1.4*ts;mtx.compose(pv,q,sc);trunks.setMatrixAt(t,mtx);
   }
   isl.add(foliage);isl.add(trunks);
   var rockGeo=new THREE.DodecahedronGeometry(2.6,0);
   var rockMat=new THREE.MeshStandardMaterial({color:0x6e675e,roughness:0.95,flatShading:true,envMapIntensity:0.2});
-  var rocks=new THREE.InstancedMesh(rockGeo,rockMat,7);
-  for(var rk=0;rk<7;rk++){
+  var rocks=new THREE.InstancedMesh(rockGeo,rockMat,11);
+  for(var rk=0;rk<11;rk++){
     var ra=rand()*Math.PI*2,rrr=R*(0.86+rand()*0.30),rs=0.6+rand()*1.5;
     eul.set(rand()*3,rand()*3,rand()*3);q.setFromEuler(eul);
     pv.set(Math.cos(ra)*rrr,0.8+rs,Math.sin(ra)*rrr);sc.set(rs,rs*0.75,rs);
@@ -534,42 +540,67 @@ for(var i=0;i<16;i++){
 }
 
 /* nuvens: sprites com textura de flocos desenhada em canvas (barato e macio) */
-function cloudTexture(){
-  var c=document.createElement('canvas');c.width=256;c.height=128;
+function cloudTexture(seedShift){
+  var c=document.createElement('canvas');c.width=320;c.height=160;
   var g=c.getContext('2d');
-  for(var i=0;i<46;i++){
-    var x=34+Math.random()*188,y=52+Math.random()*36-Math.abs(x-128)*0.14;
-    var r=15+Math.random()*30;
-    var gr=g.createRadialGradient(x,y-r*0.35,1,x,y,r);
-    gr.addColorStop(0,'rgba(255,255,255,.34)');
-    gr.addColorStop(0.65,'rgba(255,255,255,.16)');
-    gr.addColorStop(1,'rgba(255,255,255,0)');
-    g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  var puffs=[];
+  for(var i=0;i<54;i++){
+    var x=42+Math.random()*236;
+    var dome=1-Math.pow(Math.abs(x-160)/150,2);
+    var y=104-Math.random()*52*Math.max(0.25,dome)-dome*18+(seedShift||0);
+    puffs.push({x:x,y:y,r:16+Math.random()*34});
   }
-  /* base mais escura e achatada, como nuvem de verdade */
-  var bg=g.createLinearGradient(0,58,0,118);
-  bg.addColorStop(0,'rgba(120,110,140,0)');bg.addColorStop(1,'rgba(110,100,135,.30)');
+  /* sombra interna primeiro: base escura deslocada para baixo */
+  puffs.forEach(function(p){
+    var gr=g.createRadialGradient(p.x,p.y+p.r*0.42,1,p.x,p.y+p.r*0.42,p.r);
+    gr.addColorStop(0,'rgba(96,84,122,.30)');
+    gr.addColorStop(0.7,'rgba(96,84,122,.14)');
+    gr.addColorStop(1,'rgba(96,84,122,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(p.x,p.y+p.r*0.42,p.r,0,7);g.fill();
+  });
+  /* corpo da nuvem */
+  puffs.forEach(function(p){
+    var gr=g.createRadialGradient(p.x-p.r*0.25,p.y-p.r*0.4,1,p.x,p.y,p.r);
+    gr.addColorStop(0,'rgba(255,252,248,.42)');
+    gr.addColorStop(0.62,'rgba(255,244,236,.20)');
+    gr.addColorStop(1,'rgba(255,244,236,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();
+  });
+  /* borda dourada do lado do sol (topo esquerdo de cada floco) */
+  puffs.forEach(function(p){
+    var gr=g.createRadialGradient(p.x-p.r*0.55,p.y-p.r*0.62,1,p.x-p.r*0.4,p.y-p.r*0.45,p.r*0.85);
+    gr.addColorStop(0,'rgba(255,196,128,.50)');
+    gr.addColorStop(0.55,'rgba(255,170,110,.16)');
+    gr.addColorStop(1,'rgba(255,170,110,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(p.x-p.r*0.4,p.y-p.r*0.45,p.r*0.85,0,7);g.fill();
+  });
+  var bg=g.createLinearGradient(0,84,0,152);
+  bg.addColorStop(0,'rgba(104,92,132,0)');bg.addColorStop(1,'rgba(96,84,124,.34)');
   g.globalCompositeOperation='source-atop';
-  g.fillStyle=bg;g.fillRect(0,0,256,128);
-  var tg=g.createLinearGradient(0,0,0,86);
-  tg.addColorStop(0,'rgba(255,205,150,.55)');tg.addColorStop(0.55,'rgba(255,170,120,.18)');tg.addColorStop(1,'rgba(255,170,120,0)');
-  g.fillStyle=tg;g.fillRect(0,0,256,128);
+  g.fillStyle=bg;g.fillRect(0,0,320,160);
+  var tg=g.createLinearGradient(0,0,0,104);
+  tg.addColorStop(0,'rgba(255,210,155,.42)');tg.addColorStop(0.6,'rgba(255,175,120,.12)');tg.addColorStop(1,'rgba(255,175,120,0)');
+  g.fillStyle=tg;g.fillRect(0,0,320,160);
   var tex=new THREE.CanvasTexture(c);
   tex.colorSpace=THREE.SRGBColorSpace;
   return tex;
 }
-var cloudTex=cloudTexture();
+var cloudTex=cloudTexture(0);
+var cloudTex2=cloudTexture(9);
 var cloudsGroup=new THREE.Group();scene.add(cloudsGroup);
 var clouds=[];
 var cloudTints=[0xffd9c2,0xffc4a8,0xf7e3d8,0xe8d8e8,0xffb894];
 for(var ci=0;ci<QUALITY.clouds;ci++){
-  var low=ci<Math.floor(QUALITY.clouds*0.35); /* camada baixa rosada perto do horizonte */
-  var cm=new THREE.SpriteMaterial({map:cloudTex,color:cloudTints[ci%cloudTints.length],
-    transparent:true,opacity:low?0.62:0.5,depthWrite:false,fog:true});
+  /* três alturas: banco baixo rosado, camada média e nuvens altas pálidas */
+  var band=ci%3;
+  var cm=new THREE.SpriteMaterial({map:ci%2?cloudTex2:cloudTex,color:cloudTints[ci%cloudTints.length],
+    transparent:true,opacity:band===0?0.78:(band===1?0.66:0.5),depthWrite:false,fog:true,
+    rotation:(rand()-0.5)*0.07});
   var cl=new THREE.Sprite(cm);
-  var w=low?260+rand()*260:150+rand()*220;
-  cl.scale.set(w,w*0.36,1);
-  cl.position.set((rand()-0.5)*2100,low?55+rand()*60:130+rand()*150,(rand()-0.5)*2100);
+  var w=band===0?340+rand()*300:(band===1?230+rand()*210:180+rand()*180);
+  cl.scale.set(w,w*0.42,1);
+  var cy=band===0?48+rand()*62:(band===1?125+rand()*95:235+rand()*105);
+  cl.position.set((rand()-0.5)*2100,cy,(rand()-0.5)*2100);
   cloudsGroup.add(cl);clouds.push(cl);
 }
 
@@ -872,6 +903,114 @@ var simple=new THREE.Group();simple.visible=false;plane.add(simple);
   var m=new THREE.Mesh(new THREE.BoxGeometry(b[0],b[1],b[2]),flatMat);
   m.position.set(b[3],b[4],b[5]);simple.add(m);
 });
+
+/* ---------- modelo 3D do caça (CC0), com o procedural de reserva ----------
+   Carrega assíncrono: até chegar (ou se falhar), voa o caça montado por código.
+   Chamas, rastro, vapor, strobe e luzes moram num grupo próprio (fxGroup),
+   por cima de qualquer um dos dois aviões. */
+var fxGroup=new THREE.Group();plane.add(fxGroup);
+var navLights=[];
+flames.forEach(function(fl){
+  fxGroup.add(fl.outer);fxGroup.add(fl.inner);fxGroup.add(fl.glow);
+  if(fl.diamonds)fl.diamonds.forEach(function(d){fxGroup.add(d);});
+});
+vaporSprites.forEach(function(v){fxGroup.add(v);});
+detailed.children.slice().forEach(function(o){
+  if(o.userData.nav){fxGroup.add(o);navLights.push(o);}
+});
+fxGroup.add(strobe);
+var modelGroup=new THREE.Group();modelGroup.visible=false;plane.add(modelGroup);
+var modelReady=false,modelMesh=null,modelMat=null,enemyModelMat=null;
+var wingTipX=5.0,trailZ=1.95,flameBaseZ=5.95;
+function makeModelInstance(mat,srcMesh,boxCenter,scale){
+  var yaw=new THREE.Group();
+  /* nariz do arquivo em +Z (com leve desvio medido de ~16 graus): vira para -Z do jogo */
+  yaw.rotation.y=Math.PI-0.28;
+  var mesh=srcMesh.clone();
+  mesh.material=mat;
+  mesh.scale.setScalar(scale);
+  mesh.position.copy(boxCenter).multiplyScalar(-scale);
+  mesh.castShadow=true;mesh.receiveShadow=true;
+  yaw.add(mesh);
+  return {group:yaw,mesh:mesh};
+}
+function onFighterModelLoaded(gltf){
+    var src=null;
+    gltf.scene.traverse(function(o){if(o.isMesh&&!src)src=o;});
+    if(!src)return;
+    var box=new THREE.Box3().setFromObject(gltf.scene);
+    var size=box.getSize(new THREE.Vector3());
+    var center=box.getCenter(new THREE.Vector3());
+    var scale=11/size.z; /* ~5,8: mesmo comprimento do caça procedural */
+    modelMat=src.material.clone();
+    /* metal convincente banhado de dourado, não preto no pôr do sol */
+    modelMat.metalness=0.62;
+    modelMat.roughness=0.92;
+    modelMat.envMapIntensity=1.45;
+    if(modelMat.emissive){modelMat.emissive.setHex(0x2a1408);modelMat.emissiveIntensity=0.35;}
+    var inst=makeModelInstance(modelMat,src,center,scale);
+    modelGroup.add(inst.group);modelMesh=inst.mesh;
+    enemyModelMat=modelMat.clone();
+    enemyModelMat.color.setHex(0x9a3a30); /* tinge a textura de vermelho escuro */
+    enemyModelMat.envMapIntensity=1.2;
+    if(enemyModelMat.emissive){enemyModelMat.emissive.setHex(0x2a0a06);enemyModelMat.emissiveIntensity=0.4;}
+    enemies.forEach(function(en){
+      var ei=makeModelInstance(enemyModelMat,src,center,scale);
+      ei.group.visible=false;
+      en.group.add(ei.group);en.modelGroup=ei.group;en.modelMesh=ei.mesh;
+      var eglow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xff5a2a,transparent:true,opacity:0.85,depthWrite:false,blending:THREE.AdditiveBlending}));
+      eglow.scale.set(2.4,2.4,1);eglow.position.set(0,-0.35,5.6);
+      ei.group.add(eglow);
+    });
+    /* efeitos recalibrados pela caixa do modelo */
+    wingTipX=size.x*scale/2-0.1;
+    trailZ=1.15;flameBaseZ=size.z*scale/2+0.55;
+    flames.forEach(function(fl){
+      fl.outer.position.set(fl.outer.position.x,-0.35,flameBaseZ+0.65);
+      fl.inner.position.set(fl.inner.position.x,-0.35,flameBaseZ+0.25);
+      fl.glow.position.set(fl.glow.position.x,-0.35,flameBaseZ-0.35);
+      if(fl.diamonds)fl.diamonds.forEach(function(d){d.position.y=-0.35;});
+    });
+    vaporSprites.forEach(function(v,i){
+      v.position.set((i===0?1:-1)*wingTipX*0.55,0.35,0.6);
+      v.scale.set(5.6,1.6,1);
+    });
+    navLights.forEach(function(n){
+      n.position.set((n.position.x>0?1:-1)*wingTipX,-0.05,1.0);
+    });
+    strobe.position.set(0,0.25,size.z*scale/2-0.15);
+    exhaustLight.position.set(0,0,flameBaseZ+0.9);
+    modelReady=true;
+    applyLayers();
+}
+function loadFighterModel(){
+  if(!THREE.GLTFLoader)return; /* sem carregador, fica o procedural */
+  /* O GLB vai embutido em base64 em assets/caca.js (a ferramenta de
+     publicação só aceita texto UTF-8). Carrega esse script só depois que
+     o menu já apareceu, para não travar a tela inicial; até lá, e se
+     qualquer etapa falhar, voa o caça procedural de reserva. */
+  function start(){
+    var script=document.createElement('script');
+    script.src='assets/caca.js';
+    script.onload=function(){
+      try{
+        var b64=window.CACA_GLB_BASE64;
+        if(!b64)throw new Error('modelo embutido ausente');
+        var bin=atob(b64);
+        window.CACA_GLB_BASE64=null; /* libera a string grande */
+        var bytes=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        new THREE.GLTFLoader().parse(bytes.buffer,'',onFighterModelLoaded,
+          function(){modelReady=false; /* erro no modelo: segue com o procedural */});
+      }catch(e){modelReady=false;}
+    };
+    script.onerror=function(){modelReady=false;};
+    document.head.appendChild(script);
+  }
+  if(window.requestIdleCallback)requestIdleCallback(start,{timeout:2000});
+  else setTimeout(start,50);
+}
+loadFighterModel();
 
 /* rastros de condensação: fitas com largura e fade (bem mais bonitas que pontos) */
 var TRAIL=96;
@@ -1391,8 +1530,8 @@ function launchSound(){
 
 /* ---------- camadas ---------- */
 var layers=[
-  {id:'forma',name:'1 · Forma',desc:'O desenho do caça: fuselagem afilada, canopy em gota, asas enflechadas, entradas de ar, cauda dupla e mísseis nas pontas. Desligada, sobram caixas simples.'},
-  {id:'material',name:'2 · Material',desc:'Pintura com painéis e desgaste, metal, vidro que reflete o céu e mar com caminho dourado do sol. Desligado, tudo vira cinza fosco.'},
+  {id:'forma',name:'1 · Forma',desc:'O modelo 3D do caça, com forma de avião de verdade. Desligada, sobram caixas simples e os inimigos voltam ao desenho por código.'},
+  {id:'material',name:'2 · Material',desc:'Textura e metal do modelo refletindo o pôr do sol, e mar com caminho dourado. Desligado, o avião vira cinza fosco.'},
   {id:'luz',name:'3 · Luz',desc:'Sol baixo dourado com sombras suaves, luz do céu e do mar e brilho na borda do avião. Desligada, a luz fica chapada.'},
   {id:'atmosfera',name:'4 · Atmosfera',desc:'Céu em degradê rosa e laranja, sol com brilho, névoa dourada e distância com neblina. Desligada, o céu vira um azul liso.'},
   {id:'particulas',name:'5 · Partículas',desc:'Nuvens macias, rastro de condensação, vapor nas asas, pós-combustão e explosões. Desligadas, o ar fica vazio.'},
@@ -1400,10 +1539,25 @@ var layers=[
 ];
 var layerOn={forma:true,material:true,luz:true,atmosfera:true,particulas:true,movimento:true};
 function applyLayers(){
-  detailed.visible=layerOn.forma;
+  /* forma ligada: modelo 3D quando já carregou, procedural enquanto isso;
+     forma desligada: caixas simples e inimigos de volta ao desenho por código */
+  detailed.visible=layerOn.forma&&!modelReady;
+  modelGroup.visible=layerOn.forma&&modelReady;
   simple.visible=!layerOn.forma;
+  fxGroup.visible=layerOn.forma; /* sem forma, sem chama/luz flutuando sobre as caixas */
+  if(modelMesh)modelMesh.material=layerOn.material?modelMat:flatMat;
+  enemies.forEach(function(en){
+    var showModel=modelReady&&layerOn.forma;
+    if(en.modelGroup)en.modelGroup.visible=!!showModel;
+    if(en.modelMesh)en.modelMesh.material=layerOn.material?enemyModelMat:flatMat;
+    en.group.children.forEach(function(o){
+      if(o!==en.modelGroup)o.visible=!showModel;
+    });
+  });
   detailed.traverse(function(o){
     if(o.isMesh&&o.userData.mat)o.material=layerOn.material?o.userData.mat:flatMat;
+  });
+  fxGroup.traverse(function(o){
     if(o.userData.flame||o.userData.glow||o.userData.vapor)o.visible=layerOn.material&&layerOn.particulas;
     if(o.userData.nav)o.visible=layerOn.material;
   });
@@ -2049,11 +2203,11 @@ function step(dt,t){
     fl.glow.material.color.setHex(surf.ab>0.45?0x7ab8ff:0xff9a3d);
     if(fl.diamonds)fl.diamonds.forEach(function(dia,di){
       dia.material.opacity=surf.ab*(0.75-di*0.18);
-      dia.position.z=5.95+surf.ab*(0.5+di*0.95);
+      dia.position.z=flameBaseZ+surf.ab*(0.5+di*0.95);
       var ds=1+surf.ab*0.5;dia.scale.set(ds,ds,1);
     });
   });
-  detailed.children.forEach(function(o){
+  fxGroup.children.forEach(function(o){
     if(o.userData.nav)o.visible=layerOn.material&&(t%1.2)<0.85;
     if(o.userData.strobe)o.visible=layerOn.material&&((t%1.6)<0.07||((t+0.16)%1.6)<0.07);
   });
@@ -2068,8 +2222,8 @@ function step(dt,t){
   if(state.mode!=='paused'){
     var trailStrength=(layerOn.particulas&&!state.crashed)?
       Math.min(0.6,Math.max(0,surf.gLoad-0.28)*0.8):0;
-    [-5.0,5.0].forEach(function(x,i){
-      var tip=new THREE.Vector3(x,-0.05,1.95).applyQuaternion(plane.quaternion).add(plane.position);
+    [-wingTipX,wingTipX].forEach(function(x,i){
+      var tip=new THREE.Vector3(x,-0.05,trailZ).applyQuaternion(plane.quaternion).add(plane.position);
       updateTrail(trails[i],tip,trailStrength);
     });
     /* poeira do ar passando pela câmera */
