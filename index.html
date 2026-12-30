@@ -207,9 +207,85 @@
   .phasebtn small{display:block;font-size:12.5px;font-weight:600;color:#f3e7d3;margin-top:2px}
   .phasebtn:active{background:rgba(255,154,60,.5)}
   #err{position:fixed;z-index:50;inset:auto 12px 12px 12px;background:#5b1414;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;display:none}
+
+  /* ---------- dois analógicos virtuais (celular) ---------- */
+  .stickWrap{position:absolute;z-index:7;width:118px;height:118px;pointer-events:auto;touch-action:none;
+    user-select:none;-webkit-user-select:none}
+  .stickBase{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,209,102,.5);
+    background:radial-gradient(circle at 50% 42%,rgba(255,209,102,.14),rgba(10,18,36,.42) 62%,rgba(10,18,36,.58));
+    backdrop-filter:blur(5px);box-shadow:0 6px 22px rgba(0,0,0,.35),inset 0 0 0 10px rgba(255,255,255,.025)}
+  .stickBase::before,.stickBase::after{content:"";position:absolute;background:rgba(255,233,196,.28);border-radius:99px}
+  #stickRoll .stickBase::before{left:14px;right:14px;top:50%;height:3px;transform:translateY(-50%)}
+  #stickRoll .stickBase::after{left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%)}
+  #stickPitch .stickBase::before{top:14px;bottom:14px;left:50%;width:3px;transform:translateX(-50%)}
+  #stickPitch .stickBase::after{left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%)}
+  .stickKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;
+    border:1px solid rgba(255,225,170,.85);background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.55),rgba(255,154,60,.72) 48%,rgba(120,52,18,.78));
+    box-shadow:0 5px 16px rgba(0,0,0,.45);pointer-events:none;will-change:transform}
+  .stickWrap.returning .stickKnob{transition:transform .18s ease-out}
+  .stickWrap.active .stickBase{border-color:rgba(255,209,102,.95);background:radial-gradient(circle at 50% 42%,rgba(255,209,102,.24),rgba(10,18,36,.45) 62%,rgba(10,18,36,.6))}
+  .stickLab{position:absolute;left:50%;transform:translateX(-50%);bottom:-2px;padding:2px 8px;border-radius:99px;
+    background:rgba(10,18,36,.55);color:#ffe9c4;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000}
+  .stickArrow{position:absolute;color:rgba(255,233,196,.85);font-size:13px;font-weight:800;pointer-events:none;text-shadow:0 1px 4px #000}
+  #stickRoll .arrL{left:7px;top:50%;transform:translateY(-50%)}
+  #stickRoll .arrR{right:7px;top:50%;transform:translateY(-50%)}
+  #stickPitch .arrU{left:50%;top:5px;transform:translateX(-50%)}
+  #stickPitch .arrD{left:50%;bottom:14px;transform:translateX(-50%)}
+  #throttle{position:relative;width:38px;height:118px;border-radius:20px;border:1px solid rgba(255,209,102,.5);
+    background:rgba(10,18,36,.48);backdrop-filter:blur(5px);touch-action:none;pointer-events:auto;overflow:hidden}
+  #throttleFill{position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(180deg,rgba(255,190,90,.9),rgba(255,110,45,.65));pointer-events:none}
+  #throttleKnob{position:absolute;left:3px;right:3px;height:22px;bottom:24%;border-radius:12px;
+    background:rgba(255,244,220,.92);box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none}
+  #throttle .tLab{position:absolute;left:0;right:0;top:4px;text-align:center;font-size:8.5px;font-weight:800;
+    letter-spacing:.08em;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+  #throttle .tLabB{top:auto;bottom:4px}
+  body.controls-buttons .stickWrap,body.controls-buttons #throttle{display:none!important}
+  body.controls-analog #btnLeft,body.controls-analog #btnRight,
+  body.controls-analog .cluster.pitch,body.controls-analog #btnSlow,body.controls-analog #btnFast{display:none!important}
+  body.controls-analog #controls{position:fixed;inset:0;display:none;padding:0}
+  body.controls-analog.playing #controls{display:block}
+  body.controls-analog .cluster{position:absolute;pointer-events:auto}
+  body.controls-analog #stickRoll{left:calc(14px + env(safe-area-inset-left,0px));
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.controls-analog #stickPitch{right:calc(14px + env(safe-area-inset-right,0px));
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.controls-analog .cluster.left{left:calc(14px + env(safe-area-inset-left,0px));
+    bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;gap:6px}
+  body.controls-analog .cluster.left .padbtn{width:44px;height:44px;font-size:16px}
+  body.controls-analog .cluster.speed{left:calc(142px + env(safe-area-inset-left,0px));
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.controls-analog .cluster.weapons{right:calc(14px + env(safe-area-inset-right,0px));
+    bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;gap:6px;align-items:flex-end}
+  body.controls-analog #hint{bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media (orientation:landscape) and (max-height:500px){
+    .stickWrap{width:104px;height:104px}
+    .stickKnob{width:46px;height:46px;margin:-23px 0 0 -23px}
+    #throttle{height:104px;width:36px}
+    body.controls-analog #stickRoll,body.controls-analog .cluster.left{left:calc(10px + env(safe-area-inset-left,0px))}
+    body.controls-analog #stickPitch,body.controls-analog .cluster.weapons{right:calc(10px + env(safe-area-inset-right,0px))}
+    body.controls-analog #stickRoll,body.controls-analog #stickPitch,body.controls-analog .cluster.speed{
+      bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.controls-analog .cluster.left,body.controls-analog .cluster.weapons{
+      bottom:calc(120px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.controls-analog .cluster.speed{left:calc(122px + env(safe-area-inset-left,0px))}
+    body.controls-analog .cluster.left .padbtn{width:42px;height:42px}
+    body.controls-analog #hint{bottom:calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+  @media (orientation:portrait) and (max-width:700px){
+    .stickWrap{width:122px;height:122px}
+    #throttle{height:122px}
+    body.controls-analog .cluster.left{bottom:calc(146px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.controls-analog .cluster.weapons{bottom:calc(146px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.controls-analog .cluster.speed{left:calc(146px + env(safe-area-inset-left,0px))}
+    body.controls-analog #hint{bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+  @media (hover:hover) and (pointer:fine){
+    body.controls-analog.playing #controls{display:none}
+  }
 </style>
 </head>
-<body>
+<body class="controls-analog">
 <div id="grade"></div>
 <div id="gloc"></div>
 <div id="scene" aria-label="Jogo de avião em 3D: voe pelo pôr do sol e derrube os aviões inimigos"></div>
@@ -235,7 +311,7 @@
 <div id="lockMarker"><span id="lockLabel">TRAVANDO</span></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="warn">Cuidado: perto da água!</div>
-<div id="hint" class="gone">◀ ▶ gira · incline + puxe (S) para curvar · Q/E leme · Espaço tiro · M míssil</div>
+<div id="hint" class="gone">Analógico esquerdo gira · direito puxe ↓ para subir · incline + puxe para curvar</div>
 
 <div id="controls">
   <div class="cluster left">
@@ -256,6 +332,18 @@
   <div class="cluster speed">
     <button class="padbtn small" id="btnSlow" type="button" aria-label="Diminuir a velocidade">−<span class="blab">freio</span></button>
     <button class="padbtn small" id="btnFast" type="button" aria-label="Aumentar a velocidade">+<span class="blab">motor</span></button>
+    <div id="throttle" role="slider" aria-label="Motor: arraste para cima para acelerar, para baixo para frear" aria-valuemin="24" aria-valuemax="88" aria-valuenow="42">
+      <div id="throttleFill"></div><div id="throttleKnob"></div>
+      <span class="tLab">motor</span><span class="tLab tLabB">freio</span>
+    </div>
+  </div>
+  <div class="stickWrap" id="stickRoll" role="slider" aria-label="Analógico esquerdo: empurre para os lados para girar o avião" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+    <div class="stickBase"></div><span class="stickArrow arrL">◀</span><span class="stickArrow arrR">▶</span>
+    <div class="stickKnob"></div><span class="stickLab">girar</span>
+  </div>
+  <div class="stickWrap" id="stickPitch" role="slider" aria-label="Analógico direito, manche: puxe para baixo para subir, empurre para cima para descer" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+    <div class="stickBase"></div><span class="stickArrow arrU">▲</span><span class="stickArrow arrD">▼</span>
+    <div class="stickKnob"></div><span class="stickLab">manche</span>
   </div>
 </div>
 
@@ -263,12 +351,14 @@
   <h1>ÚLTIMO <span>VOO</span></h1>
   <p>Um caça voando baixo sobre o mar, no fim de tarde. Derrube os <b>10 aviões inimigos</b> seguindo a seta no topo da tela. Voo de verdade: <b>esquerda/direita só gira</b> o avião; para fazer a curva, <b>incline e puxe o manche</b> (seta para baixo ou S, como nos jogos de avião; W empurra e desce). <b>Q/E</b> é o leme, o pedal da cauda. <b>Espaço</b> é a metralhadora; segure o inimigo na mira até <b>travar</b> e lance o <b>míssil</b> com <b>M</b> ou no botão Míssil.</p>
   <p class="long">É o teste que você pediu, Júnior: dá para ficar bonito assim, de graça, com Three.js no navegador. Toque em <b>Camadas</b> para desligar e ligar cada camada do vídeo — forma, material, luz, atmosfera, partículas e movimento — e ver o que cada uma faz.</p>
+  <p><b>No celular, dois analógicos:</b> o <b>esquerdo gira</b> o avião para os lados e o <b>direito é o manche</b>: <b>puxe para baixo para subir</b>, empurre para cima para descer. Para fazer a curva, <b>incline com o esquerdo e puxe com o direito ao mesmo tempo</b>. Se preferir os botões antigos, troque em <b>Controle</b> aqui embaixo.</p>
   <p><b>Fase 2, o canyon do filme:</b> voe baixo e rápido pelo canyon sinuoso, abaixo do radar, com meta de <b>2:30</b>. No fim, <b>suba por cima da montanha</b>, <b>mergulhe sobre o alvo</b> no vale, solte a <b>bomba</b> (M ou botão Bomba) e saia <b>puxando tudo</b>, chegando perto de <b>10G</b>. Subir demais no canyon faz o radar te pegar.</p>
   <div class="row">
     <button class="phasebtn" id="startBtn" type="button">Fase 1 · Mar e inimigos<small>Derrube os 10 aviões inimigos</small></button>
     <button class="phasebtn" id="startCanyonBtn" type="button">Fase 2 · Canyon do filme<small>Baixo no canyon, bomba no alvo e subida a 10G</small></button>
   </div>
   <div class="row">
+    <button class="ghostbtn" id="controlModeBtn" type="button" aria-pressed="true">Controle: analógicos</button>
     <button class="ghostbtn" id="startLayersBtn" type="button">Ver as camadas</button>
     <button class="ghostbtn" id="startFullscreenBtn" type="button" aria-label="Entrar em tela cheia e virar para deitado" aria-pressed="false">Tela cheia</button>
   </div>
@@ -1974,7 +2064,7 @@ function startFlight(ph){
   $('btnMissile').setAttribute('aria-label',phase===2?'Soltar a bomba no alvo':'Lançar míssil no alvo travado');
   $('hint').textContent=phase===2?
     'Baixo no canyon · incline + puxe (S) nas curvas · suba a montanha, mergulhe e solte a bomba (M)':
-    '◀ ▶ gira · incline + puxe (S) para curvar · Q/E leme · Espaço tiro · M míssil';
+    'Analógico esquerdo gira · direito puxe ↓ para subir · incline + puxe para curvar';
   $('againBtn').textContent='Voar de novo';
   $('freeBtn').textContent=phase===2?'Fase 1 · Mar':'Continuar livre';
   $('startSheet').classList.add('hidden');
@@ -2003,13 +2093,137 @@ $('soundBtn').addEventListener('click',function(){
   if(soundOn){initAudio();if(audio&&audio.ctx.state==='suspended')audio.ctx.resume();}
 });
 
+
+/* ---------- dois analógicos virtuais + motor deslizante (celular) ---------- */
+var controlMode='analog';
+try{
+  var savedMode=window.localStorage&&window.localStorage.getItem('ultimo-voo-controle');
+  if(savedMode==='buttons'||savedMode==='analog')controlMode=savedMode;
+}catch(e){}
+var analogState={roll:0,pitch:0};
+function controlHint(){
+  if(controlMode==='analog')return phase===2?
+    'Esquerdo gira · direito puxe ↓ nas curvas · baixo no canyon · bomba no marcador verde':
+    'Esquerdo gira · direito puxe ↓ para subir · incline + puxe para curvar';
+  return phase===2?
+    'Baixo no canyon · incline + puxe (S) nas curvas · suba a montanha, mergulhe e solte a bomba (M)':
+    '◀ ▶ gira · incline + puxe (S) para curvar · Q/E leme · Espaço tiro · M míssil';
+}
+function applyControlMode(){
+  document.body.classList.toggle('controls-analog',controlMode==='analog');
+  document.body.classList.toggle('controls-buttons',controlMode!=='analog');
+  var btn=$('controlModeBtn');
+  if(btn){
+    btn.textContent=controlMode==='analog'?'Controle: analógicos':'Controle: botões';
+    btn.setAttribute('aria-pressed',String(controlMode==='analog'));
+  }
+  if(controlMode!=='analog'){analogState.roll=0;analogState.pitch=0;}
+  $('hint').textContent=controlHint();
+  try{if(window.localStorage)window.localStorage.setItem('ultimo-voo-controle',controlMode);}catch(e){}
+}
+if($('controlModeBtn'))$('controlModeBtn').addEventListener('click',function(){
+  controlMode=controlMode==='analog'?'buttons':'analog';
+  applyControlMode();
+});
+function stickValue(raw){
+  var dead=0.08,a=Math.abs(raw);
+  if(a<=dead)return 0;
+  var v=(a-dead)/(1-dead);
+  v=Math.min(1,v);
+  return (raw<0?-1:1)*v*v*(3-2*v); /* suave no começo, firme no fim */
+}
+function setupStick(id,axis){
+  var el=$(id);if(!el)return;
+  var knob=el.querySelector('.stickKnob');
+  var pointerId=null;
+  function setKnob(raw,value){
+    var travel=Math.max(24,(el.clientWidth||118)/2-27);
+    knob.style.transform=axis==='roll'?
+      'translate('+(raw*travel)+'px,0px)':'translate(0px,'+(raw*travel)+'px)';
+    el.setAttribute('aria-valuenow',String(Math.round((value===undefined?raw:value)*100)));
+  }
+  function update(e){
+    var r=el.getBoundingClientRect();
+    var travel=Math.max(24,r.width/2-27);
+    var raw=axis==='roll'?(e.clientX-(r.left+r.width/2))/travel:
+      (e.clientY-(r.top+r.height/2))/travel;
+    raw=Math.max(-1,Math.min(1,raw));
+    var v=stickValue(raw);
+    analogState[axis]=v;
+    setKnob(raw,v); /* o botão segue o dedo; a força usa zona morta e curva suave */
+  }
+  function release(e){
+    if(pointerId===null||(e&&e.pointerId!==pointerId))return;
+    pointerId=null;
+    analogState[axis]=0;
+    el.classList.remove('active');
+    el.classList.add('returning');
+    setKnob(0);
+    setTimeout(function(){el.classList.remove('returning');},200);
+  }
+  el.addEventListener('pointerdown',function(e){
+    if(pointerId!==null)return;
+    e.preventDefault();
+    pointerId=e.pointerId;
+    el.classList.remove('returning');
+    el.classList.add('active');
+    try{el.setPointerCapture(e.pointerId);}catch(err){}
+    update(e);
+  });
+  el.addEventListener('pointermove',function(e){
+    if(e.pointerId!==pointerId)return;
+    e.preventDefault();update(e);
+  });
+  el.addEventListener('pointerup',release);
+  el.addEventListener('pointercancel',release);
+  el.addEventListener('contextmenu',function(e){e.preventDefault();});
+}
+setupStick('stickRoll','roll');
+setupStick('stickPitch','pitch');
+var throttlePointer=null;
+function syncThrottle(){
+  var el=$('throttle');if(!el)return;
+  var pct=Math.max(0,Math.min(1,(state.targetSpeed-24)/(88-24)));
+  $('throttleFill').style.height=(pct*100)+'%';
+  $('throttleKnob').style.bottom='calc('+(pct*100)+'% - '+(pct*22)+'px)';
+  el.setAttribute('aria-valuenow',String(Math.round(state.targetSpeed)));
+}
+function throttleFromEvent(e){
+  var el=$('throttle'),r=el.getBoundingClientRect();
+  var pct=1-Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height)));
+  state.targetSpeed=24+pct*(88-24);
+  syncThrottle();
+}
+if($('throttle')){
+  $('throttle').addEventListener('pointerdown',function(e){
+    if(throttlePointer!==null)return;
+    e.preventDefault();throttlePointer=e.pointerId;
+    try{$('throttle').setPointerCapture(e.pointerId);}catch(err){}
+    throttleFromEvent(e);
+  });
+  $('throttle').addEventListener('pointermove',function(e){
+    if(e.pointerId!==throttlePointer)return;
+    e.preventDefault();throttleFromEvent(e);
+  });
+  var throttleRelease=function(e){if(e.pointerId===throttlePointer)throttlePointer=null;};
+  $('throttle').addEventListener('pointerup',throttleRelease);
+  $('throttle').addEventListener('pointercancel',throttleRelease);
+}
+applyControlMode();syncThrottle();
+
 function holdButton(id,key){
-  var el=$(id);
-  function on(e){e.preventDefault();btnState[key]=1;el.classList.add('on');}
-  function off(){btnState[key]=0;el.classList.remove('on');}
+  var el=$(id),pointerId=null;
+  function on(e){
+    if(pointerId!==null)return;
+    e.preventDefault();pointerId=e.pointerId;btnState[key]=1;el.classList.add('on');
+    try{el.setPointerCapture(e.pointerId);}catch(err){}
+  }
+  function off(e){
+    if(e&&pointerId!==null&&e.pointerId!==pointerId)return;
+    pointerId=null;btnState[key]=0;el.classList.remove('on');
+  }
   el.addEventListener('pointerdown',on);
   el.addEventListener('pointerup',off);
-  el.addEventListener('pointerleave',off);
   el.addEventListener('pointercancel',off);
   el.addEventListener('click',function(){
     if(state.mode!=='flying')return; /* durante a queda, controles desligados */
@@ -2049,13 +2263,17 @@ window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
 
 /* arrastar na tela pilota */
 var dragStart=null;
-container.addEventListener('pointerdown',function(e){dragStart={x:e.clientX,y:e.clientY};dragSteer={x:0,y:0};});
+container.addEventListener('pointerdown',function(e){
+  if(controlMode==='analog')return; /* no modo analógico, cada polegar tem seu controle */
+  dragStart={x:e.clientX,y:e.clientY,id:e.pointerId};dragSteer={x:0,y:0};
+});
 window.addEventListener('pointermove',function(e){
-  if(!dragStart)return;
+  if(!dragStart||e.pointerId!==dragStart.id)return;
   dragSteer.x=Math.max(-1,Math.min(1,(e.clientX-dragStart.x)/90));
   dragSteer.y=Math.max(-1,Math.min(1,(e.clientY-dragStart.y)/90)); /* arrastar para baixo puxa o manche e sobe, igual ao S */
 });
-window.addEventListener('pointerup',function(){dragStart=null;dragSteer=null;});
+window.addEventListener('pointerup',function(e){if(dragStart&&e.pointerId===dragStart.id){dragStart=null;dragSteer=null;}});
+window.addEventListener('pointercancel',function(e){if(dragStart&&e.pointerId===dragStart.id){dragStart=null;dragSteer=null;}});
 
 /* ---------- tela cheia + deitado no celular ---------- */
 var fullscreenButtons=[$('fullscreenBtn'),$('startFullscreenBtn')];
@@ -2154,7 +2372,7 @@ function wrapAround(obj,range){
 
 function startBarrel(){
   if(state.mode!=='flying'||state.barrelT>=0)return;
-  var sx=(keys['arrowright']||keys['d']||btnState.right)?1:((keys['arrowleft']||keys['a']||btnState.left)?-1:1);
+  var sx=(keys['arrowright']||keys['d']||btnState.right||analogState.roll>0.25)?1:((keys['arrowleft']||keys['a']||btnState.left||analogState.roll<-0.25)?-1:1);
   state.barrelDir=sx;
   state.barrelT=0;state.barrelEase=0;
 }
@@ -2705,6 +2923,7 @@ function step(dt,t){
   if(keys['arrowup']||keys['w'])sy-=1;
   sx+=btnState.right-btnState.left;
   sy+=btnState.up-btnState.down;
+  if(controlMode==='analog'){sx+=analogState.roll;sy+=analogState.pitch;}
   if(dragSteer){sx+=dragSteer.x;sy+=dragSteer.y;}
   sx=Math.max(-1,Math.min(1,sx));sy=Math.max(-1,Math.min(1,sy));
   if(state.mode==='crashing'){sx=0;sy=0;} /* controles desligados na animação de queda */
@@ -3062,6 +3281,7 @@ function step(dt,t){
 
   /* HUD */
   $('speed').textContent=String(Math.round(state.speed*3.6));
+  if(throttlePointer===null)syncThrottle();
   $('alt').textContent=String(Math.max(0,Math.round(state.pos.y)));
   var mins=Math.floor(state.elapsed/60),secs=Math.floor(state.elapsed%60);
   $('time').textContent=mins+':'+(secs<10?'0':'')+secs;

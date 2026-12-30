@@ -20,8 +20,9 @@ npx serve .
 - Ao soltar o giro, o avião mantém a inclinação, nivelando só bem devagar. Inclinado ou invertido sem puxar o manche, o nariz tende a cair.
 - **B** ou botão **Giro**: giro completo animado (barrel roll).
 - **Shift / Ctrl**: acelerar / frear. Subir perde velocidade, descer ganha.
-- **Arrastar o dedo ou o mouse**: girar e manche no celular.
-- **Botões na tela**: leme Q/E, girar, puxar/empurrar o manche, **Giro**, **Míssil**, **Tiro**, freio e motor.
+- **Celular, dois analógicos (padrão)**: o **analógico esquerdo gira** o avião para os lados, de forma proporcional (empurrar pouco gira devagar, até o fim gira rápido; soltar volta ao centro e mantém a inclinação). O **analógico direito é o manche**: **puxe para baixo para subir** o nariz e **empurre para cima para descer**, também proporcional. Para fazer a curva, **incline com o polegar esquerdo e puxe com o direito ao mesmo tempo**. Os dois funcionam juntos, com dedos diferentes, e os botões também respondem ao mesmo tempo.
+- **Motor no celular**: controle deslizante vertical ao lado do analógico esquerdo; arraste para cima para acelerar e para baixo para frear.
+- **Botões que sobram no celular**: leme Q/E pequeno acima do analógico esquerdo, **Giro**, **Míssil** (Fase 1) e **Tiro/Bomba** grande acima do analógico direito. Na tela inicial, **Controle: analógicos/botões** alterna para os botões antigos de girar e puxar/empurrar, para quem preferir; a escolha fica guardada no aparelho. No modo botões, arrastar o dedo na tela também pilota. No computador, o teclado continua igual.
 - **Tela cheia**: botão na tela inicial e no topo durante o voo. No celular, entra em tela cheia e tenta virar para deitado; se o navegador não deixar travar a orientação, mostra a dica para virar o celular. Tocando de novo, sai da tela cheia e destrava a orientação quando possível.
 
 ### Armas
