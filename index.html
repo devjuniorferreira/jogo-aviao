@@ -110,6 +110,9 @@
   @keyframes lockPulse{from{transform:scale(1)}to{transform:scale(1.12)}}
   #toast{top:calc(50% + 44px);left:50%;transform:translateX(-50%);color:#ffe9c4;font-weight:700;font-size:15px;
     text-shadow:0 1px 6px #000;display:none;white-space:nowrap}
+  #towerMsg{top:calc(118px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+    max-width:min(92vw,560px);padding:6px 14px;text-align:center;font-size:14px;font-weight:700;
+    line-height:1.3;color:#dff4ff;border-color:rgba(140,220,255,.5);display:none}
   #hint{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     max-width:min(92vw,760px);text-align:center;font-size:13px;line-height:1.35;color:#ffe9c4;
     text-shadow:0 1px 5px #000;pointer-events:none;opacity:1;transition:opacity .8s ease}
@@ -134,6 +137,7 @@
     #kills .lab,#missiles .lab,#gMeter .lab,#hull .lab{font-size:8.5px;letter-spacing:.1em}
     #hull{min-width:64px}
     #combatWarn{top:calc(84px + env(safe-area-inset-top,0px));font-size:12px;padding:3px 10px}
+    #towerMsg{top:calc(112px + env(safe-area-inset-top,0px));font-size:12.5px;padding:4px 10px}
     .iconbtn{min-width:0;min-height:36px;border-radius:8px;font-size:11.5px;padding:4px 8px;background:rgba(10,18,36,.45)}
     #enemyGuide{top:calc(50px + env(safe-area-inset-top,0px));padding:3px 10px;font-size:12px}
     #arrow{font-size:13px}
@@ -165,6 +169,7 @@
     #kills,#missiles,#gMeter,#hull{padding:3px 8px}
     #kills .num,#missiles .num,#gMeter .num,#hull .num{font-size:17px}
     #combatWarn{top:calc(76px + env(safe-area-inset-top,0px))}
+    #towerMsg{top:calc(104px + env(safe-area-inset-top,0px))}
     .iconbtn{min-height:33px;font-size:11px;padding:3px 7px}
     #enemyGuide{top:calc(44px + env(safe-area-inset-top,0px))}
     #warn{top:74px}
@@ -187,6 +192,7 @@
     .gauge:nth-child(3){display:none}
     #topright{flex-wrap:wrap;justify-content:flex-end;width:252px}
     #combatWarn{top:calc(132px + env(safe-area-inset-top,0px));white-space:normal;text-align:center;max-width:92vw}
+    #towerMsg{top:calc(166px + env(safe-area-inset-top,0px))}
     #enemyGuide{top:calc(92px + env(safe-area-inset-top,0px))}
     #warn{top:126px}
     #controls{position:fixed;inset:0;display:none;padding:0}
@@ -216,9 +222,15 @@
 
   #settingsSheet{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:30;
     width:min(700px,calc(100vw - 20px));max-height:calc(100dvh - 16px);overflow:auto;pointer-events:auto}
-  #settingsSheet button{pointer-events:auto;touch-action:manipulation}
+  #settingsSheet button,#settingsSheet input{pointer-events:auto;touch-action:manipulation}
+  .volumeRow{display:flex;align-items:center;gap:12px;margin-top:10px;padding:9px 11px;border-radius:11px;
+    border:1px solid rgba(255,209,102,.35);background:rgba(255,255,255,.06)}
+  .volumeRow label{font-size:14px;font-weight:800;color:#ffe9c4;white-space:nowrap}
+  .volumeRow input{flex:1;min-width:90px;accent-color:#ffb347;height:34px}
+  .volumeRow output{min-width:44px;text-align:right;font-weight:800;color:#ffd166;font-variant-numeric:tabular-nums}
+  .settingsNote{margin:7px 0 0;font-size:12.5px;line-height:1.4;color:#e8dcc6}
   #settingsBtn{pointer-events:auto;touch-action:manipulation}
-  body.settings-open #controls,body.settings-open #crosshair,body.settings-open #hint,body.settings-open #checklist{visibility:hidden!important}
+  body.settings-open #controls,body.settings-open #crosshair,body.settings-open #hint,body.settings-open #checklist,body.settings-open #towerMsg{visibility:hidden!important}
   .settingsHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .settingsHead p{margin-top:2px;font-size:13px}
   .settingsSection{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
@@ -478,6 +490,7 @@
 <div class="hud" id="toast"></div>
 <div class="hud" id="warn">Cuidado: perto da água!</div>
 <div class="hud plate" id="combatWarn" role="alert"></div>
+<div class="hud plate" id="towerMsg" role="status" aria-live="polite"></div>
 <div id="radar" aria-label="Radar: inimigos em vermelho, míssil vindo em laranja piscando">
   <div class="ring"></div><div class="me"></div>
   <div class="radarDot" id="radarE0"></div><div class="radarDot" id="radarE1"></div>
@@ -545,6 +558,7 @@
   <p><b>Fase 2, o canyon do filme:</b> voe baixo e rápido pelo canyon sinuoso, abaixo do radar, com meta de <b>2:30</b>. No fim, <b>suba por cima da montanha</b>, <b>mergulhe sobre o alvo</b> no vale, solte a <b>bomba</b> (M ou botão Bomba) e saia <b>puxando tudo</b>, chegando perto de <b>10G</b>. Subir demais no canyon faz o radar te pegar.</p>
   <p><b>Fase 3, aeroporto:</b> primeiro <b>pouse</b> na pista ao entardecer, baixe o <b>trem de pouso</b> com <b>G</b> ou no botão <b>Trem</b>, freie até parar, <b>abasteça</b> e faça o <b>checklist</b> tocando nos itens. Depois acelere e <b>decole</b> puxando o manche na velocidade certa. Durante qualquer fase, <b>Configurações</b> pausa o jogo e troca fase, controle e gráfico na hora.</p>
   <p><b>Missão completa:</b> decole do aeroporto, passe baixo pelo canyon, destrua a base, derrube <b>5 inimigos</b> sobre o mar e pouse de volta. As três fases separadas continuam aqui embaixo.</p>
+  <p><b>Som e música:</b> tudo gerado por código, sem arquivo pesado. O motor acompanha velocidade e acelerador, o vento só aparece em curva forte ou descida rápida, os avisos ajudam na trava e no radar, e a música acalma no aeroporto e sobe na batalha e no canyon. Em <b>Configurações</b> dá para desligar efeitos e música separadamente e ajustar o volume.</p>
   <div class="row">
     <button class="phasebtn missionbtn" id="startMissionBtn" type="button">★ Missão completa<small>Aeroporto → canyon e base → batalha → pouso de volta</small></button>
   </div>
@@ -601,9 +615,21 @@
     <p>O caça e os inimigos deste jogo são montados por código, peça por peça, com superfícies móveis que respondem aos comandos.</p>
   </div>
   <div class="settingsSection">
+    <h3>Som e música</h3>
+    <div class="settingsGrid two">
+      <button class="settingsChoice" id="settingsEffectsBtn" type="button" aria-pressed="true">Efeitos: ligados<small>Motor, vento, avisos e torre</small></button>
+      <button class="settingsChoice" id="settingsMusicBtn" type="button" aria-pressed="true">Música: ligada<small>Calma no aeroporto, forte na batalha</small></button>
+    </div>
+    <div class="volumeRow">
+      <label for="settingsVolume">Volume</label>
+      <input id="settingsVolume" type="range" min="0" max="100" step="5" value="80" aria-label="Volume do som e da música">
+      <output id="settingsVolumeValue" for="settingsVolume">80%</output>
+    </div>
+    <p class="settingsNote">Efeitos e música são separados. A escolha e o volume ficam guardados neste aparelho.</p>
+  </div>
+  <div class="settingsSection">
     <h3>Jogo</h3>
     <div class="settingsGrid two">
-      <button class="settingsChoice" id="settingsSoundBtn" type="button" aria-pressed="true">Som: ligado</button>
       <button class="settingsChoice" id="settingsFullscreenBtn" type="button" aria-pressed="false">Tela cheia</button>
       <button class="settingsChoice" id="settingsRestartBtn" type="button">Reiniciar esta fase</button>
       <button class="settingsChoice" id="settingsHomeBtn" type="button">Voltar à tela inicial</button>
@@ -2479,151 +2505,481 @@ function nearestEnemy(){
   return best;
 }
 
-/* ---------- som ---------- */
-var audio=null,soundOn=true;
-function initAudio(){
-  if(audio)return;
+/* ---------- som e música, tudo gerado por código ----------
+   Sem arquivo de áudio externo: Web Audio monta motor, vento, avisos,
+   torre e música na hora. Efeitos e música têm barramentos separados,
+   para desligar um sem desligar o outro. O som só nasce depois do
+   primeiro toque ou tecla, como o navegador exige. */
+var soundOn=true;       /* efeitos: motor, vento, avisos, torre */
+var musicOn=true;       /* música de fundo */
+var audioVolume=0.8;    /* volume geral, 0 a 1 */
+try{
+  var savedAudioPrefs=window.localStorage&&
+    window.localStorage.getItem('ultimo-voo-som');
+  if(savedAudioPrefs){
+    var parsedAudioPrefs=JSON.parse(savedAudioPrefs);
+    if(typeof parsedAudioPrefs.effects==='boolean')soundOn=parsedAudioPrefs.effects;
+    if(typeof parsedAudioPrefs.music==='boolean')musicOn=parsedAudioPrefs.music;
+    if(typeof parsedAudioPrefs.volume==='number')
+      audioVolume=Math.max(0,Math.min(1,parsedAudioPrefs.volume));
+  }
+}catch(e){}
+function saveAudioPrefs(){
   try{
-    var ctx=new (window.AudioContext||window.webkitAudioContext)();
-    var len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
-    for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
-    var src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
-    var filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=480;filter.Q.value=0.7;
-    var gain=ctx.createGain();gain.gain.value=0;
-    src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start();
-    audio={ctx:ctx,filter:filter,gain:gain};
-  }catch(e){audio=null;}
+    if(window.localStorage)window.localStorage.setItem('ultimo-voo-som',
+      JSON.stringify({effects:soundOn,music:musicOn,volume:audioVolume}));
+  }catch(e){}
+}
+var audio=null;
+var musicState={intensity:0.18,target:0.18,step:0,nextTime:0,timer:null};
+var towerState={timer:0,lastKey:'',lastAt:-99};
+function clamp01(v){return Math.max(0,Math.min(1,v));}
+function initAudio(){
+  if(audio)return audio;
+  try{
+    var Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx)return null;
+    var ctx=new Ctx();
+    var master=ctx.createGain();
+    master.gain.value=Math.pow(audioVolume,1.35);
+    if(typeof ctx.createDynamicsCompressor==='function'){
+      var comp=ctx.createDynamicsCompressor();
+      comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=5;
+      comp.attack.value=0.004;comp.release.value=0.18;
+      master.connect(comp);comp.connect(ctx.destination);
+    }else master.connect(ctx.destination);
+
+    var sfxGain=ctx.createGain();sfxGain.gain.value=soundOn?1:0;
+    sfxGain.connect(master);
+    var musicGain=ctx.createGain();
+    musicGain.gain.value=musicOn?0.15:0;
+    musicGain.connect(master);
+
+    /* um ruído só, reaproveitado pelo motor, pelo vento e pelas explosões */
+    var len=ctx.sampleRate*2,noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+    var nd=noiseBuf.getChannelData(0),lastNoise=0;
+    for(var i=0;i<len;i++){
+      var white=Math.random()*2-1;
+      lastNoise=(lastNoise+0.035*white)/1.035; /* um pouco de corpo, sem chiado puro */
+      nd[i]=white*0.72+lastNoise*2.4;
+    }
+
+    /* motor: ruído filtrado + tom grave de turbina */
+    var engineGain=ctx.createGain();engineGain.gain.value=0;
+    engineGain.connect(sfxGain);
+    var engineNoise=ctx.createBufferSource();
+    engineNoise.buffer=noiseBuf;engineNoise.loop=true;
+    var engineFilter=ctx.createBiquadFilter();
+    engineFilter.type='bandpass';engineFilter.frequency.value=420;engineFilter.Q.value=0.65;
+    engineNoise.connect(engineFilter);engineFilter.connect(engineGain);
+    engineNoise.start();
+    var engineOsc=ctx.createOscillator();
+    engineOsc.type='sawtooth';engineOsc.frequency.value=58;
+    var engineToneFilter=ctx.createBiquadFilter();
+    engineToneFilter.type='lowpass';engineToneFilter.frequency.value=260;
+    var engineToneGain=ctx.createGain();engineToneGain.gain.value=0.32;
+    engineOsc.connect(engineToneFilter);engineToneFilter.connect(engineToneGain);
+    engineToneGain.connect(engineGain);engineOsc.start();
+
+    /* vento: outro ruído, mais agudo, só sob carga ou descida rápida */
+    var windGain=ctx.createGain();windGain.gain.value=0;
+    windGain.connect(sfxGain);
+    var windNoise=ctx.createBufferSource();
+    windNoise.buffer=noiseBuf;windNoise.loop=true;windNoise.playbackRate.value=0.82;
+    var windFilter=ctx.createBiquadFilter();
+    windFilter.type='bandpass';windFilter.frequency.value=900;windFilter.Q.value=0.45;
+    windNoise.connect(windFilter);windFilter.connect(windGain);
+    windNoise.start();
+
+    /* eco curto e barato para a música não soar seca */
+    var musicDelay=null,musicDelayGain=null;
+    if(typeof ctx.createDelay==='function'){
+      musicDelay=ctx.createDelay(1);musicDelay.delayTime.value=0.29;
+      var delayFeedback=ctx.createGain();delayFeedback.gain.value=0.26;
+      musicDelayGain=ctx.createGain();musicDelayGain.gain.value=0.16;
+      musicDelay.connect(delayFeedback);delayFeedback.connect(musicDelay);
+      musicDelay.connect(musicDelayGain);musicDelayGain.connect(musicGain);
+    }
+
+    audio={ctx:ctx,master:master,sfxGain:sfxGain,musicGain:musicGain,
+      noiseBuf:noiseBuf,engineGain:engineGain,engineFilter:engineFilter,
+      engineOsc:engineOsc,engineToneGain:engineToneGain,
+      windGain:windGain,windFilter:windFilter,windNoise:windNoise,
+      musicDelay:musicDelay,
+      /* nomes antigos, para nada mais no jogo precisar mudar */
+      filter:engineFilter,gain:engineGain};
+    startMusicScheduler();
+    return audio;
+  }catch(e){audio=null;return null;}
+}
+function unlockAudio(){
+  if(!soundOn&&!musicOn)return;
+  var a=initAudio();
+  if(a&&a.ctx.state==='suspended'){
+    var p=a.ctx.resume();
+    if(p&&p.catch)p.catch(function(){});
+  }
+}
+/* primeiro toque ou tecla libera o som; antes disso, silêncio e sem erro */
+window.addEventListener('pointerdown',unlockAudio,{passive:true});
+window.addEventListener('keydown',unlockAudio);
+function applyAudioPrefs(){
+  saveAudioPrefs();
+  if(audio){
+    var t=audio.ctx.currentTime;
+    audio.master.gain.setTargetAtTime(Math.pow(audioVolume,1.35),t,0.04);
+    audio.sfxGain.gain.setTargetAtTime(soundOn?1:0,t,0.03);
+    audio.musicGain.gain.setTargetAtTime(
+      musicOn?0.12+musicState.intensity*0.075:0,t,0.08);
+    if(!soundOn){
+      audio.engineGain.gain.setTargetAtTime(0,t,0.03);
+      audio.windGain.gain.setTargetAtTime(0,t,0.03);
+    }
+    if(musicOn&&musicState.nextTime<audio.ctx.currentTime)
+      musicState.nextTime=audio.ctx.currentTime+0.06;
+  }
+  if(typeof syncSettings==='function')syncSettings();
+}
+function setEffectsOn(on){
+  soundOn=!!on;
+  if(soundOn)unlockAudio();
+  if(!soundOn&&window.speechSynthesis){
+    try{window.speechSynthesis.cancel();}catch(e){}
+  }
+  applyAudioPrefs();
+}
+function setMusicOn(on){
+  musicOn=!!on;
+  if(musicOn)unlockAudio();
+  applyAudioPrefs();
+}
+function setAudioVolume(v){
+  audioVolume=clamp01(Number(v)||0);
+  applyAudioPrefs();
+}
+function sfxReady(){return !!(audio&&soundOn);}
+function noiseBurst(dur,type,freqFrom,freqTo,vol,q){
+  if(!sfxReady())return;
+  var ctx=audio.ctx,t=ctx.currentTime;
+  var src=ctx.createBufferSource();src.buffer=audio.noiseBuf;
+  src.loop=true;src.playbackRate.value=0.9+Math.random()*0.2;
+  var f=ctx.createBiquadFilter();f.type=type;f.Q.value=q||0.7;
+  f.frequency.setValueAtTime(Math.max(30,freqFrom),t);
+  f.frequency.exponentialRampToValueAtTime(Math.max(30,freqTo),t+dur);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+Math.min(0.03,dur*0.25));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f);f.connect(g);g.connect(audio.sfxGain);
+  src.start(t,Math.random()*1.4);src.stop(t+dur+0.03);
+}
+function tone(freqFrom,freqTo,dur,type,vol,delay){
+  if(!sfxReady())return;
+  var ctx=audio.ctx,t=ctx.currentTime+(delay||0);
+  var o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type||'sine';
+  o.frequency.setValueAtTime(Math.max(25,freqFrom),t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(25,freqTo),t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol||0.08),t+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(audio.sfxGain);
+  o.start(t);o.stop(t+dur+0.03);
 }
 function chime(){
-  if(!audio||!soundOn)return;
-  [880,1318].forEach(function(freq,i){
-    var o=audio.ctx.createOscillator(),g=audio.ctx.createGain();
-    o.type='sine';o.frequency.value=freq;
-    var t=audio.ctx.currentTime+i*0.12;
-    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+0.55);
-    o.connect(g);g.connect(audio.ctx.destination);o.start(t);o.stop(t+0.6);
-  });
+  tone(880,880,0.5,'sine',0.16,0);
+  tone(1318,1318,0.55,'sine',0.14,0.12);
 }
-
 function shotSound(){
-  if(!audio||!soundOn)return;
-  var ctx=audio.ctx,t=ctx.currentTime;
-  var o=ctx.createOscillator(),g=ctx.createGain();
-  o.type='square';
-  o.frequency.setValueAtTime(720,t);
-  o.frequency.exponentialRampToValueAtTime(140,t+0.09);
-  g.gain.setValueAtTime(0.10,t);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+0.1);
-  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.11);
+  tone(720,140,0.09,'square',0.075,0);
+  noiseBurst(0.07,'highpass',1600,2600,0.035,0.5);
 }
 function boomSound(){
-  if(!audio||!soundOn)return;
-  var ctx=audio.ctx,t=ctx.currentTime;
-  var len=Math.floor(ctx.sampleRate*0.5),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
-  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-  var src=ctx.createBufferSource();src.buffer=buf;
-  var f=ctx.createBiquadFilter();f.type='lowpass';
-  f.frequency.setValueAtTime(900,t);
-  f.frequency.exponentialRampToValueAtTime(90,t+0.45);
-  var g=ctx.createGain();g.gain.setValueAtTime(0.5,t);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
-  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
+  noiseBurst(0.55,'lowpass',950,85,0.42,0.5);
+  tone(92,38,0.5,'sine',0.30,0);
 }
-
 function splashSound(strong){
-  if(!audio||!soundOn)return;
-  var ctx=audio.ctx,t=ctx.currentTime;
-  var dur=strong?1.1:0.8,len=Math.floor(ctx.sampleRate*dur);
-  var buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
-  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.4);
-  var src=ctx.createBufferSource();src.buffer=buf;
-  var f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=0.6;
-  f.frequency.setValueAtTime(strong?1500:1100,t);
-  f.frequency.exponentialRampToValueAtTime(320,t+dur*0.8);
-  var g=ctx.createGain();g.gain.setValueAtTime(strong?0.55:0.34,t);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
+  noiseBurst(strong?1.05:0.8,'bandpass',strong?1500:1100,320,strong?0.42:0.27,0.6);
 }
 function crashSound(){
-  if(!audio||!soundOn)return;
-  var ctx=audio.ctx,t=ctx.currentTime;
-  var dur=1.3,len=Math.floor(ctx.sampleRate*dur);
-  var buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
-  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.1);
-  var src=ctx.createBufferSource();src.buffer=buf;
-  var f=ctx.createBiquadFilter();f.type='lowpass';
-  f.frequency.setValueAtTime(1100,t);
-  f.frequency.exponentialRampToValueAtTime(55,t+1.1);
-  var g=ctx.createGain();g.gain.setValueAtTime(0.85,t);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
-  var o=ctx.createOscillator(),og=ctx.createGain();
-  o.type='sine';o.frequency.setValueAtTime(64,t);
-  o.frequency.exponentialRampToValueAtTime(34,t+0.7);
-  og.gain.setValueAtTime(0.5,t);og.gain.exponentialRampToValueAtTime(0.0001,t+0.8);
-  o.connect(og);og.connect(ctx.destination);o.start(t);o.stop(t+0.85);
+  noiseBurst(1.25,'lowpass',1150,55,0.62,0.5);
+  tone(66,34,0.8,'sine',0.38,0);
 }
-
 function beep(freq,dur,vol){
-  if(!audio||!soundOn)return;
-  var ctx=audio.ctx,t=ctx.currentTime;
-  var o=ctx.createOscillator(),g=ctx.createGain();
-  o.type='sine';o.frequency.value=freq;
-  g.gain.setValueAtTime(vol||0.08,t);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+0.02);
+  tone(freq,freq,dur,'sine',vol||0.08,0);
 }
 function launchSound(){
-  if(!audio||!soundOn)return;
-  var ctx=audio.ctx,t=ctx.currentTime;
-  var len=Math.floor(ctx.sampleRate*0.9),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
-  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len*0.7);
-  var src=ctx.createBufferSource();src.buffer=buf;
-  var f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;
-  f.frequency.setValueAtTime(300,t);
-  f.frequency.exponentialRampToValueAtTime(2400,t+0.55);
-  var g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);
-  g.gain.exponentialRampToValueAtTime(0.34,t+0.08);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
-  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
+  noiseBurst(0.9,'bandpass',320,2400,0.26,1.1);
+  tone(180,620,0.55,'sawtooth',0.035,0);
 }
 function enemyShotSound(dist){
-  if(!audio||!soundOn)return;
-  var ctx=audio.ctx,t=ctx.currentTime;
-  var o=ctx.createOscillator(),g=ctx.createGain();
-  o.type='square';
-  o.frequency.setValueAtTime(430,t);
-  o.frequency.exponentialRampToValueAtTime(110,t+0.08);
-  var vol=Math.max(0.015,Math.min(0.075,26/Math.max(60,dist)));
-  g.gain.setValueAtTime(vol,t);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
-  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.1);
+  var vol=Math.max(0.012,Math.min(0.06,22/Math.max(60,dist)));
+  tone(430,110,0.08,'square',vol,0);
 }
 function hitSound(){
-  if(!audio||!soundOn)return;
-  var ctx=audio.ctx,t=ctx.currentTime;
-  var len=Math.floor(ctx.sampleRate*0.22),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
-  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.3);
-  var src=ctx.createBufferSource();src.buffer=buf;
-  var f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=900;
-  var g=ctx.createGain();g.gain.setValueAtTime(0.42,t);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
-  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
-  beep(196,0.16,0.09);
+  noiseBurst(0.22,'lowpass',950,220,0.34,0.6);
+  tone(196,150,0.16,'triangle',0.08,0);
 }
 function flareSound(){
-  if(!audio||!soundOn)return;
+  noiseBurst(0.45,'bandpass',1900,700,0.16,0.8);
+  tone(1240,880,0.28,'sine',0.045,0);
+}
+/* avisos com identidade própria, para reconhecer de ouvido */
+function gearSound(down){
+  noiseBurst(0.7,'bandpass',down?520:760,down?300:980,0.10,1.4);
+  tone(down?210:260,down?150:330,0.55,'triangle',0.055,0);
+  beep(down?880:660,0.12,0.055);
+}
+function gearLockedSound(){
+  noiseBurst(0.14,'lowpass',700,180,0.18,0.7);
+  tone(132,88,0.18,'sine',0.16,0);
+  beep(1046,0.1,0.05);
+}
+function touchdownSound(belly,hard){
+  noiseBurst(belly?0.75:0.34,'lowpass',belly?1500:800,120,belly?0.34:0.26,0.6);
+  tone(hard?72:88,40,0.42,'sine',0.34,0);
+  if(!belly)tone(2100,1500,0.16,'sine',0.035,0.02); /* pneu cantando no toque */
+}
+function checklistSound(){
+  tone(784,784,0.18,'sine',0.10,0);
+  tone(1175,1175,0.26,'sine',0.10,0.09);
+}
+function bombFallSound(){
+  /* assobio descendo enquanto a bomba cai */
+  tone(1500,430,1.25,'sine',0.075,0);
+  noiseBurst(0.55,'bandpass',900,500,0.07,1.2);
+}
+function bombExplosionSound(){
+  boomSound();
+  noiseBurst(1.15,'lowpass',650,45,0.5,0.5);
+  tone(58,28,1.0,'sine',0.42,0.03);
+}
+function enemyDownSound(){
+  boomSound();
+  tone(980,240,0.5,'sawtooth',0.055,0.02);
+  tone(1318,1318,0.22,'sine',0.07,0.16);
+}
+function radarWarnSound(urgency){
+  var u=clamp01(urgency||0);
+  beep(1050+u*650,0.09,0.075+u*0.035);
+}
+function radioSquelch(){
+  noiseBurst(0.07,'bandpass',1700,1300,0.045,2.2);
+  beep(1560,0.045,0.035);
+}
+/* torre: texto sempre na tela; voz só se houver pt-BR, sem travar sem ela */
+var towerVoice=null;
+function pickTowerVoice(){
+  towerVoice=null;
+  if(!window.speechSynthesis||!window.speechSynthesis.getVoices)return;
+  try{
+    var voices=window.speechSynthesis.getVoices()||[];
+    for(var i=0;i<voices.length;i++){
+      var lang=String(voices[i].lang||'').toLowerCase().replace('_','-');
+      if(lang==='pt-br'){towerVoice=voices[i];return;}
+    }
+    for(var j=0;j<voices.length;j++){
+      var lang2=String(voices[j].lang||'').toLowerCase().replace('_','-');
+      if(lang2.indexOf('pt-')===0||lang2==='pt'){towerVoice=voices[j];return;}
+    }
+  }catch(e){towerVoice=null;}
+}
+pickTowerVoice();
+if(window.speechSynthesis&&'onvoiceschanged' in window.speechSynthesis){
+  try{window.speechSynthesis.onvoiceschanged=pickTowerVoice;}catch(e){}
+}
+function towerSay(text,key){
+  var now=(typeof elapsedT==='number')?elapsedT:0;
+  if(key&&key===towerState.lastKey&&now-towerState.lastAt<9)return;
+  towerState.lastKey=key||'';towerState.lastAt=now;towerState.timer=4.2;
+  var el=document.getElementById('towerMsg');
+  if(el){el.textContent=text;el.style.display='block';}
+  if(!soundOn)return;
+  radioSquelch();
+  if(!window.speechSynthesis||typeof window.SpeechSynthesisUtterance!=='function')return;
+  pickTowerVoice(); /* reconfere: a lista de vozes pode mudar ou chegar depois */
+  if(!towerVoice)return; /* sem voz pt-BR: fica só o texto, sem voz errada */
+  try{
+    window.speechSynthesis.cancel();
+    var utter=new window.SpeechSynthesisUtterance(
+      text.replace(/^Torre:\s*/,''));
+    utter.voice=towerVoice;utter.lang=towerVoice.lang||'pt-BR';
+    utter.rate=1.02;utter.pitch=0.92;utter.volume=clamp01(audioVolume);
+    window.speechSynthesis.speak(utter);
+  }catch(e){}
+}
+/* ---------- música procedural ----------
+   Progressão calma em Ré maior (Ré, Si menor, Sol, Lá), clima de fim de
+   tarde. A intensidade muda andamento, bateria e densidade das notas;
+   o volume da música fica abaixo dos avisos de propósito. */
+var MUSIC_CHORDS=[
+  {root:146.83,notes:[0,4,7,11]},   /* Ré maior 7 */
+  {root:123.47,notes:[0,3,7,10]},   /* Si menor 7 */
+  {root:98.00,notes:[0,4,7,11]},    /* Sol maior 7 */
+  {root:110.00,notes:[0,4,7,10]}    /* Lá 7 */
+];
+var MUSIC_MELODY=[293.66,329.63,369.99,440.00,493.88,587.33];
+var MUSIC_PATTERN=[0,-1,2,-1,3,-1,2,1, 0,-1,2,-1,4,-1,3,2,
+                   1,-1,3,-1,2,-1,1,0, 2,-1,3,-1,5,-1,4,3];
+function musicTone(freq,when,dur,type,vol,attack){
+  if(!audio||!musicOn)return;
+  var ctx=audio.ctx;
+  var o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,when);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),when+(attack||0.02));
+  g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+  o.connect(g);g.connect(audio.musicGain);
+  if(audio.musicDelay)g.connect(audio.musicDelay);
+  o.start(when);o.stop(when+dur+0.05);
+}
+function musicNoise(when,dur,vol,filterType,freq){
+  if(!audio||!musicOn)return;
+  var ctx=audio.ctx;
+  var src=ctx.createBufferSource();src.buffer=audio.noiseBuf;src.loop=true;
+  var f=ctx.createBiquadFilter();f.type=filterType;f.frequency.value=freq;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(vol,when);
+  g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+  src.connect(f);f.connect(g);g.connect(audio.musicGain);
+  src.start(when,Math.random()*1.4);src.stop(when+dur+0.03);
+}
+function scheduleMusicStep(step,when){
+  var bar=Math.floor(step/8)%4,beat=step%8;
+  var chord=MUSIC_CHORDS[bar],inten=musicState.intensity;
+  var stepDur=60/(70+44*inten)/2;
+  if(beat===0){
+    /* colchão de acordes, bem macio */
+    chord.notes.forEach(function(semi,i){
+      var freq=chord.root*2*Math.pow(2,semi/12);
+      musicTone(freq,when,stepDur*8.4,'triangle',0.030-(i===3?0.008:0),0.55);
+      musicTone(freq*1.003,when,stepDur*8.4,'sine',0.016,0.7);
+    });
+  }
+  /* baixo: esparso no calmo, marcando o passo no intenso */
+  if(beat===0||beat===4||(inten>0.55&&(beat===2||beat===6)))
+    musicTone(chord.root,when,stepDur*1.8,'sine',0.11+inten*0.05,0.015);
+  if(inten>0.72&&beat===7)
+    musicTone(chord.root*1.5,when,stepDur*0.9,'triangle',0.045,0.01);
+  /* melodia: poucas notas no calmo, frase cheia no intenso */
+  var note=MUSIC_PATTERN[step%32];
+  var density=inten<0.35?0.42:(inten<0.65?0.72:1);
+  if(note>=0&&((step*37)%10)/10<density)
+    musicTone(MUSIC_MELODY[note],when,stepDur*2.6,'triangle',
+      0.045+inten*0.035,0.012);
+  /* bateria só quando a cena pede: batalha e canyon */
+  if(inten>0.48){
+    if(beat===0||beat===4||(inten>0.8&&beat===6)){
+      var kickFreq=118;
+      musicTone(kickFreq,when,0.16,'sine',0.16,0.004);
+      /* queda do bumbo feita com um segundo tom curto mais grave */
+      musicTone(54,when+0.035,0.14,'sine',0.10,0.004);
+    }
+    if(beat===2||beat===6)musicNoise(when,0.11,0.035+inten*0.025,'bandpass',1900);
+    if(beat%2===1)musicNoise(when,0.045,0.012+inten*0.014,'highpass',6500);
+  }
+}
+function musicIntensityTarget(){
+  if(typeof settingsOpen!=='undefined'&&settingsOpen)return 0.16;
+  if(state.mode==='menu'||state.mode==='done'||state.mode==='paused')return 0.18;
+  if(state.mode==='crashing'||state.mode==='falling')return 0.30;
+  if(phase===3){
+    if(typeof airport!=='undefined'&&
+       (airport.stage==='takeoff'||airport.stage==='climb'))return 0.42;
+    return 0.22; /* aeroporto acalma */
+  }
+  if(phase===2){
+    if(typeof mission!=='undefined'&&
+       (mission.stage==='dive'||mission.stage==='climb'||mission.radarT>0))return 1;
+    return campaign.active?0.90:0.84;
+  }
+  if(phase===1){
+    var danger=0;
+    if(typeof hostileMissile==='function'&&hostileMissile())danger=1;
+    else if(enemies.some(function(en){return en.alive&&en.lockT>0.15;}))danger=0.94;
+    else if(state.integrity<35)danger=0.92;
+    return Math.max(campaign.active?0.88:0.78,
+      state.wave>=2?0.88:0,danger);
+  }
+  return 0.25;
+}
+function startMusicScheduler(){
+  if(musicState.timer||typeof setInterval!=='function')return;
+  musicState.timer=setInterval(function(){
+    if(!audio)return;
+    /* a intensidade anda devagar, mesmo com o jogo pausado no menu */
+    musicState.target=musicIntensityTarget();
+    musicState.intensity+=(musicState.target-musicState.intensity)*0.07;
+    var t=audio.ctx.currentTime;
+    audio.musicGain.gain.setTargetAtTime(
+      musicOn?0.12+musicState.intensity*0.075:0,t,0.12);
+    if(!musicOn)return;
+    if(musicState.nextTime<t+0.03)musicState.nextTime=t+0.05;
+    while(musicState.nextTime<t+0.38){
+      scheduleMusicStep(musicState.step,musicState.nextTime);
+      var bpm=70+44*musicState.intensity;
+      musicState.nextTime+=60/bpm/2;
+      musicState.step=(musicState.step+1)%128;
+    }
+  },110);
+}
+/* motor e vento acompanham o voo de verdade, quadro a quadro */
+function updateAudio(dt){
+  if(towerState.timer>0&&dt>0){
+    towerState.timer-=dt;
+    if(towerState.timer<=0){
+      var tel=document.getElementById('towerMsg');
+      if(tel)tel.style.display='none';
+    }
+  }
+  if(!audio)return;
   var ctx=audio.ctx,t=ctx.currentTime;
-  var len=Math.floor(ctx.sampleRate*0.45),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
-  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-  var src=ctx.createBufferSource();src.buffer=buf;
-  var f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=0.8;
-  f.frequency.setValueAtTime(1900,t);
-  f.frequency.exponentialRampToValueAtTime(700,t+0.4);
-  var g=ctx.createGain();g.gain.setValueAtTime(0.20,t);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+0.45);
-  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
+  var paused=(typeof settingsOpen!=='undefined'&&settingsOpen)||state.mode==='paused';
+  var active=soundOn&&!paused&&!state.crashed;
+  var throttleNorm=clamp01(state.targetSpeed/88);
+  var speedNorm=clamp01(state.speed/95);
+  var onGround=phase===3&&typeof airport!=='undefined'&&
+    (airport.onGround||airport.stage==='service');
+  var ab=(typeof surf!=='undefined')?clamp01(surf.ab):0;
+  var rpm;
+  if(onGround){
+    /* marcha lenta parado; sobe com o acelerador na pista */
+    rpm=0.12+0.88*Math.max(throttleNorm,speedNorm*0.72);
+    if(airport.engineTestT>0)rpm=Math.max(rpm,0.58);
+    if(airport.stage==='service'&&airport.engineTestT<=0)rpm=0.14;
+  }else{
+    rpm=clamp01(0.26+0.50*throttleNorm+0.30*speedNorm+0.24*ab);
+  }
+  var engineVol=0;
+  if(active){
+    if(state.mode==='menu'||state.mode==='done')engineVol=0.010+0.012*rpm;
+    else engineVol=0.020+0.072*rpm+0.034*ab;
+    /* machucado: motor falhando de leve, sem virar ruído irritante */
+    if(phase===1&&state.integrity<28&&state.mode==='flying')
+      engineVol*=0.84+0.16*Math.sin(t*27);
+  }
+  audio.engineGain.gain.setTargetAtTime(engineVol,t,0.10);
+  audio.engineFilter.frequency.setTargetAtTime(230+1180*rpm+520*ab,t,0.10);
+  audio.engineFilter.Q.setTargetAtTime(0.55+0.55*rpm,t,0.12);
+  audio.engineOsc.frequency.setTargetAtTime(42+80*rpm+30*ab,t,0.10);
+  audio.engineToneGain.gain.setTargetAtTime(0.24+0.34*rpm,t,0.12);
+
+  /* vento só com causa: curva forte, descida rápida ou giro completo.
+     Voo reto e nivelado fica sem vento, como o Júnior pediu nos efeitos. */
+  var load=0;
+  if(typeof visInput!=='undefined')
+    load=Math.abs(visInput.pitch)*0.92+Math.abs(visInput.roll)*0.36;
+  if(state.barrelT>=0)load=Math.max(load,0.95);
+  var dive=clamp01(-forwardVec().y);
+  var speedFactor=clamp01((state.speed-36)/56);
+  var turnWind=clamp01((load-0.46)/0.78);
+  var diveWind=clamp01((dive-0.16)/0.66)*speedFactor;
+  var windAmount=(active&&state.mode==='flying'&&!onGround)?
+    Math.max(turnWind,diveWind)*(0.32+0.68*speedFactor):0;
+  audio.windGain.gain.setTargetAtTime(0.17*Math.pow(windAmount,1.35),t,0.09);
+  audio.windFilter.frequency.setTargetAtTime(
+    620+1550*windAmount+520*speedFactor,t,0.10);
+  audio.windNoise.playbackRate.setTargetAtTime(0.78+0.48*windAmount,t,0.12);
 }
 
 /* ---------- camadas ---------- */
@@ -2753,12 +3109,26 @@ function syncSettings(){
     qualityBtns[k].classList.toggle('current',isQuality);
     qualityBtns[k].setAttribute('aria-pressed',String(isQuality));
   }
-  var soundBtn=$('settingsSoundBtn');
-  if(soundBtn){
-    soundBtn.textContent=soundOn?'Som: ligado':'Som: desligado';
-    soundBtn.setAttribute('aria-pressed',String(soundOn));
-    soundBtn.classList.toggle('current',soundOn);
+  var effectsBtn=$('settingsEffectsBtn');
+  if(effectsBtn){
+    effectsBtn.innerHTML=(soundOn?'Efeitos: ligados':'Efeitos: desligados')+
+      '<small>Motor, vento, avisos e torre</small>';
+    effectsBtn.setAttribute('aria-pressed',String(soundOn));
+    effectsBtn.classList.toggle('current',soundOn);
   }
+  var musicBtn=$('settingsMusicBtn');
+  if(musicBtn){
+    musicBtn.innerHTML=(musicOn?'Música: ligada':'Música: desligada')+
+      '<small>Calma no aeroporto, forte na batalha</small>';
+    musicBtn.setAttribute('aria-pressed',String(musicOn));
+    musicBtn.classList.toggle('current',musicOn);
+  }
+  var volumeInput=$('settingsVolume');
+  var volumePct=Math.round(audioVolume*100);
+  if(volumeInput&&Number(volumeInput.value)!==volumePct)
+    volumeInput.value=String(volumePct);
+  var volumeValue=$('settingsVolumeValue');
+  if(volumeValue)volumeValue.textContent=volumePct+'%';
   var fsBtn=$('settingsFullscreenBtn');
   if(fsBtn&&typeof isFullscreen==='function'){
     var fs=isFullscreen();
@@ -2881,8 +3251,7 @@ $('settingsHomeBtn').addEventListener('click',goHome);
 })();
 
 function startFlight(ph,opts){
-  initAudio();
-  if(audio&&audio.ctx.state==='suspended')audio.ctx.resume();
+  unlockAudio(); /* o toque que começa o voo também libera o som */
   if(!opts||!opts.keepCampaign){
     campaign.active=false;campaign.stage=0;campaign.pending=0;
     campaign.failed=false;campaign.completed=false;
@@ -2973,6 +3342,8 @@ function startFlight(ph,opts){
   $('killCount').textContent=phase===2?'0:00':(phase===3?'Pouso':'0/'+state.totalKills);
   if(!campaign.active&&phase===2)showToast('Fase 2: baixo no canyon, meta 2:30 até a bomba no alvo');
   if(!campaign.active&&phase===3)showToast('Fase 3: alinhe na pista, baixe o trem (G) e pouse suave',3.4);
+  if(phase===3&&!(campaign.active&&campaign.stage===1))
+    towerSay('Torre: aproximação autorizada. Baixe o trem e pouse suave.','approach');
 }
 $('startBtn').addEventListener('click',function(){startFlight(1);});
 $('startCanyonBtn').addEventListener('click',function(){startFlight(2);});
@@ -3145,10 +3516,18 @@ function finishFullMission(){
 }
 updateMissionRecord();updateCombatRecordUI();
 
-$('settingsSoundBtn').addEventListener('click',function(){
-  soundOn=!soundOn;
-  if(soundOn){initAudio();if(audio&&audio.ctx.state==='suspended')audio.ctx.resume();}
-  syncSettings();
+$('settingsEffectsBtn').addEventListener('click',function(){
+  setEffectsOn(!soundOn);
+});
+$('settingsMusicBtn').addEventListener('click',function(){
+  setMusicOn(!musicOn);
+});
+$('settingsVolume').addEventListener('input',function(){
+  setAudioVolume(Number(this.value)/100);
+});
+$('settingsVolume').addEventListener('change',function(){
+  setAudioVolume(Number(this.value)/100);
+  if(soundOn)beep(880,0.09,0.06); /* confirma o volume novo de ouvido */
 });
 
 /* ---------- dois analógicos virtuais + motor deslizante (celular) ---------- */
@@ -4089,8 +4468,8 @@ function updateEnemies(dt){
         en.lockT+=dt;
         en.lockBeepT-=dt;
         if(en.lockBeepT<=0){
-          beep(1180,0.07,0.075);
-          en.lockBeepT=Math.max(0.13,0.42-en.lockT*0.16);
+          beep(1120+en.lockT*360,0.07,0.075);
+          en.lockBeepT=Math.max(0.11,0.42-en.lockT*0.18);
         }
         combatWarn('Ás travando míssil em você — prepare as chamas!',0.4);
         if(en.lockT>=1.8){
@@ -4333,7 +4712,7 @@ function killEnemy(en){
   /* nascem aos poucos: o próximo demora alguns segundos para entrar */
   en.respawn=3.6+Math.random()*1.8;
   explode(en.group.position);
-  boomSound();
+  enemyDownSound();
   if(state.mode!=='flying'&&state.mode!=='falling')return;
   state.kills++;
   if(campaign.active&&campaign.stage===3){
@@ -4636,7 +5015,10 @@ function updateLock(dt){
     if(!state.locked){
       state.lockTimer+=dt;
       state.lockBeepT-=dt;
-      if(state.lockBeepT<=0){beep(980,0.07,0.06);state.lockBeepT=0.22;}
+      if(state.lockBeepT<=0){
+        beep(900+state.lockTimer*650,0.07,0.06);
+        state.lockBeepT=Math.max(0.12,0.24-state.lockTimer*0.13);
+      }
       if(state.lockTimer>=0.8){
         state.locked=true;
         beep(1560,0.28,0.11);
@@ -4699,7 +5081,7 @@ function dropBomb(){
   b.group.position.copy(state.pos);b.group.position.y-=1.6;
   b.vel.copy(forwardVec()).multiplyScalar(state.speed);
   b.life=12;b.smokeT=0;b.group.visible=true;
-  launchSound();
+  bombFallSound();
   showToast('Bomba solta!');
 }
 function predictedBombImpact(){
@@ -4768,7 +5150,7 @@ function bombHitTarget(){
   explode(targetPos.clone());
   explode(targetPos.clone().add(new THREE.Vector3(10,6,-6)));
   explode(targetPos.clone().add(new THREE.Vector3(-12,4,8)));
-  boomSound();crashSound();
+  bombExplosionSound();crashSound();
   shakeT=Math.max(shakeT,2.0);
   for(var i=0;i<8;i++){
     spawnCrashFire(targetPos.clone().add(new THREE.Vector3((Math.random()-0.5)*26,4,(Math.random()-0.5)*20)));
@@ -4828,12 +5210,16 @@ function updateMission(dt){
     $('warn').textContent='Subiu demais, o radar vai te pegar! Desce! ('+
       Math.max(0,3.5-mission.radarT).toFixed(1).replace('.',',')+')';
     $('warn').style.display='block';
-    if(mission.radarT>1.2&&Math.floor(mission.radarT*4)!==Math.floor((mission.radarT-dt)*4))beep(1320,0.09,0.08);
+    mission.radarBeepT=(mission.radarBeepT||0)-dt;
+    if(mission.radarBeepT<=0){
+      radarWarnSound(mission.radarT/3.5);
+      mission.radarBeepT=Math.max(0.16,0.48-mission.radarT*0.09);
+    }
     if(mission.radarT>=3.5){
       missionFail('O radar te pegou','Você subiu acima das paredes do canyon e foi detectado. Fique baixo, entre as paredes, até a montanha do fim.');
       return;
     }
-  }else mission.radarT=Math.max(0,mission.radarT-dt*1.6);
+  }else{mission.radarT=Math.max(0,mission.radarT-dt*1.6);mission.radarBeepT=0;}
   /* bomba recarregando */
   if(mission.bombCooldown>0){
     mission.bombCooldown-=dt;
@@ -4863,7 +5249,7 @@ function updateMission(dt){
         bombHitTarget();
         return;
       }
-      explode(b.group.position.clone());boomSound();
+      explode(b.group.position.clone());bombExplosionSound();
       b.life=0;b.group.visible=false;
       if(targetAlive&&mission.stage==='dive')showToast('Errou o alvo — mire o marcador verde e tente de novo');
     }
@@ -4929,6 +5315,11 @@ function updateGearVisual(dt){
     var stepG=dt/1.35;
     airport.gear+=Math.max(-stepG,Math.min(stepG,diff));
     airport.gear=Math.max(0,Math.min(1,airport.gear));
+    if(dt>0&&Math.abs(diff)>0.001&&airport.gear===airport.gearTarget&&
+       state.mode==='flying'&&airport.stage!=='service'){
+      gearLockedSound();
+      showToast(airport.gearTarget>0.5?'Trem baixado e travado':'Trem recolhido');
+    }
   }
   var wiggle=airport.gearWiggleT>0?Math.sin(elapsedT*22)*0.035*airport.gearWiggleT:0;
   gearLegs.forEach(function(leg){
@@ -4956,7 +5347,7 @@ function toggleGear(){
   }
   airport.gearTarget=airport.gearTarget>0.5?0:1;
   showToast(airport.gearTarget>0.5?'Baixando o trem de pouso':'Recolhendo o trem de pouso');
-  beep(airport.gearTarget>0.5?880:660,0.14,0.08);
+  gearSound(airport.gearTarget>0.5);
 }
 function airportPaved(x,z){
   if(Math.abs(x)<=25&&z<=332&&z>=-632)return true;                    /* pista */
@@ -5021,12 +5412,13 @@ function touchdownAirport(){
   state.targetSpeed=Math.min(16,state.speed*0.5);
   state.quat.setFromEuler(new THREE.Euler(0,airport.heading,belly?0.055:0,'YXZ'));
   syncAngles();snapCamera=false;
+  touchdownSound(belly,vy<-7||speed>58);
   if(belly){
     showToast('Pouso de barriga! Faíscas no asfalto. Freie até parar',3.2);
     crashSound();
   }else{
     showToast(quality+'! Agora freie até parar para abastecer',3.2);
-    chime();
+    towerSay('Torre: toque confirmado. Freie até parar.','touchdown');
   }
   $('hint').textContent='Freie com Ctrl, Espaço ou botão Freio · Q/E e o giro viram no chão';
   showHintBriefly();
@@ -5107,7 +5499,8 @@ function finishService(skipped){
       'Checklist completo! Alinhado na pista: acelere o motor!'),3.4);
   $('hint').textContent='Motor até o fim · segure o centro com Q/E · a uns 165 km/h puxe o manche';
   showHintBriefly();
-  chime();
+  if(!skipped)checklistSound();
+  towerSay('Torre: pista livre. Boa decolagem.','takeoff-clear');
 }
 function confirmChecklistItem(key){
   if(phase!==3||airport.stage!=='service'||airport.checked[key])return;
@@ -5127,12 +5520,12 @@ function confirmChecklistItem(key){
   }else if(key==='engine'){
     airport.engineTestT=2.6;
     showToast('Motor respondendo, escapamento firme');
-    launchSound();
+    noiseBurst(0.8,'bandpass',420,1250,0.13,0.9);
   }else if(key==='lights'){
     airport.lightsTestT=3.2;
     showToast('Luzes de navegação e farol de pouso acesos');
   }
-  beep(1180,0.14,0.09);
+  checklistSound();
   syncChecklistUI();
   if(checklistDoneCount()>=5){
     setTimeout(function checkFinish(){
@@ -5195,7 +5588,7 @@ function liftoffAirport(){
     'Suba a 90 m com o trem recolhido para entrar no canyon':
     'Suba reto até passar bem alto · G recolhe o trem';
   showHintBriefly();
-  chime();
+  towerSay('Torre: decolagem confirmada. Recolha o trem.','liftoff');
 }
 /* movimento no chão: motor acelera, freio para, leme e giro viram devagar */
 function updateGround(dt,sx,sy,rudder){
@@ -5717,13 +6110,8 @@ function step(dt,t){
     if(state.toastT<=0)$('toast').style.display='none';
   }
 
-  /* som do motor */
-  if(audio){
-    var engineBoost=(phase===3&&airport.engineTestT>0)?0.07:0;
-    var target=(soundOn&&state.mode!=='paused'&&!state.crashed)?0.035+(state.speed/88)*0.075+engineBoost:0;
-    audio.gain.gain.setTargetAtTime(target,audio.ctx.currentTime,0.12);
-    audio.filter.frequency.setTargetAtTime(320+state.speed*7,audio.ctx.currentTime,0.12);
-  }
+  /* motor, vento e texto da torre acompanham o voo */
+  updateAudio(dt);
 
   /* HUD */
   $('speed').textContent=String(Math.round(state.speed*3.6));
