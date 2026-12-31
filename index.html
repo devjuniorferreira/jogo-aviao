@@ -1303,37 +1303,93 @@ function desertCapsuleGeometry(){
 function canyonTexture(kind){
   var c=document.createElement('canvas');c.width=c.height=512;
   var g=c.getContext('2d');
-  g.fillStyle=kind==='floor'?'#d8b078':'#e8e2da';g.fillRect(0,0,512,512);
-  var seed2=kind==='floor'?777:31337;
+  g.fillStyle=kind==='rock'?'#e2d2bc':'#dcbc8a';g.fillRect(0,0,512,512);
+  var seed2=kind==='floor'?777:(kind==='desert'?5151:31337);
   function rr(){seed2=(seed2*16807)%2147483647;return (seed2-1)/2147483646;}
   if(kind==='rock'){
-    /* estratos horizontais fortes + rachaduras verticais, em tons claros p/ multiplicar a cor */
+    /* estratos de verdade: faixas horizontais de altura variada (creme, ocre,
+       ferrugem, vinho) em tons claros para multiplicar a cor do vértice.
+       O UV da parede usa (distância na rota, altura), então faixa horizontal
+       no canvas = camada na mesma altura da parede, como rocha sedimentar. */
+    var bands=['rgba(222,186,142,','rgba(198,128,82,','rgba(164,92,60,',
+      'rgba(236,206,164,','rgba(142,78,54,','rgba(210,150,96,','rgba(120,68,50,',
+      'rgba(188,110,70,'];
     for(var y=0;y<512;){
-      var bh=14+rr()*30,li=0.62+rr()*0.42;
-      g.fillStyle='rgba('+(120*li|0)+','+(105*li|0)+','+(95*li|0)+',0.55)';
-      g.fillRect(0,y,512,bh);
-      g.fillStyle='rgba(40,25,18,0.55)';g.fillRect(0,y+bh-2,512,2);
+      var bh=20+rr()*52;
+      g.fillStyle=bands[(rr()*bands.length)|0]+(0.42+rr()*0.36)+')';
+      /* borda da faixa ondulada, não régua: desenha em fatias verticais */
+      for(var bx=0;bx<512;bx+=32){
+        var wob=Math.sin(bx*0.021+y*0.7)*3+Math.sin(bx*0.007+y)*4;
+        g.fillRect(bx,y+wob,32,bh+6);
+      }
+      /* sombra fina embaixo de cada camada, como beiral de pedra */
+      g.fillStyle='rgba(58,32,20,'+(0.10+rr()*0.14)+')';
+      for(var bx2=0;bx2<512;bx2+=32){
+        var wob2=Math.sin(bx2*0.021+y*0.7)*3+Math.sin(bx2*0.007+y)*4;
+        g.fillRect(bx2,y+bh+wob2-2,32,2.5);
+      }
       y+=bh;
     }
-    for(var i=0;i<90;i++){
-      g.strokeStyle='rgba(35,20,14,'+(0.25+rr()*0.4)+')';g.lineWidth=1+rr()*2;
+    /* manchas grandes de tom, para a parede não repetir igual */
+    for(var m=0;m<130;m++){
+      g.fillStyle=rr()<0.5?'rgba(110,62,38,0.05)':'rgba(250,232,200,0.05)';
+      g.beginPath();g.ellipse(rr()*512,rr()*512,14+rr()*44,6+rr()*18,0,0,7);g.fill();
+    }
+    /* escorrimento escuro (verniz do deserto): riscos verticais curtos e fracos */
+    for(var i=0;i<80;i++){
+      g.strokeStyle='rgba(52,30,20,'+(0.03+rr()*0.07)+')';g.lineWidth=1+rr()*2;
       var x=rr()*512,yy=rr()*512;g.beginPath();g.moveTo(x,yy);
-      g.lineTo(x+(rr()-0.5)*36,yy+40+rr()*130);g.stroke();
+      g.lineTo(x+(rr()-0.5)*10,yy+26+rr()*80);g.stroke();
+    }
+    /* rachaduras curtas e claras, sem virar risco preto */
+    for(var i2=0;i2<60;i2++){
+      g.strokeStyle='rgba(70,42,26,'+(0.12+rr()*0.16)+')';g.lineWidth=1;
+      var x2=rr()*512,y2=rr()*512;g.beginPath();g.moveTo(x2,y2);
+      g.lineTo(x2+(rr()-0.5)*44,y2+(rr()-0.5)*30);g.stroke();
+    }
+    /* grão de pedra */
+    for(var k=0;k<3400;k++){
+      g.fillStyle=rr()<0.55?'rgba(80,50,32,0.12)':'rgba(255,242,220,0.12)';
+      g.fillRect(rr()*512,rr()*512,1+rr()*2.4,1+rr()*2.4);
     }
   }else{
-    /* areia com manchas, pedrinhas e trilhas de escoamento */
-    for(var j=0;j<260;j++){
+    /* areia e pedra miúda: manchas, cascalho e tufos secos, sem trilha
+       comprida esticada (era o que dava cara de madeira no leito) */
+    for(var j=0;j<300;j++){
       g.fillStyle=rr()<0.5?'rgba(150,105,55,0.20)':'rgba(245,220,170,0.20)';
       g.beginPath();g.ellipse(rr()*512,rr()*512,8+rr()*46,5+rr()*20,rr()*3,0,7);g.fill();
     }
-    for(var k2=0;k2<900;k2++){
-      g.fillStyle=rr()<0.6?'rgba(90,60,35,0.5)':'rgba(255,240,210,0.55)';
+    for(var k2=0;k2<3400;k2++){
+      g.fillStyle=rr()<0.6?'rgba(90,60,35,0.42)':'rgba(255,240,210,0.45)';
       g.fillRect(rr()*512,rr()*512,1+rr()*3,1+rr()*3);
     }
-    for(var t2=0;t2<26;t2++){
-      g.strokeStyle='rgba(120,82,45,0.28)';g.lineWidth=2+rr()*4;
-      var tx=rr()*512;g.beginPath();g.moveTo(tx,0);
-      g.bezierCurveTo(tx+(rr()-0.5)*70,170,tx+(rr()-0.5)*70,340,tx+(rr()-0.5)*50,512);g.stroke();
+    /* pedrinhas com sombra própria */
+    for(var p2=0;p2<260;p2++){
+      var px=rr()*512,py=rr()*512,pr=1.6+rr()*4.2;
+      g.fillStyle='rgba(70,45,28,0.35)';
+      g.beginPath();g.ellipse(px+pr*0.4,py+pr*0.5,pr,pr*0.55,0,0,7);g.fill();
+      g.fillStyle=rr()<0.5?'rgba(168,112,74,0.75)':'rgba(214,176,128,0.75)';
+      g.beginPath();g.ellipse(px,py,pr,pr*0.7,rr()*3,0,7);g.fill();
+    }
+    /* terra rachada: polígonos finos e fracos */
+    for(var t2=0;t2<46;t2++){
+      g.strokeStyle='rgba(110,74,42,'+(0.10+rr()*0.14)+')';g.lineWidth=1;
+      var tx=rr()*512,ty=rr()*512;g.beginPath();g.moveTo(tx,ty);
+      for(var seg=0;seg<5;seg++){tx+=(rr()-0.5)*54;ty+=(rr()-0.5)*54;g.lineTo(tx,ty);}
+      g.stroke();
+    }
+    if(kind==='desert'){
+      /* ondulação de areia do deserto ao redor + mato seco espaçado */
+      for(var d2=0;d2<44;d2++){
+        g.strokeStyle='rgba(160,112,64,'+(0.10+rr()*0.12)+')';g.lineWidth=3+rr()*7;
+        var dy=rr()*512;g.beginPath();g.moveTo(0,dy);
+        g.bezierCurveTo(150,dy+(rr()-0.5)*46,360,dy+(rr()-0.5)*46,512,dy+(rr()-0.5)*30);
+        g.stroke();
+      }
+      for(var s2=0;s2<340;s2++){
+        g.fillStyle='rgba(92,96,58,'+(0.25+rr()*0.35)+')';
+        g.beginPath();g.ellipse(rr()*512,rr()*512,2+rr()*5,1.4+rr()*3,rr()*3,0,7);g.fill();
+      }
     }
   }
   var tex=new THREE.CanvasTexture(c);
@@ -1344,17 +1400,24 @@ function canyonTexture(kind){
 }
 var canyonRockTex=canyonTexture('rock');
 var canyonFloorTex=canyonTexture('floor');
-var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:true,roughness:0.97,metalness:0,envMapIntensity:0.22,emissive:0x1c0d06,emissiveIntensity:0.16,side:THREE.DoubleSide});
+var canyonDesertTex=canyonTexture('desert');
+/* materiais do canyon guardados para a camada Material ligar/desligar junto */
+var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,bumpMap:canyonRockTex,bumpScale:1.15,vertexColors:true,flatShading:true,roughness:0.94,metalness:0,envMapIntensity:0.32,emissive:0x1c0d06,emissiveIntensity:0.10,side:THREE.DoubleSide});
+var canyonFloorMat=null,canyonDesertMat=null,canyonHaze=null;
+var canyonRiverUniforms={uTime:{value:0},sunDir:{value:SUN_DIR},uCam:{value:new THREE.Vector3()},
+  uAtmo:{value:1},uMat:{value:1},
+  uFogColor:{value:new THREE.Color(0xc9855c)},uFogNear:{value:420},uFogFar:{value:3000}};
 (function buildCanyon(){
-  var offsets=[-920,-760,-640,-560,-420,-320,-240,-180,-140,-112,-92,-78,-66,-56,-47,-39,-32,-24,-16,-8,0,8,16,24,32,39,47,56,66,78,92,112,140,180,240,320,420,560,640,760,920];
-  var s0=-520,s1=10300,step=QUALITY.tier==='celular'?40:32;
+  var offsets=[-920,-760,-640,-560,-470,-390,-320,-262,-212,-172,-140,-118,-100,-86,-74,-64,-55,-47,-40,-33,-25,-16,-8,0,8,16,25,33,40,47,55,64,74,86,100,118,140,172,212,262,320,390,470,560,640,760,920];
+  var s0=-520,s1=10300,step=QUALITY.tier==='celular'?34:28;
   var rows=Math.floor((s1-s0)/step)+1,cols=offsets.length;
   var posArr=new Float32Array(rows*cols*3);
   var colArr=new Float32Array(rows*cols*3);
   var uvArr=new Float32Array(rows*cols*2);
-  var cFloor=new THREE.Color(0xc98d54),cSand=new THREE.Color(0xdfae6d),
-      cRock1=new THREE.Color(0x6e2f1b),cRock2=new THREE.Color(0x9c4525),
-      cRock3=new THREE.Color(0x47200f),cTop=new THREE.Color(0xe0aa6b),cc=new THREE.Color();
+  var cFloor=new THREE.Color(0xb57e4a),cSand=new THREE.Color(0xd9a866),
+      cRock1=new THREE.Color(0x8a563c),cRock2=new THREE.Color(0xae6c46),
+      cRock3=new THREE.Color(0x6e4228),cCream=new THREE.Color(0xf0cc96),
+      cTop=new THREE.Color(0xeab877),cc=new THREE.Color();
   var vi=0;
   for(var r=0;r<rows;r++){
     var s=s0+r*step,cx=canyonCenterX(s);
@@ -1367,22 +1430,49 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
         var slopeF=Math.min(1,(Math.abs(off)-560)/360);
         h=220+(0.10-220)*(slopeF*slopeF*(3-2*slopeF)); /* termina abaixo do deserto: cruza, não empilha */
       }
-      /* ruído de relevo fora do leito, sem mudar a altura que vale para a colisão no centro */
-      if(Math.abs(off)>34&&Math.abs(off)<=560)h+=Math.sin(s*0.021+off*0.13)*3.2+Math.sin(s*0.007-off*0.05)*4.2+Math.sin(s*0.045+off*0.31)*1.6;
-      posArr[vi*3]=x;posArr[vi*3+1]=h;posArr[vi*3+2]=z;
-      uvArr[vi*2]=(off+180)/85;uvArr[vi*2+1]=s/105;
-      /* camadas de rocha avermelhada por altura, como no canyon do filme */
-      var strata=0.5+0.5*Math.sin(h*0.34+Math.sin(s*0.004)*1.4);
+      /* relevo fora do leito, sem mudar a altura que vale para a colisão no
+         centro: ruído em várias escalas + terraço suave de camada, para a
+         parede pegar luz em beirais em vez de ser uma rampa lisa */
+      if(Math.abs(off)>34&&Math.abs(off)<=560){
+        h+=Math.sin(s*0.021+off*0.13)*3.0+Math.sin(s*0.007-off*0.05)*4.0
+          +Math.sin(s*0.045+off*0.31)*1.5+Math.sin(s*0.11-off*0.53)*0.7;
+        var terrace=Math.round(h/15)*15+7.5;
+        h+=(terrace-h)*0.20*Math.min(1,(Math.abs(off)-34)/40);
+      }
+      var lat=0;
+      if(Math.abs(off)>34&&Math.abs(off)<=420){
+        var latFade=Math.min(1,(Math.abs(off)-34)/46)*Math.min(1,(420-Math.abs(off))/160+0.35);
+        lat=Math.sign(off)*(Math.sin(s*0.009+off*0.05)*3.4+Math.sin(s*0.023-off*0.11)*2.0
+          +Math.sin(s*0.052+off*0.23)*0.9)*latFade;
+      }
+      posArr[vi*3]=x+lat;posArr[vi*3+1]=h;posArr[vi*3+2]=z;
+      /* UV por distância na rota e altura: estrato fica na mesma altura */
+      uvArr[vi*2]=s/150;uvArr[vi*2+1]=h/150;
+      /* camadas de rocha avermelhada por altura, como no canyon do filme:
+         base arenosa, faixas ferrugem/vinho/creme alternando, topo dourado */
+      var strata=0.5+0.5*Math.sin(h*0.30+Math.sin(s*0.004)*1.6+Math.sin(s*0.017)*0.5);
+      var strata2=0.5+0.5*Math.sin(h*0.085+2.1+Math.sin(s*0.0026)*1.2);
       if(h<3)cc.copy(cFloor).lerp(cSand,Math.min(1,h/3));
-      else if(h<40)cc.copy(cSand).lerp(cRock2,(h-3)/37);
-      else if(h<125)cc.copy(cRock2).lerp(cRock1,(h-40)/85);
-      else cc.copy(cRock1).lerp(cTop,Math.min(1,(h-125)/80));
-      if(strata>0.58&&h>=6)cc.lerp(cRock3,0.72);
-      if(h>150)cc.lerp(cTop,Math.min(0.8,(h-150)/55)); /* borda do topo clara contra o ceu */
-      /* um lado na sombra e o outro no sol: profundidade sem depender só da luz */
-      var sideShade=off<-30?0.66:(off>30?1.10:1.0);
-      var shade=sideShade*(0.90+0.18*Math.sin(s*0.013+off*0.21));
-      colArr[vi*3]=cc.r*shade;colArr[vi*3+1]=cc.g*shade;colArr[vi*3+2]=cc.b*shade;
+      else if(h<36)cc.copy(cSand).lerp(cRock2,(h-3)/33);
+      else if(h<130)cc.copy(cRock2).lerp(cRock1,(h-36)/94);
+      else cc.copy(cRock1).lerp(cTop,Math.min(1,(h-130)/75));
+      if(h>=8){
+        if(strata>0.60)cc.lerp(cRock3,Math.min(0.66,(strata-0.60)*1.9));
+        if(strata<0.34)cc.lerp(cCream,Math.min(0.52,(0.34-strata)*1.7));
+        cc.lerp(strata2>0.5?cCream:cRock3,Math.abs(strata2-0.5)*0.50);
+      }
+      /* variação por trecho: cada curva tem seu tom, sem repetir igual */
+      var trecho=0.90+0.17*Math.sin(s*0.0016+1.2)+0.07*Math.sin(s*0.006+off*0.02);
+      /* sombra acumulada no fundo do canyon, luz dourada na borda de cima */
+      var ao=h<64?0.72+0.28*(h/64):1.0;
+      if(h>158)cc.lerp(cTop,Math.min(0.85,(h-158)/48));
+      /* um lado no sol, o outro em sombra suave com rebote quente da parede
+         oposta: profundidade sem o lado escuro virar preto */
+      var sideShade=off<-30?0.82:(off>30?1.06:1.0);
+      var shade=sideShade*trecho*ao*(0.90+0.16*Math.sin(s*0.013+off*0.21)+0.07*Math.sin(s*0.047-off*0.37));
+      colArr[vi*3]=cc.r*shade*(off<-30?1.06:1.0);
+      colArr[vi*3+1]=cc.g*shade;
+      colArr[vi*3+2]=cc.b*shade*(off<-30?0.92:1.0);
       vi++;
     }
   }
@@ -1399,22 +1489,29 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
   var mesh=new THREE.Mesh(geo,canyonMat);
   mesh.receiveShadow=true;
   canyonGroup.add(mesh);
-  /* deserto ao redor, bem mais escuro que o leito, para não lavar o horizonte */
-  var desertTex=canyonFloorTex.clone();desertTex.needsUpdate=true;desertTex.repeat.set(0.004,0.004);
-  var desert=new THREE.Mesh(desertCapsuleGeometry(),
-    new THREE.MeshStandardMaterial({map:desertTex,color:0x8a6844,roughness:1,metalness:0,envMapIntensity:0.12,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+  /* deserto ao redor com textura própria (ondulação e mato seco), tom mais
+     fechado que o leito para não lavar o horizonte */
+  canyonDesertTex.repeat.set(0.0026,0.0026);
+  canyonDesertMat=new THREE.MeshStandardMaterial({map:canyonDesertTex,color:0xa87c50,roughness:1,metalness:0,envMapIntensity:0.14,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  var desert=new THREE.Mesh(desertCapsuleGeometry(),canyonDesertMat);
   desert.rotation.x=-Math.PI/2;desert.position.set(0,0.48,-4900); /* acima do mar; a encosta cruza ele descendo */
   canyonGroup.add(desert);
   /* leito do canyon: fita texturizada seguindo a curva, por cima do chão da malha */
   var floorOffs=[-36,-27,-18,-9,0,9,18,27,36],fCols=floorOffs.length;
-  var floorPos=new Float32Array(rows*fCols*3),floorUv=new Float32Array(rows*fCols*2),floorIdx=[];
+  var floorPos=new Float32Array(rows*fCols*3),floorUv=new Float32Array(rows*fCols*2),
+      floorCol=new Float32Array(rows*fCols*3),floorIdx=[];
   for(var fr=0;fr<rows;fr++){
     var fs=s0+fr*step,fcx=canyonCenterX(fs);
     for(var fc=0;fc<fCols;fc++){
       var fo=floorOffs[fc],fx=fcx+fo;
       var fi=fr*fCols+fc;
-      floorPos[fi*3]=fx;floorPos[fi*3+1]=canyonHeightAt(fx,-fs)+0.34;floorPos[fi*3+2]=-fs;
-      floorUv[fi*2]=(fo+36)/18;floorUv[fi*2+1]=fs/52;
+      var fh=canyonHeightAt(fx,-fs);
+      floorPos[fi*3]=fx;floorPos[fi*3+1]=fh+0.34;floorPos[fi*3+2]=-fs;
+      /* subindo a montanha do pop-up, o leito vira rocha: nada de faixa
+         marrom de estrada por cima da crista */
+      var fRock=Math.min(1,Math.max(0,(fh-14)/70));
+      floorCol[fi*3]=1-fRock*0.04;floorCol[fi*3+1]=1-fRock*0.14;floorCol[fi*3+2]=1-fRock*0.24;
+      floorUv[fi*2]=(fo+36)/38;floorUv[fi*2+1]=fs/38; /* ladrilho quadrado: sem esticar */
     }
     if(fr<rows-1)for(var fc2=0;fc2<fCols-1;fc2++){
       var fa=fr*fCols+fc2,fb=fa+1,fd=fa+fCols,fe=fd+1;
@@ -1424,8 +1521,10 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
   var floorGeo=new THREE.BufferGeometry();
   floorGeo.setAttribute('position',new THREE.BufferAttribute(floorPos,3));
   floorGeo.setAttribute('uv',new THREE.BufferAttribute(floorUv,2));
+  floorGeo.setAttribute('color',new THREE.BufferAttribute(floorCol,3));
   floorGeo.setIndex(floorIdx);floorGeo.computeVertexNormals();
-  var floorMesh=new THREE.Mesh(floorGeo,new THREE.MeshStandardMaterial({map:canyonFloorTex,roughness:0.98,metalness:0,envMapIntensity:0.18,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  canyonFloorMat=new THREE.MeshStandardMaterial({map:canyonFloorTex,bumpMap:canyonFloorTex,bumpScale:1.4,vertexColors:true,color:0xc9a06c,roughness:0.98,metalness:0,envMapIntensity:0.18,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  var floorMesh=new THREE.Mesh(floorGeo,canyonFloorMat);
   floorMesh.receiveShadow=true;
   canyonGroup.add(floorMesh);
   /* rio turquesa serpenteando no meio, com margem escura molhada */
@@ -1434,8 +1533,10 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
     var rp=new Float32Array(rows*2*3),ru=new Float32Array(rows*2*2),ri=[];
     for(var r3=0;r3<rows;r3++){
       var s3=s0+r3*step,c3=canyonCenterX(s3)+riverCenter(s3);
-      rp[r3*6]=c3-halfW;rp[r3*6+1]=y;rp[r3*6+2]=-s3;
-      rp[r3*6+3]=c3+halfW;rp[r3*6+4]=y;rp[r3*6+5]=-s3;
+      /* largura respirando ao longo da rota: margem de rio, não canal reto */
+      var wob=1+0.20*Math.sin(s3*0.008+1.3)+0.12*Math.sin(s3*0.021);
+      rp[r3*6]=c3-halfW*wob;rp[r3*6+1]=y;rp[r3*6+2]=-s3;
+      rp[r3*6+3]=c3+halfW*(2-wob);rp[r3*6+4]=y;rp[r3*6+5]=-s3;
       ru[r3*4]=0;ru[r3*4+1]=s3/uvScale;ru[r3*4+2]=1;ru[r3*4+3]=s3/uvScale;
       if(r3<rows-1){var a3=r3*2;ri.push(a3,a3+1,a3+2,a3+1,a3+3,a3+2);}
     }
@@ -1445,82 +1546,222 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
     g3.setIndex(ri);g3.computeVertexNormals();
     var m3=new THREE.Mesh(g3,mat);canyonGroup.add(m3);return m3;
   }
-  ribbon(14,0.62,new THREE.MeshStandardMaterial({color:0x4d3a2a,roughness:0.65,metalness:0,envMapIntensity:0.3,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),40);
-  var riverTex=canyonTexture('floor');riverTex.repeat.set(1,1);
-  window.__canyonRiverTex=riverTex;
-  ribbon(9.5,0.84,new THREE.MeshStandardMaterial({map:riverTex,color:0x35c4d8,roughness:0.08,metalness:0.12,envMapIntensity:2.0,emissive:0x0e4a56,emissiveIntensity:0.65,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),34);
-  /* pedras, arbustos assentados no chão e contrafortes de rocha nas paredes */
+  /* margem molhada escura, bem separada do leito e da água: sem piscar */
+  ribbon(10.6,0.62,new THREE.MeshStandardMaterial({color:0x64452c,roughness:0.5,metalness:0,envMapIntensity:0.55,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),40);
+  /* rio em shader, irmão do mar da Fase 1: reflexo do céu do pôr do sol,
+     caminho dourado cintilando, correnteza e espuma nas margens e curvas.
+     A neblina é manual porque ShaderMaterial não recebe a do Three. */
+  var riverMat=new THREE.ShaderMaterial({
+    uniforms:canyonRiverUniforms,side:THREE.DoubleSide,
+    polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
+    vertexShader:'varying vec3 vW;varying vec2 vUv;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:[
+      'varying vec3 vW;varying vec2 vUv;',
+      'uniform float uTime;uniform vec3 sunDir;uniform vec3 uCam;',
+      'uniform float uAtmo;uniform float uMat;',
+      'uniform vec3 uFogColor;uniform float uFogNear;uniform float uFogFar;',
+      'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+      'float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);',
+      ' return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
+      'void main(){',
+      ' float camDist=distance(uCam,vW);',
+      ' /* correnteza descendo o canyon (vUv.y cresce com a rota) */',
+      ' vec2 flow=vec2(vUv.x*3.0,vUv.y*2.2-uTime*0.55);',
+      ' float n=noise(flow*2.4)*0.55+noise(flow*6.0+vec2(0.0,-uTime*0.4))*0.30',
+      '        +noise(flow*15.0)*0.15;',
+      ' float fineFade=1.0-smoothstep(150.0,700.0,camDist);',
+      ' vec3 N=normalize(vec3((n-0.5)*0.55,1.0,(noise(flow*3.1+7.0)-0.5)*0.55));',
+      ' vec3 viewDir=normalize(uCam-vW);',
+      ' float fres=pow(1.0-max(dot(viewDir,N),0.0),3.0);',
+      ' /* fundo verde-azulado escuro no meio, mais claro na beira */',
+      ' float edge=min(vUv.x,1.0-vUv.x);',
+      ' vec3 deep=vec3(0.010,0.13,0.16);vec3 shallow=vec3(0.07,0.34,0.35);',
+      ' vec3 col=mix(shallow,deep,smoothstep(0.0,0.42,edge));',
+      ' col=mix(col,col*1.25,n);',
+      ' /* reflexo do céu: laranja em direção ao sol, violeta no resto */',
+      ' vec2 sunXZ=normalize(sunDir.xz);',
+      ' float align=max(dot(normalize(vW.xz-uCam.xz+vec2(0.001)),sunXZ),0.0);',
+      ' vec3 skyRef=mix(vec3(0.34,0.40,0.58),mix(vec3(0.44,0.40,0.58),vec3(1.05,0.56,0.29),pow(align,2.5)),uAtmo);',
+      ' col=mix(col,skyRef,(0.12+fres*0.48)*(0.30+0.70*uMat));',
+      ' vec3 H=normalize(viewDir+sunDir);',
+      ' float ndh=max(dot(N,H),0.0);',
+      ' float sparkle=smoothstep(0.70,0.97,noise(flow*11.0+vec2(uTime*0.7,-uTime*1.1)));',
+      ' col+=vec3(1.0,0.60,0.26)*(pow(ndh,180.0)*2.4+sparkle*pow(ndh,36.0)*0.9*fineFade)*uAtmo*uMat;',
+      ' col+=vec3(1.0,0.52,0.22)*pow(align,10.0)*(0.20+0.55*n)*0.22*uAtmo*uMat;',
+      ' /* espuma viva nas margens, avançando com a correnteza */',
+      ' float foamBand=1.0-smoothstep(0.0,0.20,edge);',
+      ' float foam=foamBand*smoothstep(0.42,0.85,noise(vec2(vUv.x*9.0,vUv.y*7.0-uTime*0.9)));',
+      ' col=mix(col,vec3(0.96,0.94,0.88),foam*0.80*uMat);',
+      ' float fogF=smoothstep(uFogNear,uFogFar,camDist);',
+      ' col=mix(col,uFogColor,fogF);',
+      ' gl_FragColor=vec4(col,1.0);}'
+    ].join('\n')
+  });
+  ribbon(7.4,0.84,riverMat,34);
+  /* pedras, arbustos assentados no chão e contrafortes de rocha nas paredes.
+     Tudo conferido contra canyonHeightAt: objeto só onde há terra, base
+     enterrada, nada flutuando nem dentro do rio. */
   var rockGeo2=new THREE.DodecahedronGeometry(2.4,0);
-  var rockMat2=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,flatShading:true});
-  var nRocks=QUALITY.tier==='celular'?220:320;
+  var rockMat2=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,flatShading:true,envMapIntensity:0.2});
+  var nRocks=QUALITY.tier==='celular'?300:430;
   var rocks2=new THREE.InstancedMesh(rockGeo2,rockMat2,nRocks);
-  var shrubMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,flatShading:true});
-  var shrubs=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.1,0),shrubMat,nRocks);
-  var buttress=new THREE.InstancedMesh(new THREE.ConeGeometry(7,52,6),
-    new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.97,flatShading:true}),170);
+  var shrubMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,flatShading:true,envMapIntensity:0.15});
+  var shrubs=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9,0),shrubMat,nRocks+150);
+  var buttress=new THREE.InstancedMesh(new THREE.ConeGeometry(8,58,7),
+    new THREE.MeshStandardMaterial({map:canyonRockTex,color:0xffffff,roughness:0.97,flatShading:true,envMapIntensity:0.2}),190);
   var m4=new THREE.Matrix4(),qq=new THREE.Quaternion(),ee=new THREE.Euler(),
       pp=new THREE.Vector3(),ss=new THREE.Vector3(),cc2=new THREE.Color();
   var lseed=12345;function lrand(){lseed=(lseed*16807)%2147483647;return (lseed-1)/2147483646;}
   for(var k=0;k<nRocks;k++){
     var ks=lrand()*9800-200,kside=lrand()<0.5?-1:1;
-    /* pedras na beira do leito e no pé da parede, base enterrada */
-    var koff=kside*(23+lrand()*20),kx=canyonCenterX(ks)+koff;
-    var ksc=0.7+lrand()*1.7;
-    pp.set(kx,canyonHeightAt(kx,-ks)+ksc*0.85,-ks);
+    /* pedras caídas no pé da parede (tálus), agrupadas, base bem enterrada */
+    var koff=kside*(26+Math.pow(lrand(),1.6)*22),kx=canyonCenterX(ks)+koff;
+    var ksc=0.55+Math.pow(lrand(),1.8)*2.1;
+    pp.set(kx,canyonHeightAt(kx,-ks)+ksc*0.55,-ks);
     ee.set(lrand()*3,lrand()*3,lrand()*3);qq.setFromEuler(ee);
-    ss.set(ksc,ksc*0.72,ksc);
+    ss.set(ksc*(0.9+lrand()*0.7),ksc*0.45,ksc*(0.9+lrand()*0.7));
     m4.compose(pp,qq,ss);rocks2.setMatrixAt(k,m4);
-    rocks2.setColorAt(k,cc2.setHSL(0.05+lrand()*0.03,0.45,0.24+lrand()*0.16));
-    /* arbustos redondos no leito, longe do rio, assentados */
-    var bs=kside*(19+lrand()*15),bx=canyonCenterX(ks)+bs,bz=-ks+(lrand()-0.5)*70;
-    var bsc=0.8+lrand()*1.3;
-    pp.set(bx,canyonHeightAt(bx,bz)+bsc*1.05,bz);
+    rocks2.setColorAt(k,cc2.setHSL(0.045+lrand()*0.03,0.42,0.28+lrand()*0.18));
+    /* arbustos de deserto no leito, longe do rio, baixos e assentados */
+    var bs=kside*(20+lrand()*16),bz=-ks+(lrand()-0.5)*70,bx=canyonCenterX(-bz)+bs;
+    var bsc=0.55+lrand()*1.05;
+    pp.set(bx,canyonHeightAt(bx,bz)+bsc*0.72,bz);
     ee.set(0,lrand()*3,0);qq.setFromEuler(ee);
-    ss.set(bsc,bsc*0.62,bsc);
+    ss.set(bsc*(1.1+lrand()*0.7),bsc*0.55,bsc*(1.1+lrand()*0.7));
     m4.compose(pp,qq,ss);shrubs.setMatrixAt(k,m4);
-    shrubs.setColorAt(k,cc2.setHSL(0.26+lrand()*0.06,0.42,0.20+lrand()*0.13));
+    shrubs.setColorAt(k,cc2.setHSL(0.19+lrand()*0.09,0.34,0.17+lrand()*0.12));
   }
-  for(var bt=0;bt<170;bt++){
-    var bts=-100+bt*58+lrand()*30,btside=bt%2?1:-1;
-    var btoff=btside*(64+lrand()*26),btx=canyonCenterX(bts)+btoff;
+  /* mato e pedra no topo do platô e no deserto ao redor: o pop-up e a
+     saída enxergam terra viva, não uma faixa lisa. Longe da rota. */
+  for(var tp=0;tp<150;tp++){
+    var ts2=lrand()*10200-300,tside=lrand()<0.5?-1:1;
+    var toff=tside*(300+lrand()*620),tx2=canyonCenterX(ts2)+toff;
+    /* na encosta externa a altura é a da descida até o deserto, igual à malha */
+    var th;
+    if(Math.abs(toff)>560){
+      var sf=Math.min(1,(Math.abs(toff)-560)/360);
+      th=Math.max(0.48,220+(0.10-220)*(sf*sf*(3-2*sf)));
+    }else th=canyonHeightAt(tx2,-ts2);
+    var tsc=0.9+lrand()*1.9;
+    pp.set(tx2,th+tsc*0.66,-ts2);
+    ee.set(0,lrand()*3,0);qq.setFromEuler(ee);
+    ss.set(tsc*1.5,tsc*0.55,tsc*1.5);
+    m4.compose(pp,qq,ss);shrubs.setMatrixAt(nRocks+tp,m4);
+    shrubs.setColorAt(nRocks+tp,cc2.setHSL(0.18+lrand()*0.09,0.32,0.16+lrand()*0.11));
+  }
+  for(var bt=0;bt<190;bt++){
+    var bts=-100+bt*54+lrand()*30,btside=bt%2?1:-1;
+    var btoff=btside*(62+lrand()*30),btx=canyonCenterX(bts)+btoff;
     var bth=canyonHeightAt(btx,-bts);
-    pp.set(btx,bth*0.42,-bts);
+    pp.set(btx,bth*0.40,-bts);
     ee.set((lrand()-0.5)*0.16,lrand()*3,btside*0.10);qq.setFromEuler(ee);
-    var btsc=0.8+lrand()*1.15;
+    var btsc=0.85+lrand()*1.25;
     ss.set(btsc,btsc*(0.9+lrand()*0.9),btsc);
     m4.compose(pp,qq,ss);buttress.setMatrixAt(bt,m4);
-    buttress.setColorAt(bt,cc2.setHSL(0.045+lrand()*0.02,0.52,btside<0?0.20+lrand()*0.07:0.30+lrand()*0.09));
+    buttress.setColorAt(bt,cc2.setHSL(0.045+lrand()*0.02,0.50,btside<0?0.26+lrand()*0.08:0.36+lrand()*0.10));
   }
   canyonGroup.add(rocks2);canyonGroup.add(shrubs);canyonGroup.add(buttress);
+  /* névoa dourada no fundo do canyon: véus macios ao longo da rota, na
+     altura do voo e abaixo, dando profundidade entre uma curva e outra.
+     Fraca de propósito, nunca tampa parede nem alvo. */
+  canyonHaze=new THREE.Group();
+  var nHaze=QUALITY.tier==='celular'?24:34;
+  for(var hz=0;hz<nHaze;hz++){
+    var hs3=-100+hz*(10200/nHaze)+lrand()*220;
+    var hazeSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,
+      color:hz%3?0xffc490:0xf2a97e,transparent:true,opacity:0.05+lrand()*0.05,
+      depthWrite:false,fog:true}));
+    var hw=260+lrand()*300;
+    hazeSpr.scale.set(hw,hw*0.34,1);
+    hazeSpr.position.set(canyonCenterX(hs3)+(lrand()-0.5)*50,26+lrand()*58,-hs3);
+    canyonHaze.add(hazeSpr);
+  }
+  canyonGroup.add(canyonHaze);
 })();
 /* alvo no vale: bunker com abertura marcada e luz, como no filme */
 var targetGroup=new THREE.Group();canyonGroup.add(targetGroup);
 var targetPos=new THREE.Vector3(canyonCenterX(CANYON.targetS),10,-CANYON.targetS);
 var targetAlive=true;
-var bunkerMat=new THREE.MeshStandardMaterial({color:0x8d9299,roughness:0.82,metalness:0.18,envMapIntensity:0.4});
+var bunkerMat=new THREE.MeshStandardMaterial({color:0xc9ced4,roughness:0.82,metalness:0.18,envMapIntensity:0.4});
+function concreteTexture(){
+  var c=document.createElement('canvas');c.width=c.height=256;
+  var g=c.getContext('2d');
+  g.fillStyle='#c6cbce';g.fillRect(0,0,256,256);
+  var sd=2468;function rr(){sd=(sd*16807)%2147483647;return (sd-1)/2147483646;}
+  for(var i=0;i<2600;i++){
+    g.fillStyle=rr()<0.5?'rgba(70,76,82,0.20)':'rgba(225,230,232,0.20)';
+    g.fillRect(rr()*256,rr()*256,2,2);
+  }
+  for(var j=0;j<26;j++){ /* manchas e escorrimento */
+    g.fillStyle='rgba(80,74,64,'+(0.05+rr()*0.10)+')';
+    g.beginPath();g.ellipse(rr()*256,rr()*256,10+rr()*42,6+rr()*20,rr()*3,0,7);g.fill();
+  }
+  g.strokeStyle='rgba(52,56,60,0.55)';g.lineWidth=2; /* juntas dos painéis */
+  for(var x=0;x<=256;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,256);g.stroke();}
+  for(var y=0;y<=256;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(256,y);g.stroke();}
+  var tex=new THREE.CanvasTexture(c);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;
+  tex.anisotropy=QUALITY.aniso;
+  return tex;
+}
+var concreteTex=concreteTexture();
+bunkerMat.map=concreteTex;bunkerMat.bumpMap=concreteTex;bunkerMat.bumpScale=0.7;
 (function buildTarget(){
   targetGroup.position.set(targetPos.x,0,targetPos.z);
+  /* pátio de concreto bem acima do leito (0,34) e da base: sem piscar */
+  var apron=new THREE.Mesh(new THREE.BoxGeometry(118,1.1,104),
+    new THREE.MeshStandardMaterial({map:concreteTex,color:0xf2e8d0,roughness:0.96,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  apron.position.y=0.95;apron.receiveShadow=true;targetGroup.add(apron);
   var base=new THREE.Mesh(new THREE.BoxGeometry(58,4,64),
-    new THREE.MeshStandardMaterial({color:0x6e6a62,roughness:0.95}));
-  base.position.y=2;base.receiveShadow=true;targetGroup.add(base);
+    new THREE.MeshStandardMaterial({map:concreteTex,color:0x8f8a7e,roughness:0.95}));
+  base.position.y=2.6;base.receiveShadow=true;targetGroup.add(base);
   var bunker=new THREE.Mesh(new THREE.BoxGeometry(44,17,34),bunkerMat);
-  bunker.position.y=12.5;bunker.castShadow=true;bunker.receiveShadow=true;targetGroup.add(bunker);
+  bunker.position.y=13.1;bunker.castShadow=true;bunker.receiveShadow=true;targetGroup.add(bunker);
   var roof=new THREE.Mesh(new THREE.BoxGeometry(50,3,40),
-    new THREE.MeshStandardMaterial({color:0x74797f,roughness:0.85,metalness:0.15}));
-  roof.position.y=22.5;roof.castShadow=true;targetGroup.add(roof);
+    new THREE.MeshStandardMaterial({map:concreteTex,color:0x84898f,roughness:0.85,metalness:0.15}));
+  roof.position.y=23.1;roof.castShadow=true;targetGroup.add(roof);
+  /* faixa de perigo pintada na frente do bunker, legível no mergulho */
+  var stripe=new THREE.Mesh(new THREE.BoxGeometry(44.4,2.2,0.6),
+    new THREE.MeshStandardMaterial({color:0xc23b2a,roughness:0.7}));
+  stripe.position.set(0,5.6,17.2);targetGroup.add(stripe);
+  /* prédios baixos e caixas ao redor, para a base ter escala de verdade */
+  var shedMat=new THREE.MeshStandardMaterial({map:concreteTex,color:0xe6dabf,roughness:0.92});
+  [[-42,-26,20,8,16],[44,-30,24,9,18],[-46,22,16,7,14]].forEach(function(sb){
+    var shed=new THREE.Mesh(new THREE.BoxGeometry(sb[2],sb[3],sb[4]),shedMat);
+    shed.position.set(sb[0],sb[3]/2+1.2,sb[1]);shed.castShadow=true;shed.receiveShadow=true;
+    targetGroup.add(shed);
+    var shedRoof=new THREE.Mesh(new THREE.BoxGeometry(sb[2]+2,1.1,sb[4]+2),
+      new THREE.MeshStandardMaterial({color:0x6e6252,roughness:0.9}));
+    shedRoof.position.set(sb[0],sb[3]+1.7,sb[1]);shedRoof.castShadow=true;targetGroup.add(shedRoof);
+  });
+  var crateMat=new THREE.MeshStandardMaterial({color:0x7a6a4c,roughness:0.95});
+  [[26,24],[30,24],[28,20],[-28,30],[38,2]].forEach(function(cp,ci){
+    var crate=new THREE.Mesh(new THREE.BoxGeometry(4.4,3.4,4.4),crateMat);
+    crate.position.set(cp[0],3.1+(ci===2?3.4:0),cp[1]);crate.rotation.y=ci*0.5;
+    crate.castShadow=true;targetGroup.add(crate);
+  });
+  /* postes de luz do pátio acesos no entardecer */
+  var poleMat=new THREE.MeshStandardMaterial({color:0x4c5157,roughness:0.6,metalness:0.5});
+  [[-52,40],[52,40],[-52,-44],[52,-44]].forEach(function(lp){
+    var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.42,13,8),poleMat);
+    pole.position.set(lp[0],7.7,lp[1]);pole.castShadow=true;targetGroup.add(pole);
+    var lamp=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffd9a0,
+      transparent:true,opacity:0.85,depthWrite:false,blending:THREE.AdditiveBlending}));
+    lamp.scale.set(6,6,1);lamp.position.set(lp[0],14.4,lp[1]);targetGroup.add(lamp);
+  });
   /* abertura de frente para quem mergulha (lado +Z, de onde o avião vem) */
   var opening=new THREE.Mesh(new THREE.CircleGeometry(6.4,24),
     new THREE.MeshBasicMaterial({color:0x05070a}));
-  opening.position.set(0,11,17.15);targetGroup.add(opening);
+  opening.position.set(0,11.6,17.15);targetGroup.add(opening);
   var ring=new THREE.Mesh(new THREE.TorusGeometry(6.9,0.55,10,28),
     new THREE.MeshBasicMaterial({color:0xffd166}));
-  ring.position.set(0,11,17.2);targetGroup.add(ring);
+  ring.position.set(0,11.6,17.2);targetGroup.add(ring);
   targetGroup.userData.ring=ring;
   /* torre e antena ao lado */
   var tower=new THREE.Mesh(new THREE.CylinderGeometry(2.6,3.4,26,10),bunkerMat);
-  tower.position.set(30,13,-6);tower.castShadow=true;targetGroup.add(tower);
+  tower.position.set(30,14.2,-6);tower.castShadow=true;targetGroup.add(tower);
   var beacon=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xff4632,transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
-  beacon.scale.set(5,5,1);beacon.position.set(30,27.5,-6);targetGroup.add(beacon);
+  beacon.scale.set(5,5,1);beacon.position.set(30,28.7,-6);targetGroup.add(beacon);
   targetGroup.userData.beacon=beacon;
   /* feixe de luz para enxergar o alvo no mergulho */
   var beam=new THREE.Mesh(new THREE.CylinderGeometry(2.2,5.5,190,12,1,true),
@@ -1567,7 +1808,7 @@ function resetMission(){
   mission.warnedPopup=false;mission.warnedDive=false;mission.warnedClimb=false;
   mission.hitTime=0;mission.pace=0;
   targetAlive=true;
-  bunkerMat.color.setHex(0x8d9299);
+  bunkerMat.color.setHex(0xc9ced4);
   if(targetGroup.userData.beam)targetGroup.userData.beam.visible=true;
   bombs.forEach(function(b){b.life=0;b.group.visible=false;});
   bombMarker.visible=false;
@@ -1964,11 +2205,13 @@ var airportSilhouetteDetail=new THREE.Group();
 var canyonSilhouette=new THREE.Group();
 (function buildCanyonSilhouette(){
   var desert=new THREE.Mesh(desertCapsuleGeometry(),
-    new THREE.MeshStandardMaterial({color:0x9a7448,roughness:1,metalness:0,envMapIntensity:0.1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+    new THREE.MeshStandardMaterial({map:canyonDesertTex,color:0xa87c50,roughness:1,metalness:0,envMapIntensity:0.1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
   desert.rotation.x=-Math.PI/2;desert.position.set(0,0.48,-4900);
   canyonSilhouette.add(desert);
-  var rockMat=new THREE.MeshStandardMaterial({color:0x9c5a3c,roughness:1,flatShading:true,envMapIntensity:0.12});
-  var rockMat2=new THREE.MeshStandardMaterial({color:0x8a4f34,roughness:1,flatShading:true,envMapIntensity:0.12});
+  /* silhueta com a mesma rocha em camadas do canyon de perto, para a faixa
+     de montanhas já nascer bonita vista do mar e da decolagem */
+  var rockMat=new THREE.MeshStandardMaterial({map:canyonRockTex,bumpMap:canyonRockTex,bumpScale:3,color:0xb06a44,roughness:1,flatShading:true,envMapIntensity:0.14});
+  var rockMat2=new THREE.MeshStandardMaterial({map:canyonRockTex,bumpMap:canyonRockTex,bumpScale:3,color:0x9c5a38,roughness:1,flatShading:true,envMapIntensity:0.14});
   for(var s=-100;s<=10100;s+=620){
     for(var side=-1;side<=1;side+=2){
       var h=205+((s*7+side*31)%40);
@@ -3382,9 +3625,9 @@ function updateAudio(dt){
 /* ---------- camadas ---------- */
 var layers=[
   {id:'forma',name:'1 · Forma',desc:'O caça e os inimigos montados por código, com fuselagem afilada, asas enflechadas e cauda dupla. Desligada, sobram caixas simples.'},
-  {id:'material',name:'2 · Material',desc:'Pintura com painéis e rebites, metal e canopy refletindo o pôr do sol, e mar com caminho dourado que cintila. Desligado, os aviões viram cinza fosco e o mar perde o brilho.'},
+  {id:'material',name:'2 · Material',desc:'Pintura com painéis e rebites, metal e canopy refletindo o pôr do sol, mar com caminho dourado que cintila e canyon com rocha em camadas, rio brilhando e deserto texturizado. Desligado, os aviões viram cinza fosco, o mar perde o brilho e o canyon achata.'},
   {id:'luz',name:'3 · Luz',desc:'Sol baixo dourado com sombras suaves, luz do céu e do mar e brilho na borda do avião. Desligada, a luz fica chapada.'},
-  {id:'atmosfera',name:'4 · Atmosfera',desc:'Céu em degradê rosa e laranja, sol com brilho contido, névoa dourada, nuvens com volume para atravessar e distância com neblina. Desligada, o céu vira um azul liso.'},
+  {id:'atmosfera',name:'4 · Atmosfera',desc:'Céu em degradê rosa e laranja, sol com brilho contido, névoa dourada, nuvens com volume para atravessar, distância com neblina e véu dourado no fundo do canyon. Desligada, o céu vira um azul liso.'},
   {id:'particulas',name:'5 · Partículas',desc:'Nuvens em aglomerados para passar por dentro, rastro de condensação, vapor nas asas, pós-combustão e explosões. Desligadas, o ar fica vazio.'},
   {id:'movimento',name:'6 · Movimento',desc:'Câmera com atraso e balanço, visão que abre ao acelerar, asas que flexionam e superfícies que mexem. Desligado, tudo fica rígido.'}
 ];
@@ -3462,17 +3705,19 @@ function applyLayers(){
   sun.visible=layerOn.luz;rim.visible=layerOn.luz;fill.visible=layerOn.luz;
   hemi.intensity=layerOn.luz?(worldUnified?0.76:(phase===2?0.72:(phase===3?0.74:0.78))):1.8;
   renderer.toneMappingExposure=layerOn.luz?1.22:0.95;
-  document.getElementById('grade').style.display=(layerOn.luz&&layerOn.atmosfera&&(phase===1||worldUnified))?'block':'none';
+  document.getElementById('grade').style.display=(layerOn.luz&&layerOn.atmosfera)?'block':'none';
   sky.visible=layerOn.atmosfera;
   sunSprite.visible=layerOn.atmosfera;
   sunCore.visible=layerOn.atmosfera;
   /* neblina com alvo: ao atravessar de uma região para outra no mapa único,
      ela desliza devagar até o valor novo, sem corte seco na tela */
   if(worldUnified){
-    if(phase===2)fogTarget={color:new THREE.Color(0xc9855c),near:650,far:3600};
+    /* no canyon a neblina dourada entra mais perto: profundidade entre as
+       curvas, parede longe derretendo no pôr do sol, alvo ainda legível */
+    if(phase===2)fogTarget={color:new THREE.Color(0xd18a58),near:300,far:2600};
     else if(phase===3)fogTarget={color:new THREE.Color(0xd98a5f),near:360,far:3800};
     else fogTarget={color:new THREE.Color(0xe8935f),near:420,far:4600};
-  }else if(phase===2)fogTarget={color:new THREE.Color(0xc9855c),near:700,far:3400};
+  }else if(phase===2)fogTarget={color:new THREE.Color(0xd18a58),near:270,far:2450};
   else if(phase===3)fogTarget={color:new THREE.Color(0xd98a5f),near:320,far:2700};
   else fogTarget={color:new THREE.Color(0xe8935f),near:200,far:1450};
   if(layerOn.atmosfera){
@@ -3494,9 +3739,25 @@ function applyLayers(){
   bubblePts.visible=layerOn.particulas&&bubbleLife>0;
   crater.visible=crater.material.opacity>0;
   canyonMat.map=layerOn.material?canyonRockTex:null;
+  canyonMat.bumpMap=layerOn.material?canyonRockTex:null;
   canyonMat.vertexColors=layerOn.material;
   canyonMat.color.setHex(layerOn.material?0xffffff:0x9aa0a6);
   canyonMat.needsUpdate=true;
+  if(canyonFloorMat){
+    canyonFloorMat.map=layerOn.material?canyonFloorTex:null;
+    canyonFloorMat.vertexColors=layerOn.material;
+    canyonFloorMat.bumpMap=layerOn.material?canyonFloorTex:null;
+    canyonFloorMat.color.setHex(layerOn.material?0xc9a06c:0x9aa0a6);
+    canyonFloorMat.needsUpdate=true;
+  }
+  if(canyonDesertMat){
+    canyonDesertMat.map=layerOn.material?canyonDesertTex:null;
+    canyonDesertMat.color.setHex(layerOn.material?0xa87c50:0x9aa0a6);
+    canyonDesertMat.needsUpdate=true;
+  }
+  canyonRiverUniforms.uAtmo.value=layerOn.atmosfera?1:0;
+  canyonRiverUniforms.uMat.value=layerOn.material?1:0;
+  if(canyonHaze)canyonHaze.visible=layerOn.atmosfera&&layerOn.particulas;
 }
 var layerList=document.getElementById('layerList');
 layers.forEach(function(layer){
@@ -6990,7 +7251,14 @@ function step(dt,t){
     islandUniformData[idx].set(o.position.x,o.position.z,o.userData.R,0);});
   foamMat.opacity=0.16+Math.sin(t*1.4)*0.06;
   updateClouds(dt,t);
-  if(phase===2&&window.__canyonRiverTex)window.__canyonRiverTex.offset.y-=dt*0.45;
+  /* rio do canyon: tempo, câmera e a mesma neblina da cena */
+  canyonRiverUniforms.uTime.value=t;
+  canyonRiverUniforms.uCam.value.copy(camera.position);
+  if(scene.fog){
+    canyonRiverUniforms.uFogColor.value.copy(scene.fog.color);
+    canyonRiverUniforms.uFogNear.value=scene.fog.near;
+    canyonRiverUniforms.uFogFar.value=scene.fog.far;
+  }else canyonRiverUniforms.uFogFar.value=100000;
 
   /* inimigos voando */
   if(state.mode!=='paused'){
