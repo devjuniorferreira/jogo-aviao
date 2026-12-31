@@ -160,7 +160,41 @@
   .ghostbtn{min-height:54px;border-radius:12px;border:1px solid rgba(255,209,102,.55);background:transparent;color:#ffe9c4;font-size:16px;font-weight:700;padding:10px 18px}
   .hidden{display:none!important}
 
-  #layersSheet{max-height:min(82dvh,760px);overflow:auto}
+  #settingsSheet{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:30;
+    width:min(700px,calc(100vw - 20px));max-height:calc(100dvh - 16px);overflow:auto;pointer-events:auto}
+  #settingsSheet button{pointer-events:auto;touch-action:manipulation}
+  #settingsBtn{pointer-events:auto;touch-action:manipulation}
+  body.settings-open #controls,body.settings-open #crosshair,body.settings-open #hint,body.settings-open #checklist{visibility:hidden!important}
+  .settingsHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .settingsHead p{margin-top:2px;font-size:13px}
+  .settingsSection{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+  .settingsSection h3{margin:0 0 8px;font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:#ffd9a0}
+  .settingsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .settingsGrid.two{grid-template-columns:repeat(2,1fr)}
+  .settingsChoice{min-height:50px;border-radius:11px;border:1px solid rgba(255,209,102,.5);
+    background:rgba(255,154,60,.12);color:#ffe9c4;font-size:14.5px;font-weight:800;padding:8px 10px;text-align:left}
+  .settingsChoice small{display:block;font-size:11.5px;font-weight:600;color:#f3e7d3;margin-top:1px}
+  .settingsChoice.current{background:rgba(255,154,60,.48);border-color:#ffd166}
+  .settingsChoice:active{background:rgba(255,154,60,.62)}
+  #settingsContinueBtn{flex:0 1 230px}
+  @media (orientation:landscape) and (max-height:500px){
+    #settingsSheet{padding:10px 14px;width:min(760px,calc(100vw - 16px))}
+    #settingsSheet h2{font-size:23px;margin-bottom:0}
+    .settingsHead p{display:none}
+    .settingsSection{margin-top:9px;padding-top:8px}
+    .settingsSection h3{margin-bottom:6px;font-size:11.5px}
+    .settingsChoice{min-height:42px;font-size:13.5px;padding:6px 9px}
+    .settingsChoice small{font-size:10.5px}
+    #settingsSheet .layer{padding:6px 0}
+    #settingsSheet .layer .desc{font-size:11.5px}
+    #settingsSheet .recipe{display:none}
+  }
+  @media (max-width:560px){
+    .settingsGrid{grid-template-columns:1fr}
+    .settingsGrid.two{grid-template-columns:1fr 1fr}
+    .settingsHead{align-items:flex-start;flex-direction:column}
+    #settingsContinueBtn{width:100%;flex:none}
+  }
   .layer{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.12)}
   .layer:last-of-type{border-bottom:none}
   .layer .txt{flex:1}
@@ -184,18 +218,6 @@
   body.phase3 #btnMissile{display:none} /* na fase 3 o botão grande vira Trem; nada duplicado */
   body.phase3 #btnFire{background:rgba(20,90,70,.68);border-color:rgba(150,255,210,.85);font-size:14px}
   body.phase3 #btnRoll{font-size:13px}
-  /* trocar de fase a qualquer hora, sem voltar para a tela inicial */
-  #phaseMenu{position:fixed;z-index:20;top:calc(64px + env(safe-area-inset-top,0px));right:10px;
-    display:none;flex-direction:column;gap:7px;padding:10px;border-radius:14px;
-    background:rgba(9,16,34,.92);border:1px solid rgba(255,209,102,.45);backdrop-filter:blur(10px);
-    box-shadow:0 16px 44px rgba(0,0,0,.5);width:min(300px,calc(100vw - 20px))}
-  #phaseMenu.open{display:flex}
-  #phaseMenu .pmTitle{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ffd9a0;padding:0 4px}
-  #phaseMenu button{min-height:46px;border-radius:11px;border:1px solid rgba(255,209,102,.5);
-    background:rgba(255,154,60,.14);color:#ffe9c4;font-size:15px;font-weight:800;text-align:left;padding:8px 12px}
-  #phaseMenu button small{display:block;font-size:12px;font-weight:600;color:#f3e7d3;margin-top:1px}
-  #phaseMenu button.current{background:rgba(255,154,60,.45);border-color:#ffd166}
-  #phaseMenu button:active{background:rgba(255,154,60,.6)}
   /* abastecimento e checklist da fase 3 */
   #checklist{position:fixed;z-index:15;right:10px;top:50%;transform:translateY(-50%);
     width:min(318px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;display:none;
@@ -219,8 +241,6 @@
   #skipChecklist{width:100%;min-height:42px;margin-top:12px;border-radius:11px;
     border:1px solid rgba(255,209,102,.5);background:transparent;color:#ffe9c4;font-size:14px;font-weight:700}
   @media (orientation:landscape) and (max-height:500px){
-    #phaseMenu{top:calc(46px + env(safe-area-inset-top,0px));width:min(272px,calc(100vw - 20px));padding:8px;gap:6px}
-    #phaseMenu button{min-height:40px;font-size:14px;padding:6px 10px}
     #checklist{right:8px;width:min(292px,calc(100vw - 16px));padding:10px 12px}
     #checklist h2{font-size:20px}
     #checklist p{display:none}
@@ -233,17 +253,9 @@
     body.phase3 #kills,body.phase3 #missiles,body.phase3 #gMeter{padding:2px 7px}
     body.phase3 #kills .num,body.phase3 #missiles .num,body.phase3 #gMeter .num{font-size:15px}
     body.phase3 #kills .lab,body.phase3 #missiles .lab,body.phase3 #gMeter .lab{font-size:7.5px}
-    body.phase3 .iconbtn{width:32px;min-width:32px;min-height:30px;padding:2px 0;font-size:0}
-    body.phase3 #phasesBtn::after{content:"⇄";font-size:15px}
-    body.phase3 #layersBtn::after{content:"▦";font-size:15px}
-    body.phase3 #soundBtn::after{content:"♪";font-size:16px}
-    body.phase3 #pauseBtn::after{content:"❚❚";font-size:11px}
-    body.phase3 #fullscreenBtn::after{content:"⛶";font-size:16px}
     body.phase3 #enemyGuide{top:calc(38px + env(safe-area-inset-top,0px));font-size:11.5px;padding:2px 9px}
   }
   @media (orientation:landscape) and (max-height:500px){
-    body.phase2 #phasesBtn{width:32px;min-width:32px;min-height:30px;padding:2px 0;font-size:0}
-    body.phase2 #phasesBtn::after{content:"⇄";font-size:15px}
   }
   @media (orientation:landscape) and (max-height:500px){
     body.phase2 #gauges{gap:7px;padding:2px 7px}
@@ -253,11 +265,6 @@
     body.phase2 #kills,body.phase2 #missiles,body.phase2 #gMeter{padding:2px 7px}
     body.phase2 #kills .num,body.phase2 #missiles .num,body.phase2 #gMeter .num{font-size:15px}
     body.phase2 #kills .lab,body.phase2 #missiles .lab,body.phase2 #gMeter .lab{font-size:7.5px}
-    body.phase2 .iconbtn{width:32px;min-width:32px;min-height:30px;padding:2px 0;font-size:0}
-    body.phase2 #layersBtn::after{content:"▦";font-size:15px}
-    body.phase2 #soundBtn::after{content:"♪";font-size:16px}
-    body.phase2 #pauseBtn::after{content:"❚❚";font-size:11px}
-    body.phase2 #fullscreenBtn::after{content:"⛶";font-size:16px}
     body.phase2 #enemyGuide{top:calc(38px + env(safe-area-inset-top,0px));font-size:11.5px;padding:2px 9px}
   }
   @media (orientation:portrait) and (max-width:700px){
@@ -402,11 +409,7 @@
   <div class="plate" id="kills"><div class="num" id="killCount">0/10</div><div class="lab" id="killsLab">inimigos</div></div>
   <div class="plate" id="missiles"><div class="num" id="missileCount">6</div><div class="lab" id="missilesLab">mísseis</div></div>
   <div class="plate" id="gMeter"><div class="num" id="gCount">1,0</div><div class="lab" id="gLab">força G</div></div>
-  <button class="iconbtn" id="phasesBtn" type="button" aria-label="Trocar de fase" aria-haspopup="true" aria-expanded="false">Fases</button>
-  <button class="iconbtn" id="layersBtn" type="button">Camadas</button>
-  <button class="iconbtn" id="soundBtn" type="button" aria-label="Ligar ou desligar o som">Som</button>
-  <button class="iconbtn" id="pauseBtn" type="button" aria-label="Pausar ou continuar">Pausa</button>
-  <button class="iconbtn" id="fullscreenBtn" type="button" aria-label="Entrar em tela cheia e virar para deitado" aria-pressed="false">Tela cheia</button>
+  <button class="iconbtn" id="settingsBtn" type="button" aria-label="Abrir configurações: pausa o jogo e troca fase, controle e gráfico" aria-haspopup="dialog" aria-expanded="false">⚙ Configurações</button>
 </div>
 
 <div class="hud plate" id="enemyGuide"><span id="arrow">▲</span> <span id="guideLabel">Inimigo a</span> <b id="enemyDist">—</b> m</div>
@@ -415,13 +418,6 @@
 <div class="hud" id="toast"></div>
 <div class="hud" id="warn">Cuidado: perto da água!</div>
 <div id="hint" class="gone">Analógico esquerdo gira · direito puxe ↓ para subir · incline + puxe para curvar</div>
-
-<div id="phaseMenu" role="menu" aria-label="Trocar de fase">
-  <div class="pmTitle">Trocar de fase</div>
-  <button type="button" data-phase="1">Fase 1 · Mar e inimigos<small>Derrube os 10 aviões inimigos</small></button>
-  <button type="button" data-phase="2">Fase 2 · Canyon do filme<small>Baixo no canyon, bomba no alvo e subida a 10G</small></button>
-  <button type="button" data-phase="3">Fase 3 · Aeroporto<small>Pouse, abasteça, checklist e decole</small></button>
-</div>
 
 <section id="checklist" aria-label="Abastecimento e checklist">
   <h2>Abastecimento e checklist</h2>
@@ -475,33 +471,69 @@
 <section class="sheet" id="startSheet">
   <h1>ÚLTIMO <span>VOO</span></h1>
   <p>Um caça voando baixo sobre o mar, no fim de tarde. Derrube os <b>10 aviões inimigos</b> seguindo a seta no topo da tela. Voo de verdade: <b>esquerda/direita só gira</b> o avião; para fazer a curva, <b>incline e puxe o manche</b> (seta para baixo ou S, como nos jogos de avião; W empurra e desce). <b>Q/E</b> é o leme, o pedal da cauda. <b>Espaço</b> é a metralhadora; segure o inimigo na mira até <b>travar</b> e lance o <b>míssil</b> com <b>M</b> ou no botão Míssil.</p>
-  <p class="long">É o teste que você pediu, Júnior: dá para ficar bonito assim, de graça, com Three.js no navegador. Toque em <b>Camadas</b> para desligar e ligar cada camada do vídeo — forma, material, luz, atmosfera, partículas e movimento — e ver o que cada uma faz.</p>
-  <p><b>No celular, dois analógicos:</b> o <b>esquerdo gira</b> o avião para os lados e o <b>direito é o manche</b>: <b>puxe para baixo para subir</b>, empurre para cima para descer. Para fazer a curva, <b>incline com o esquerdo e puxe com o direito ao mesmo tempo</b>. Se preferir, troque em <b>Controle</b> aqui embaixo: tem também o modo <b>inclinação</b>, pilotando só inclinando o celular, e os <b>botões</b> antigos.</p>
+  <p class="long">É o teste que você pediu, Júnior: dá para ficar bonito assim, de graça, com Three.js no navegador. Em <b>Configurações</b> dá para desligar e ligar cada camada do vídeo — forma, material, luz, atmosfera, partículas e movimento — e ver o que cada uma faz.</p>
+  <p><b>No celular, dois analógicos:</b> o <b>esquerdo gira</b> o avião para os lados e o <b>direito é o manche</b>: <b>puxe para baixo para subir</b>, empurre para cima para descer. Para fazer a curva, <b>incline com o esquerdo e puxe com o direito ao mesmo tempo</b>. Se preferir, troque em <b>Configurações</b> aqui embaixo ou durante o voo: tem também o modo <b>inclinação</b>, pilotando só inclinando o celular, e os <b>botões</b> antigos.</p>
   <p><b>Modo inclinação:</b> segure o celular deitado do jeito que você gosta de voar. <b>Inclinar para a esquerda/direita gira</b> o avião para o mesmo lado; <b>puxar a parte de cima do celular na sua direção sobe</b> o nariz e <b>empurrar para longe desce</b>, como o manche invertido. Ao decolar, a posição do celular vira o centro; entrar em tela cheia ou girar a tela recalibra sozinho, e se ficar torto, toque em <b>Calibrar</b> durante o voo, sem pausar. Os botões de tiro, míssil, leme e motor continuam na tela.</p>
   <p><b>Fase 2, o canyon do filme:</b> voe baixo e rápido pelo canyon sinuoso, abaixo do radar, com meta de <b>2:30</b>. No fim, <b>suba por cima da montanha</b>, <b>mergulhe sobre o alvo</b> no vale, solte a <b>bomba</b> (M ou botão Bomba) e saia <b>puxando tudo</b>, chegando perto de <b>10G</b>. Subir demais no canyon faz o radar te pegar.</p>
-  <p><b>Fase 3, aeroporto:</b> primeiro <b>pouse</b> na pista ao entardecer, baixe o <b>trem de pouso</b> com <b>G</b> ou no botão <b>Trem</b>, freie até parar, <b>abasteça</b> e faça o <b>checklist</b> tocando nos itens. Depois acelere e <b>decole</b> puxando o manche na velocidade certa. Durante qualquer fase, o botão <b>Fases</b> no topo troca de fase na hora.</p>
+  <p><b>Fase 3, aeroporto:</b> primeiro <b>pouse</b> na pista ao entardecer, baixe o <b>trem de pouso</b> com <b>G</b> ou no botão <b>Trem</b>, freie até parar, <b>abasteça</b> e faça o <b>checklist</b> tocando nos itens. Depois acelere e <b>decole</b> puxando o manche na velocidade certa. Durante qualquer fase, <b>Configurações</b> pausa o jogo e troca fase, controle e gráfico na hora.</p>
   <div class="row">
     <button class="phasebtn" id="startBtn" type="button">Fase 1 · Mar e inimigos<small>Derrube os 10 aviões inimigos</small></button>
     <button class="phasebtn" id="startCanyonBtn" type="button">Fase 2 · Canyon do filme<small>Baixo no canyon, bomba no alvo e subida a 10G</small></button>
     <button class="phasebtn" id="startAirportBtn" type="button">Fase 3 · Aeroporto<small>Pouse, abasteça, checklist e decole</small></button>
   </div>
   <div class="row">
-    <button class="ghostbtn" id="controlModeBtn" type="button" aria-pressed="true">Controle: analógicos</button>
-    <button class="ghostbtn" id="startLayersBtn" type="button">Ver as camadas</button>
-    <button class="ghostbtn" id="startFullscreenBtn" type="button" aria-label="Entrar em tela cheia e virar para deitado" aria-pressed="false">Tela cheia</button>
+    <button class="ghostbtn" id="startSettingsBtn" type="button" aria-haspopup="dialog">⚙ Configurações · controle, gráfico, som e tela cheia</button>
   </div>
 </section>
 
-<section class="sheet hidden" id="layersSheet" aria-label="As seis camadas do visual">
-  <h2>As 6 camadas do vídeo</h2>
-  <p>Desligue uma de cada vez e olhe o avião atrás deste painel. É assim que o vídeo foi feito: a lógica do voo não muda, só o visual melhora camada por camada.</p>
-  <div id="layerList"></div>
+<section class="sheet hidden" id="settingsSheet" role="dialog" aria-modal="true" aria-label="Configurações do jogo">
+  <div class="settingsHead">
+    <div><h2>Configurações</h2><p>O jogo está pausado. Troque o que quiser e volte ao voo.</p></div>
+    <button class="bigbtn" id="settingsContinueBtn" type="button">Continuar voando</button>
+  </div>
+  <div class="settingsSection">
+    <h3>Fase</h3>
+    <div class="settingsGrid">
+      <button class="settingsChoice" type="button" data-settings-phase="1">Fase 1 · Mar e inimigos<small>Derrube os 10 aviões</small></button>
+      <button class="settingsChoice" type="button" data-settings-phase="2">Fase 2 · Canyon<small>Bomba no alvo e subida a 10G</small></button>
+      <button class="settingsChoice" type="button" data-settings-phase="3">Fase 3 · Aeroporto<small>Pouse, abasteça e decole</small></button>
+    </div>
+  </div>
+  <div class="settingsSection">
+    <h3>Controle</h3>
+    <div class="settingsGrid">
+      <button class="settingsChoice" type="button" data-settings-control="analog">Analógicos<small>Dois polegares</small></button>
+      <button class="settingsChoice" type="button" data-settings-control="tilt">Inclinação<small>Inclinando o celular</small></button>
+      <button class="settingsChoice" type="button" data-settings-control="buttons">Botões<small>Botões antigos na tela</small></button>
+    </div>
+  </div>
+  <div class="settingsSection">
+    <h3>Gráfico · qualidade</h3>
+    <div class="settingsGrid">
+      <button class="settingsChoice" type="button" data-settings-quality="auto">Automática<small>Ajusta sozinha</small></button>
+      <button class="settingsChoice" type="button" data-settings-quality="high">Alta<small>Mais nítida</small></button>
+      <button class="settingsChoice" type="button" data-settings-quality="light">Leve<small>Mais fluida</small></button>
+    </div>
+  </div>
+  <div class="settingsSection">
+    <h3>Gráfico · as 6 camadas do vídeo</h3>
+    <p>Desligue uma de cada vez e veja o que muda. A lógica do voo não muda, só o visual.</p>
+    <div id="layerList"></div>
+  </div>
   <div class="recipe">
     <h3>Como fazer de graça</h3>
     <p><b>Three.js</b> — biblioteca gratuita de 3D no navegador (é a que roda aqui). <b>Modelos prontos</b> — Sketchfab e Poly Pizza têm avião e caminhão grátis. <b>IA de código</b> — Claude Code, Cursor ou eu: peça uma camada por vez, nunca “deixa realista” de uma vez.</p>
     <p>O caça e os inimigos deste jogo são montados por código, peça por peça, com superfícies móveis que respondem aos comandos.</p>
   </div>
-  <div class="row"><button class="bigbtn" id="closeLayersBtn" type="button">Voltar ao voo</button></div>
+  <div class="settingsSection">
+    <h3>Jogo</h3>
+    <div class="settingsGrid two">
+      <button class="settingsChoice" id="settingsSoundBtn" type="button" aria-pressed="true">Som: ligado</button>
+      <button class="settingsChoice" id="settingsFullscreenBtn" type="button" aria-pressed="false">Tela cheia</button>
+      <button class="settingsChoice" id="settingsRestartBtn" type="button">Reiniciar esta fase</button>
+      <button class="settingsChoice" id="settingsHomeBtn" type="button">Voltar à tela inicial</button>
+    </div>
+  </div>
 </section>
 
 <section class="sheet hidden" id="endSheet">
@@ -2467,7 +2499,6 @@ applyLayers();
 
 /* ---------- interface ---------- */
 var $=function(id){return document.getElementById(id);};
-var prevMode='menu';
 function setPlayingUI(on){document.body.classList.toggle('playing',!!on);}
 var hintTimer=null;
 function showHintBriefly(){
@@ -2476,21 +2507,145 @@ function showHintBriefly(){
   if(hintTimer)clearTimeout(hintTimer);
   hintTimer=setTimeout(function(){h.classList.add('gone');},7000);
 }
-function openLayers(){
-  setPlayingUI(false);
-  if(state.mode==='flying'){prevMode='flying';state.mode='paused';}
-  $('layersSheet').classList.remove('hidden');
+var settingsOpen=false;
+var settingsReturnMode='menu';
+var qualityMode='auto';
+function syncSettings(){
+  var sheet=$('settingsSheet');if(!sheet)return;
+  var phaseBtns=sheet.querySelectorAll('button[data-settings-phase]');
+  for(var i=0;i<phaseBtns.length;i++){
+    var isPhase=Number(phaseBtns[i].getAttribute('data-settings-phase'))===phase;
+    phaseBtns[i].classList.toggle('current',isPhase);
+    phaseBtns[i].setAttribute('aria-pressed',String(isPhase));
+  }
+  var controlBtns=sheet.querySelectorAll('button[data-settings-control]');
+  for(var j=0;j<controlBtns.length;j++){
+    var isControl=controlBtns[j].getAttribute('data-settings-control')===controlMode;
+    controlBtns[j].classList.toggle('current',isControl);
+    controlBtns[j].setAttribute('aria-pressed',String(isControl));
+  }
+  var qualityBtns=sheet.querySelectorAll('button[data-settings-quality]');
+  for(var k=0;k<qualityBtns.length;k++){
+    var isQuality=qualityBtns[k].getAttribute('data-settings-quality')===qualityMode;
+    qualityBtns[k].classList.toggle('current',isQuality);
+    qualityBtns[k].setAttribute('aria-pressed',String(isQuality));
+  }
+  var soundBtn=$('settingsSoundBtn');
+  if(soundBtn){
+    soundBtn.textContent=soundOn?'Som: ligado':'Som: desligado';
+    soundBtn.setAttribute('aria-pressed',String(soundOn));
+    soundBtn.classList.toggle('current',soundOn);
+  }
+  var fsBtn=$('settingsFullscreenBtn');
+  if(fsBtn&&typeof isFullscreen==='function'){
+    var fs=isFullscreen();
+    fsBtn.textContent=fs?'Sair da tela cheia':'Tela cheia';
+    fsBtn.setAttribute('aria-pressed',String(fs));
+    fsBtn.classList.toggle('current',fs);
+  }
+  var cont=$('settingsContinueBtn');
+  if(cont)cont.textContent=(settingsReturnMode==='flying'||settingsReturnMode==='crashing')?
+    'Continuar voando':'Voltar';
+  var top=$('settingsBtn');
+  if(top)top.setAttribute('aria-expanded',String(settingsOpen));
+}
+function openSettings(){
+  if(settingsOpen)return;
+  settingsOpen=true;
+  settingsReturnMode=state.mode;
+  if(state.mode==='flying'||state.mode==='crashing')state.mode='paused';
+  document.body.classList.add('settings-open');
   $('startSheet').classList.add('hidden');
+  $('endSheet').classList.add('hidden');
+  $('settingsSheet').classList.remove('hidden');
+  syncSettings();
 }
-function closeLayers(){
-  $('layersSheet').classList.add('hidden');
-  if(prevMode==='flying'&&state.mode==='paused'){state.mode='flying';setPlayingUI(true);}
-  else if(state.mode==='menu')$('startSheet').classList.remove('hidden');
-  prevMode='menu';
+function closeSettings(){
+  if(!settingsOpen)return;
+  settingsOpen=false;
+  document.body.classList.remove('settings-open');
+  $('settingsSheet').classList.add('hidden');
+  if(settingsReturnMode==='flying'||settingsReturnMode==='crashing'){
+    state.mode=settingsReturnMode;
+    setPlayingUI(true);
+    /* voltar ao voo inclinando: a posição segurada agora vira o centro */
+    if(controlMode==='tilt'&&tiltListening)
+      requestTiltCalibration({waitForFresh:true,announce:false});
+  }else if(settingsReturnMode==='done'){
+    state.mode='done';
+    $('endSheet').classList.remove('hidden');
+  }else{
+    state.mode='menu';
+    $('startSheet').classList.remove('hidden');
+  }
+  syncSettings();
 }
-$('layersBtn').addEventListener('click',openLayers);
-$('startLayersBtn').addEventListener('click',openLayers);
-$('closeLayersBtn').addEventListener('click',closeLayers);
+function applyQualityMode(){
+  var cap=Math.min(window.devicePixelRatio||1,QUALITY.pixelCap);
+  if(qualityMode==='high')pixelScale=cap;
+  else if(qualityMode==='light')pixelScale=1;
+  renderer.setPixelRatio(pixelScale);
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  syncSettings();
+}
+function chooseControlMode(next){
+  if(next===controlMode){syncSettings();return;}
+  var previous=controlMode;
+  controlMode=next;
+  applyControlMode();
+  syncSettings();
+  if(next==='tilt')activateTilt(true,previous); /* permissão neste toque; negada, volta ao anterior */
+}
+function goHome(){
+  settingsOpen=false;
+  document.body.classList.remove('settings-open');
+  $('settingsSheet').classList.add('hidden');
+  $('endSheet').classList.add('hidden');
+  var checklist=$('checklist');if(checklist)checklist.classList.remove('open');
+  phase=1;
+  document.body.classList.remove('phase2');document.body.classList.remove('phase3');
+  canyonGroup.visible=false;airportGroup.visible=false;
+  layoutCloudsForPhase();applyLayers();
+  ocean.visible=true;
+  islands.forEach(function(isl){isl.visible=true;});
+  resetMission();resetAirport();resetEnemies();
+  enemies.forEach(function(en){en.group.visible=en.alive;});
+  state.mode='menu';state.crashed=false;crash=null;clearCrashFx();plane.visible=true;
+  state.pos.set(0,62,0);state.yaw=0.35;state.pitch=0;state.roll=0;
+  state.speed=40;state.targetSpeed=42;
+  state.quat.setFromEuler(new THREE.Euler(0,0.35,0,'YXZ'));
+  snapCamera=true;
+  setPlayingUI(false);
+  $('startSheet').classList.remove('hidden');
+  syncSettings();
+}
+$('settingsBtn').addEventListener('click',openSettings);
+$('startSettingsBtn').addEventListener('click',openSettings);
+$('settingsContinueBtn').addEventListener('click',closeSettings);
+$('settingsRestartBtn').addEventListener('click',function(){startFlight(phase);});
+$('settingsHomeBtn').addEventListener('click',goHome);
+(function wireSettings(){
+  var sheet=$('settingsSheet');
+  var phaseBtns=sheet.querySelectorAll('button[data-settings-phase]');
+  for(var i=0;i<phaseBtns.length;i++){(function(btn){
+    btn.addEventListener('click',function(){
+      startFlight(Number(btn.getAttribute('data-settings-phase')));
+    });
+  })(phaseBtns[i]);}
+  var controlBtns=sheet.querySelectorAll('button[data-settings-control]');
+  for(var j=0;j<controlBtns.length;j++){(function(btn){
+    btn.addEventListener('click',function(){
+      chooseControlMode(btn.getAttribute('data-settings-control'));
+    });
+  })(controlBtns[j]);}
+  var qualityBtns=sheet.querySelectorAll('button[data-settings-quality]');
+  for(var k=0;k<qualityBtns.length;k++){(function(btn){
+    btn.addEventListener('click',function(){
+      qualityMode=btn.getAttribute('data-settings-quality');
+      applyQualityMode();
+    });
+  })(qualityBtns[k]);}
+})();
 
 function startFlight(ph){
   initAudio();
@@ -2507,7 +2662,9 @@ function startFlight(ph){
   enemies.forEach(function(en){en.group.visible=phase===1&&en.alive;});
   resetMission();
   resetAirport();
-  closePhaseMenu();
+  settingsOpen=false;
+  document.body.classList.remove('settings-open');
+  $('settingsSheet').classList.add('hidden');
   state.mode='flying';state.kills=0;state.elapsed=0;state.freeFlight=false;state.barrelT=-1;
   if(phase===2){
     state.pos.set(canyonCenterX(CANYON.startS),44,-CANYON.startS);
@@ -2561,7 +2718,7 @@ function startFlight(ph){
   $('freeBtn').textContent=phase===2?'Fase 1 · Mar':(phase===3?'Trocar de fase':'Continuar livre');
   $('startSheet').classList.add('hidden');
   $('endSheet').classList.add('hidden');
-  $('pauseBtn').textContent='Pausa';
+  syncSettings();
   setPlayingUI(true);
   showHintBriefly();
   $('killCount').textContent=phase===2?'0:00':(phase===3?'Pouso':'0/'+state.totalKills);
@@ -2573,54 +2730,17 @@ $('startCanyonBtn').addEventListener('click',function(){startFlight(2);});
 $('startAirportBtn').addEventListener('click',function(){startFlight(3);});
 $('againBtn').addEventListener('click',function(){startFlight(phase);});
 $('freeBtn').addEventListener('click',function(){
-  if(phase===3){openPhaseMenu();return;}
+  if(phase===3){openSettings();return;}
   if(phase===2){startFlight(1);return;}
   if(state.crashed){startFlight(1);state.freeFlight=true;return;}
   state.freeFlight=true;state.mode='flying';setPlayingUI(true);
   $('endSheet').classList.add('hidden');resetEnemies();
 });
-$('pauseBtn').addEventListener('click',function(){
-  if(state.mode==='flying'){state.mode='paused';$('pauseBtn').textContent='Voltar';}
-  else if(state.mode==='paused'){state.mode='flying';$('pauseBtn').textContent='Pausa';}
-});
-/* trocar de fase a qualquer hora: botão Fases no topo, escolha rápida,
-   sem voltar para a tela inicial. Enquanto o menu está aberto o voo congela. */
-var phaseMenuOpen=false;
-function openPhaseMenu(){
-  phaseMenuOpen=true;
-  var menu=$('phaseMenu');
-  menu.classList.add('open');
-  $('phasesBtn').setAttribute('aria-expanded','true');
-  var btns=menu.querySelectorAll('button[data-phase]');
-  for(var i=0;i<btns.length;i++)
-    btns[i].classList.toggle('current',Number(btns[i].getAttribute('data-phase'))===phase);
-}
-function closePhaseMenu(){
-  phaseMenuOpen=false;
-  var menu=$('phaseMenu');
-  if(menu)menu.classList.remove('open');
-  var btn=$('phasesBtn');
-  if(btn)btn.setAttribute('aria-expanded','false');
-}
-$('phasesBtn').addEventListener('click',function(){
-  if(phaseMenuOpen)closePhaseMenu();else openPhaseMenu();
-});
-(function wirePhaseMenu(){
-  var btns=$('phaseMenu').querySelectorAll('button[data-phase]');
-  for(var i=0;i<btns.length;i++){
-    (function(btn){
-      btn.addEventListener('click',function(){
-        startFlight(Number(btn.getAttribute('data-phase')));
-      });
-    })(btns[i]);
-  }
-})();
-$('soundBtn').addEventListener('click',function(){
+$('settingsSoundBtn').addEventListener('click',function(){
   soundOn=!soundOn;
-  $('soundBtn').textContent=soundOn?'Som':'Mudo';
   if(soundOn){initAudio();if(audio&&audio.ctx.state==='suspended')audio.ctx.resume();}
+  syncSettings();
 });
-
 
 /* ---------- dois analógicos virtuais + motor deslizante (celular) ---------- */
 var controlMode='analog';
@@ -2631,20 +2751,21 @@ try{
 var analogState={roll:0,pitch:0};
 var tiltState={roll:0,pitch:0};
 function controlHint(){
+  var suffix=' · ⚙ Configurações pausa e troca fase, controle e gráfico';
   if(phase===3){
-    if(controlMode==='tilt')return 'Incline para alinhar na pista · baixe o trem no botão Trem · pouse suave e freie';
-    if(controlMode==='analog')return 'Esquerdo alinha · direito controla a descida · baixe o trem no botão Trem · pouse suave';
-    return 'Alinhe na pista · G baixa o trem · pouse suave a uns 165 km/h · Ctrl freia no chão';
+    if(controlMode==='tilt')return 'Incline para alinhar na pista · baixe o trem no botão Trem · pouse suave e freie'+suffix;
+    if(controlMode==='analog')return 'Esquerdo alinha · direito controla a descida · baixe o trem no botão Trem · pouse suave'+suffix;
+    return 'Alinhe na pista · G baixa o trem · pouse suave a uns 165 km/h · Ctrl freia no chão'+suffix;
   }
   if(controlMode==='tilt')return phase===2?
-    'Incline o celular nas curvas · puxe a parte de cima para subir · baixo no canyon · bomba no marcador verde':
-    'Incline o celular para girar · puxe a parte de cima para subir · incline + puxe para curvar';
+    'Incline o celular nas curvas · puxe a parte de cima para subir · baixo no canyon · bomba no marcador verde'+suffix:
+    'Incline o celular para girar · puxe a parte de cima para subir · incline + puxe para curvar'+suffix;
   if(controlMode==='analog')return phase===2?
-    'Esquerdo gira · direito puxe ↓ nas curvas · baixo no canyon · bomba no marcador verde':
-    'Esquerdo gira · direito puxe ↓ para subir · incline + puxe para curvar';
+    'Esquerdo gira · direito puxe ↓ nas curvas · baixo no canyon · bomba no marcador verde'+suffix:
+    'Esquerdo gira · direito puxe ↓ para subir · incline + puxe para curvar'+suffix;
   return phase===2?
     'Baixo no canyon · incline + puxe (S) nas curvas · suba a montanha, mergulhe e solte a bomba (M)':
-    '◀ ▶ gira · incline + puxe (S) para curvar · Q/E leme · Espaço tiro · M míssil';
+    '◀ ▶ gira · incline + puxe (S) para curvar · Q/E leme · Espaço tiro · M míssil'+suffix;
 }
 function applyControlMode(){
   /* o modo inclinação reaproveita o desenho dos analógicos (botões nos cantos,
@@ -2652,29 +2773,15 @@ function applyControlMode(){
   document.body.classList.toggle('controls-analog',controlMode!=='buttons');
   document.body.classList.toggle('controls-tilt',controlMode==='tilt');
   document.body.classList.toggle('controls-buttons',controlMode==='buttons');
-  var btn=$('controlModeBtn');
-  if(btn){
-    btn.textContent=controlMode==='analog'?'Controle: analógicos':
-      (controlMode==='tilt'?'Controle: inclinação':'Controle: botões');
-    btn.setAttribute('aria-pressed',String(controlMode!=='buttons'));
-    btn.setAttribute('aria-label','Controle atual: '+
-      (controlMode==='analog'?'dois analógicos':(controlMode==='tilt'?'inclinação do celular':'botões'))+
-      '. Toque para trocar.');
-  }
   if(controlMode!=='analog'){analogState.roll=0;analogState.pitch=0;}
   if(controlMode!=='tilt'){
     tiltState.roll=0;tiltState.pitch=0;
     if(typeof cancelTiltCalibration==='function')cancelTiltCalibration();
   }
   $('hint').textContent=controlHint();
+  if(typeof syncSettings==='function')syncSettings();
   try{if(window.localStorage)window.localStorage.setItem('ultimo-voo-controle',controlMode);}catch(e){}
 }
-if($('controlModeBtn'))$('controlModeBtn').addEventListener('click',function(){
-  /* analógicos -> inclinação -> botões -> analógicos */
-  controlMode=controlMode==='analog'?'tilt':(controlMode==='tilt'?'buttons':'analog');
-  applyControlMode();
-  if(controlMode==='tilt')activateTilt(true); /* permissão pedida neste toque, nunca ao abrir a página */
-});
 function stickValue(raw){
   var dead=0.08,a=Math.abs(raw);
   if(a<=dead)return 0;
@@ -2931,11 +3038,13 @@ function onDeviceOrientation(e){
   if(Math.abs(tiltState.pitch)<0.001)tiltState.pitch=0;
   updateTiltDot();
 }
+var tiltFallbackMode='analog';
 function tiltUnavailable(message,markSensor){
   cancelTiltCalibration();
   if(markSensor)tiltSensorOk=false; /* permissão negada pode ser tentada de novo; sensor mudo, não */
   if(controlMode==='tilt'){
-    controlMode='analog'; /* volta aos analógicos sem quebrar o jogo */
+    /* volta ao controle que estava antes, sem quebrar o jogo */
+    controlMode=(tiltFallbackMode==='buttons'||tiltFallbackMode==='analog')?tiltFallbackMode:'analog';
     applyControlMode();
   }
   showToast(message,3.5);
@@ -2950,17 +3059,18 @@ function startTiltListening(){
     tiltWatchdog=setTimeout(function(){
       tiltWatchdog=null;
       if(tiltSensorOk!==true)
-        tiltUnavailable('Sensor de inclinação não respondeu neste aparelho. Voltando aos analógicos.',true);
+        tiltUnavailable('Sensor de inclinação não respondeu neste aparelho. Voltando ao controle anterior.',true);
     },2500);
   }
 }
-function activateTilt(announce){
+function activateTilt(announce,fallbackMode){
+  if(fallbackMode)tiltFallbackMode=fallbackMode;
   if(typeof window.DeviceOrientationEvent==='undefined'){
-    tiltUnavailable('Este aparelho não tem sensor de inclinação. Voltando aos analógicos.');
+    tiltUnavailable('Este aparelho não tem sensor de inclinação. Voltando ao controle anterior.');
     return;
   }
   if(tiltSensorOk===false){
-    tiltUnavailable('Sensor de inclinação não respondeu neste aparelho. Voltando aos analógicos.');
+    tiltUnavailable('Sensor de inclinação não respondeu neste aparelho. Voltando ao controle anterior.');
     return;
   }
   /* a posição atual vira o centro: leitura fresca calibra já; sem leitura
@@ -2975,10 +3085,10 @@ function activateTilt(announce){
         startTiltListening();
         if(announce)showToast('Inclinação ligada: segure o celular como quer voar; ao decolar, essa posição é o centro.',3.5);
       }else{
-        tiltUnavailable('Inclinação não liberada neste aparelho. Voltando aos analógicos.');
+        tiltUnavailable('Inclinação não liberada neste aparelho. Voltando ao controle anterior.');
       }
     }).catch(function(){
-      tiltUnavailable('Inclinação não liberada neste aparelho. Voltando aos analógicos.');
+      tiltUnavailable('Inclinação não liberada neste aparelho. Voltando ao controle anterior.');
     });
     return;
   }
@@ -3047,6 +3157,11 @@ $('btnSlow').addEventListener('click',function(){
 
 window.addEventListener('keydown',function(e){
   keys[e.key.toLowerCase()]=true;
+  if(!e.repeat&&(e.key==='Escape'||e.key.toLowerCase()==='p')){
+    e.preventDefault();
+    if(settingsOpen)closeSettings();else openSettings();
+    return;
+  }
   if(e.key===' '){e.preventDefault();
     if(state.mode==='menu')startFlight(1);
     else if(state.mode==='flying'&&phase===2&&!e.repeat)dropBomb();
@@ -3076,7 +3191,7 @@ window.addEventListener('pointerup',function(e){if(dragStart&&e.pointerId===drag
 window.addEventListener('pointercancel',function(e){if(dragStart&&e.pointerId===dragStart.id){dragStart=null;dragSteer=null;}});
 
 /* ---------- tela cheia + deitado no celular ---------- */
-var fullscreenButtons=[$('fullscreenBtn'),$('startFullscreenBtn')];
+var fullscreenButtons=[$('settingsFullscreenBtn')];
 function isFullscreen(){
   return !!(document.fullscreenElement||document.webkitFullscreenElement);
 }
@@ -3088,6 +3203,7 @@ function syncFullscreenButtons(){
     btn.setAttribute('aria-pressed',String(on));
     btn.setAttribute('aria-label',on?'Sair da tela cheia':'Entrar em tela cheia e virar para deitado');
   });
+  if(typeof syncSettings==='function')syncSettings();
 }
 function resizeGame(){
   camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);
@@ -4665,6 +4781,7 @@ function step(dt,t){
 
 var fpsAcc=0,fpsN=0,fpsTimer=0;
 function adaptQuality(dt){
+  if(qualityMode!=='auto')return; /* alta/leve escolhidas nas Configurações mandam */
   fpsAcc+=dt;fpsN++;fpsTimer+=dt;
   if(fpsTimer<2.5)return;
   var avg=fpsAcc/Math.max(1,fpsN);
@@ -4683,7 +4800,7 @@ function loop(){
   try{
     var now=performance.now();
     var dt=Math.min((now-lastNow)/1000,0.05);lastNow=now;
-    if(phaseMenuOpen)dt=0; /* escolhendo a fase, o voo espera */
+    if(settingsOpen)dt=0; /* Configurações aberta: tempo, inimigos, timer e checklist congelam */
     elapsedT+=dt;
     step(dt,elapsedT);
     adaptQuality(dt);
