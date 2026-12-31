@@ -180,6 +180,71 @@
   #gMeter .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffd9a0}
   body.phase2 #gMeter{display:block}
   body.phase2 #btnMissile{display:none} /* na fase 2 o botão grande vira Bomba; nada duplicado */
+  body.phase3 #gMeter{display:block}
+  body.phase3 #btnMissile{display:none} /* na fase 3 o botão grande vira Trem; nada duplicado */
+  body.phase3 #btnFire{background:rgba(20,90,70,.68);border-color:rgba(150,255,210,.85);font-size:14px}
+  body.phase3 #btnRoll{font-size:13px}
+  /* trocar de fase a qualquer hora, sem voltar para a tela inicial */
+  #phaseMenu{position:fixed;z-index:20;top:calc(64px + env(safe-area-inset-top,0px));right:10px;
+    display:none;flex-direction:column;gap:7px;padding:10px;border-radius:14px;
+    background:rgba(9,16,34,.92);border:1px solid rgba(255,209,102,.45);backdrop-filter:blur(10px);
+    box-shadow:0 16px 44px rgba(0,0,0,.5);width:min(300px,calc(100vw - 20px))}
+  #phaseMenu.open{display:flex}
+  #phaseMenu .pmTitle{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ffd9a0;padding:0 4px}
+  #phaseMenu button{min-height:46px;border-radius:11px;border:1px solid rgba(255,209,102,.5);
+    background:rgba(255,154,60,.14);color:#ffe9c4;font-size:15px;font-weight:800;text-align:left;padding:8px 12px}
+  #phaseMenu button small{display:block;font-size:12px;font-weight:600;color:#f3e7d3;margin-top:1px}
+  #phaseMenu button.current{background:rgba(255,154,60,.45);border-color:#ffd166}
+  #phaseMenu button:active{background:rgba(255,154,60,.6)}
+  /* abastecimento e checklist da fase 3 */
+  #checklist{position:fixed;z-index:15;right:10px;top:50%;transform:translateY(-50%);
+    width:min(318px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;display:none;
+    padding:14px 16px;border-radius:16px;background:rgba(9,16,34,.90);
+    border:1px solid rgba(255,209,102,.45);backdrop-filter:blur(10px);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  #checklist.open{display:block}
+  #checklist h2{font-family:"Arial Narrow","Segoe UI",system-ui,sans-serif;font-size:25px;margin:0;line-height:1}
+  #checklist p{margin:7px 0 0;font-size:13.5px;line-height:1.4;color:#f3e7d3}
+  #fuelBar{height:14px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;margin:10px 0 4px;
+    border:1px solid rgba(255,209,102,.35)}
+  #fuelFill{height:100%;width:28%;border-radius:99px;background:linear-gradient(90deg,#ff9a3d,#ffd166);transition:width .25s linear}
+  #fuelLab{font-size:12px;font-weight:700;color:#ffd9a0}
+  .checkItem{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:8px;
+    border-radius:11px;border:1px solid rgba(255,209,102,.42);background:rgba(255,255,255,.06);
+    color:#ffe9c4;font-size:15px;font-weight:800;text-align:left;padding:8px 12px}
+  .checkItem .box{flex:0 0 24px;width:24px;height:24px;border-radius:7px;border:2px solid rgba(255,209,102,.75);
+    display:flex;align-items:center;justify-content:center;color:#2a1400;font-size:16px}
+  .checkItem.done{background:rgba(70,190,120,.22);border-color:rgba(120,255,180,.65)}
+  .checkItem.done .box{background:#53ffb0;border-color:#53ffb0}
+  .checkItem:disabled{opacity:.72;cursor:default}
+  #skipChecklist{width:100%;min-height:42px;margin-top:12px;border-radius:11px;
+    border:1px solid rgba(255,209,102,.5);background:transparent;color:#ffe9c4;font-size:14px;font-weight:700}
+  @media (orientation:landscape) and (max-height:500px){
+    #phaseMenu{top:calc(46px + env(safe-area-inset-top,0px));width:min(272px,calc(100vw - 20px));padding:8px;gap:6px}
+    #phaseMenu button{min-height:40px;font-size:14px;padding:6px 10px}
+    #checklist{right:8px;width:min(292px,calc(100vw - 16px));padding:10px 12px}
+    #checklist h2{font-size:20px}
+    #checklist p{display:none}
+    .checkItem{min-height:37px;margin-top:5px;font-size:14px;padding:5px 10px}
+    #skipChecklist{min-height:38px;margin-top:9px}
+    body.phase3 #gauges{gap:7px;padding:2px 7px}
+    body.phase3 .gauge .num{font-size:15px}
+    body.phase3 .gauge .lab{font-size:7.5px}
+    body.phase3 #topright{gap:4px}
+    body.phase3 #kills,body.phase3 #missiles,body.phase3 #gMeter{padding:2px 7px}
+    body.phase3 #kills .num,body.phase3 #missiles .num,body.phase3 #gMeter .num{font-size:15px}
+    body.phase3 #kills .lab,body.phase3 #missiles .lab,body.phase3 #gMeter .lab{font-size:7.5px}
+    body.phase3 .iconbtn{width:32px;min-width:32px;min-height:30px;padding:2px 0;font-size:0}
+    body.phase3 #phasesBtn::after{content:"⇄";font-size:15px}
+    body.phase3 #layersBtn::after{content:"▦";font-size:15px}
+    body.phase3 #soundBtn::after{content:"♪";font-size:16px}
+    body.phase3 #pauseBtn::after{content:"❚❚";font-size:11px}
+    body.phase3 #fullscreenBtn::after{content:"⛶";font-size:16px}
+    body.phase3 #enemyGuide{top:calc(38px + env(safe-area-inset-top,0px));font-size:11.5px;padding:2px 9px}
+  }
+  @media (orientation:landscape) and (max-height:500px){
+    body.phase2 #phasesBtn{width:32px;min-width:32px;min-height:30px;padding:2px 0;font-size:0}
+    body.phase2 #phasesBtn::after{content:"⇄";font-size:15px}
+  }
   @media (orientation:landscape) and (max-height:500px){
     body.phase2 #gauges{gap:7px;padding:2px 7px}
     body.phase2 .gauge .num{font-size:15px}
@@ -196,9 +261,11 @@
     body.phase2 #enemyGuide{top:calc(38px + env(safe-area-inset-top,0px));font-size:11.5px;padding:2px 9px}
   }
   @media (orientation:portrait) and (max-width:700px){
-    body.phase2 #topright{width:238px}
-    body.phase2 .iconbtn{min-height:30px;font-size:10.5px;padding:2px 6px}
-    body.phase2 #kills .num,body.phase2 #missiles .num,body.phase2 #gMeter .num{font-size:16px}
+    body.phase2 #topright,body.phase3 #topright{width:250px}
+    body.phase2 .iconbtn,body.phase3 .iconbtn{min-height:30px;font-size:10.5px;padding:2px 6px}
+    body.phase2 #kills .num,body.phase2 #missiles .num,body.phase2 #gMeter .num,
+    body.phase3 #kills .num,body.phase3 #missiles .num,body.phase3 #gMeter .num{font-size:16px}
+    #checklist{right:8px;left:8px;width:auto}
   }
   #gloc{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;
     background:radial-gradient(ellipse at center,transparent 34%,rgba(0,0,0,.88) 78%,#000 100%)}
@@ -328,7 +395,8 @@
 <div class="hud" id="topright">
   <div class="plate" id="kills"><div class="num" id="killCount">0/10</div><div class="lab" id="killsLab">inimigos</div></div>
   <div class="plate" id="missiles"><div class="num" id="missileCount">6</div><div class="lab" id="missilesLab">mísseis</div></div>
-  <div class="plate" id="gMeter"><div class="num" id="gCount">1,0</div><div class="lab">força G</div></div>
+  <div class="plate" id="gMeter"><div class="num" id="gCount">1,0</div><div class="lab" id="gLab">força G</div></div>
+  <button class="iconbtn" id="phasesBtn" type="button" aria-label="Trocar de fase" aria-haspopup="true" aria-expanded="false">Fases</button>
   <button class="iconbtn" id="layersBtn" type="button">Camadas</button>
   <button class="iconbtn" id="soundBtn" type="button" aria-label="Ligar ou desligar o som">Som</button>
   <button class="iconbtn" id="pauseBtn" type="button" aria-label="Pausar ou continuar">Pausa</button>
@@ -341,6 +409,26 @@
 <div class="hud" id="toast"></div>
 <div class="hud" id="warn">Cuidado: perto da água!</div>
 <div id="hint" class="gone">Analógico esquerdo gira · direito puxe ↓ para subir · incline + puxe para curvar</div>
+
+<div id="phaseMenu" role="menu" aria-label="Trocar de fase">
+  <div class="pmTitle">Trocar de fase</div>
+  <button type="button" data-phase="1">Fase 1 · Mar e inimigos<small>Derrube os 10 aviões inimigos</small></button>
+  <button type="button" data-phase="2">Fase 2 · Canyon do filme<small>Baixo no canyon, bomba no alvo e subida a 10G</small></button>
+  <button type="button" data-phase="3">Fase 3 · Aeroporto<small>Pouse, abasteça, checklist e decole</small></button>
+</div>
+
+<section id="checklist" aria-label="Abastecimento e checklist">
+  <h2>Abastecimento e checklist</h2>
+  <p>O caminhão encostou e a mangueira está ligada. Confirme cada item tocando nele.</p>
+  <div id="fuelBar"><div id="fuelFill"></div></div>
+  <div id="fuelLab">Combustível: 28%</div>
+  <button class="checkItem" type="button" data-check="gear"><span class="box"></span>Trem de pouso</button>
+  <button class="checkItem" type="button" data-check="fuel"><span class="box"></span>Combustível cheio</button>
+  <button class="checkItem" type="button" data-check="surfaces"><span class="box"></span>Leme e superfícies</button>
+  <button class="checkItem" type="button" data-check="engine"><span class="box"></span>Motor</button>
+  <button class="checkItem" type="button" data-check="lights"><span class="box"></span>Luzes</button>
+  <button id="skipChecklist" type="button">Pular checklist e decolar</button>
+</section>
 
 <div id="controls">
   <div class="cluster left">
@@ -385,9 +473,11 @@
   <p><b>No celular, dois analógicos:</b> o <b>esquerdo gira</b> o avião para os lados e o <b>direito é o manche</b>: <b>puxe para baixo para subir</b>, empurre para cima para descer. Para fazer a curva, <b>incline com o esquerdo e puxe com o direito ao mesmo tempo</b>. Se preferir, troque em <b>Controle</b> aqui embaixo: tem também o modo <b>inclinação</b>, pilotando só inclinando o celular, e os <b>botões</b> antigos.</p>
   <p><b>Modo inclinação:</b> segure o celular deitado do jeito que você gosta de voar. <b>Inclinar para a esquerda/direita gira</b> o avião para o mesmo lado; <b>puxar a parte de cima do celular na sua direção sobe</b> o nariz e <b>empurrar para longe desce</b>, como o manche invertido. Ao decolar, a posição do celular vira o centro; se ficar torto, toque em <b>Calibrar</b> durante o voo, sem pausar. Os botões de tiro, míssil, leme e motor continuam na tela.</p>
   <p><b>Fase 2, o canyon do filme:</b> voe baixo e rápido pelo canyon sinuoso, abaixo do radar, com meta de <b>2:30</b>. No fim, <b>suba por cima da montanha</b>, <b>mergulhe sobre o alvo</b> no vale, solte a <b>bomba</b> (M ou botão Bomba) e saia <b>puxando tudo</b>, chegando perto de <b>10G</b>. Subir demais no canyon faz o radar te pegar.</p>
+  <p><b>Fase 3, aeroporto:</b> primeiro <b>pouse</b> na pista ao entardecer, baixe o <b>trem de pouso</b> com <b>G</b> ou no botão <b>Trem</b>, freie até parar, <b>abasteça</b> e faça o <b>checklist</b> tocando nos itens. Depois acelere e <b>decole</b> puxando o manche na velocidade certa. Durante qualquer fase, o botão <b>Fases</b> no topo troca de fase na hora.</p>
   <div class="row">
     <button class="phasebtn" id="startBtn" type="button">Fase 1 · Mar e inimigos<small>Derrube os 10 aviões inimigos</small></button>
     <button class="phasebtn" id="startCanyonBtn" type="button">Fase 2 · Canyon do filme<small>Baixo no canyon, bomba no alvo e subida a 10G</small></button>
+    <button class="phasebtn" id="startAirportBtn" type="button">Fase 3 · Aeroporto<small>Pouse, abasteça, checklist e decole</small></button>
   </div>
   <div class="row">
     <button class="ghostbtn" id="controlModeBtn" type="button" aria-pressed="true">Controle: analógicos</button>
@@ -769,7 +859,12 @@ for(var ci=0;ci<QUALITY.clouds;ci++){
 function layoutCloudsForPhase(){
   clouds.forEach(function(cl){
     var u=cl.userData;
-    if(phase===2){
+    if(phase===3){
+      cl.visible=u.band!==0;
+      cl.position.y=u.baseY+190;
+      cl.scale.set(u.baseW*0.68,u.baseW*0.68*0.42,1);
+      cl.material.opacity=0.42;
+    }else if(phase===2){
       cl.visible=u.band===2;
       cl.position.y=u.baseY+300;
       cl.scale.set(u.baseW*0.52,u.baseW*0.52*0.42,1);
@@ -787,7 +882,7 @@ function layoutCloudsForPhase(){
    Rota ao longo de -Z; s = distância percorrida na rota (s = -z).
    Canyon sinuoso e baixo, montanha para subir por cima (pop-up),
    alvo no vale, e montanha de saída para a subida a 10G. */
-var phase=1; /* 1 = mar e inimigos, 2 = canyon */
+var phase=1; /* 1 = mar e inimigos, 2 = canyon, 3 = aeroporto */
 var CANYON={startS:-220,canyonEnd:8200,ridge1S:8500,ridge1H:212,targetS:8950,
   ridge2S:9450,ridge2H:258,winS:9720,ceiling:92,meta:150};
 function canyonCenterX(s){
@@ -1097,6 +1192,310 @@ function resetMission(){
   bombMarker.visible=false;
   document.getElementById('gloc').style.opacity='0';
 }
+
+/* ---------- fase 3: aeroporto em terra ----------
+   Pista ao longo de Z: cabeceira de aproximação em z=320, fim em z=-620.
+   O avião chega voando para -Z, pousa, para, abastece, faz o checklist
+   e decola de novo. Aeroporto normal, sem navio. */
+var airportGroup=new THREE.Group();airportGroup.visible=false;scene.add(airportGroup);
+var AIRPORT={runwayHalfW:23,thresholdZ:320,endZ:-620,touchZ:170,
+  apronX:122,apronZ:-120,buildings:[]};
+function airportTexture(kind){
+  var c=document.createElement('canvas');c.width=kind==='runway'?256:512;c.height=kind==='runway'?1024:512;
+  var g=c.getContext('2d');
+  var seedA=kind==='grass'?4242:(kind==='runway'?991:5150);
+  function rr(){seedA=(seedA*16807)%2147483647;return (seedA-1)/2147483646;}
+  if(kind==='grass'){
+    g.fillStyle='#5d6b35';g.fillRect(0,0,512,512);
+    for(var i=0;i<220;i++){
+      g.fillStyle=rr()<0.5?'rgba(74,92,42,.35)':'rgba(128,124,70,.28)';
+      g.beginPath();g.ellipse(rr()*512,rr()*512,12+rr()*54,7+rr()*26,rr()*3,0,7);g.fill();
+    }
+    for(var j=0;j<5200;j++){
+      g.fillStyle=rr()<0.55?'rgba(52,72,34,.55)':'rgba(150,142,88,.45)';
+      g.fillRect(rr()*512,rr()*512,2,2+rr()*3);
+    }
+  }else if(kind==='runway'){
+    g.fillStyle='#33373d';g.fillRect(0,0,256,1024);
+    for(var n=0;n<4200;n++){
+      g.fillStyle=rr()<0.5?'rgba(255,255,255,.055)':'rgba(0,0,0,.16)';
+      g.fillRect(rr()*256,rr()*1024,2,2);
+    }
+    for(var s2=0;s2<70;s2++){
+      g.fillStyle='rgba(0,0,0,.10)';
+      g.beginPath();g.ellipse(64+rr()*128,rr()*1024,5+rr()*18,18+rr()*70,0,0,7);g.fill();
+    }
+    /* faixas das bordas */
+    g.fillStyle='#f4f1e8';g.fillRect(9,0,5,1024);g.fillRect(242,0,5,1024);
+    /* linha do centro tracejada */
+    for(var d=36;d<1024-40;d+=72)g.fillRect(124,d,8,42);
+    /* cabeceiras: barras brancas nas duas pontas */
+    [18,1024-58].forEach(function(y0){
+      for(var b=0;b<6;b++)g.fillRect(28+b*36,y0,20,40);
+    });
+    /* números da pista, um em cada sentido */
+    g.fillStyle='#ffffff';g.font='800 54px Arial';g.textAlign='center';
+    g.fillText('18',128,150);
+    g.save();g.translate(128,1024-150);g.rotate(Math.PI);g.fillText('36',0,18);g.restore();
+    /* marcas da zona de toque */
+    [250,330,1024-330,1024-250].forEach(function(y1){
+      g.fillRect(58,y1,28,9);g.fillRect(170,y1,28,9);
+    });
+  }else{ /* concreto do pátio */
+    g.fillStyle='#8d8a82';g.fillRect(0,0,512,512);
+    for(var m=0;m<2600;m++){
+      g.fillStyle=rr()<0.5?'rgba(255,255,255,.07)':'rgba(0,0,0,.10)';
+      g.fillRect(rr()*512,rr()*512,2,2);
+    }
+    g.strokeStyle='rgba(52,50,46,.55)';g.lineWidth=3;
+    for(var l=0;l<=512;l+=128){
+      g.beginPath();g.moveTo(l,0);g.lineTo(l,512);g.stroke();
+      g.beginPath();g.moveTo(0,l);g.lineTo(512,l);g.stroke();
+    }
+  }
+  var tex=new THREE.CanvasTexture(c);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+  tex.colorSpace=THREE.SRGBColorSpace;
+  tex.anisotropy=QUALITY.aniso;
+  return tex;
+}
+var fuelTruck=null,fuelHose=null,airportBeacon=null,windsock=null,papiLights=[];
+(function buildAirport(){
+  var grassTex=airportTexture('grass');grassTex.repeat.set(34,34);
+  var grass=new THREE.Mesh(new THREE.PlaneGeometry(2800,2800),
+    new THREE.MeshStandardMaterial({map:grassTex,color:0xb9bd8f,roughness:1,metalness:0,envMapIntensity:0.14}));
+  grass.rotation.x=-Math.PI/2;grass.position.set(0,-0.06,-120);
+  grass.receiveShadow=true;airportGroup.add(grass);
+
+  /* pista: plano com a face para cima (normal +Y), textura com cabeceira e números */
+  var runway=new THREE.Mesh(new THREE.PlaneGeometry(AIRPORT.runwayHalfW*2,940),
+    new THREE.MeshStandardMaterial({map:airportTexture('runway'),roughness:0.92,metalness:0,envMapIntensity:0.22}));
+  runway.rotation.x=-Math.PI/2;
+  runway.position.set(0,0.02,(AIRPORT.thresholdZ+AIRPORT.endZ)/2);
+  runway.receiveShadow=true;airportGroup.add(runway);
+
+  var asphaltMat=new THREE.MeshStandardMaterial({color:0x3a3e44,roughness:0.95,metalness:0,envMapIntensity:0.18});
+  var concreteTex=airportTexture('concrete');concreteTex.repeat.set(4,4);
+  var concreteMat=new THREE.MeshStandardMaterial({map:concreteTex,roughness:0.96,metalness:0,envMapIntensity:0.16});
+  /* pista de táxi ligando a pista ao pátio, com linha amarela */
+  var taxiway=new THREE.Mesh(new THREE.PlaneGeometry(150,24),asphaltMat);
+  taxiway.rotation.x=-Math.PI/2;taxiway.position.set(82,0.035,AIRPORT.apronZ);
+  taxiway.receiveShadow=true;airportGroup.add(taxiway);
+  var taxiLine=new THREE.Mesh(new THREE.PlaneGeometry(150,0.55),
+    new THREE.MeshBasicMaterial({color:0xffd166}));
+  taxiLine.rotation.x=-Math.PI/2;taxiLine.position.set(82,0.06,AIRPORT.apronZ);
+  airportGroup.add(taxiLine);
+  /* pátio de concreto onde ficam caminhão, cones e aviões parados */
+  var apron=new THREE.Mesh(new THREE.PlaneGeometry(170,190),concreteMat);
+  apron.rotation.x=-Math.PI/2;apron.position.set(AIRPORT.apronX,0.03,AIRPORT.apronZ);
+  apron.receiveShadow=true;airportGroup.add(apron);
+  var apronLine=new THREE.Mesh(new THREE.PlaneGeometry(0.55,170),
+    new THREE.MeshBasicMaterial({color:0xffd166}));
+  apronLine.rotation.x=-Math.PI/2;apronLine.position.set(74,0.06,AIRPORT.apronZ);
+  airportGroup.add(apronLine);
+
+  /* luzes da pista acesas ao entardecer: bordas, cabeceira verde, fim vermelho */
+  var edgeGeo=new THREE.SphereGeometry(0.42,8,8);
+  var edgeMat=new THREE.MeshBasicMaterial({color:0xfff2c8});
+  var nEdge=26;
+  var edgeLights=new THREE.InstancedMesh(edgeGeo,edgeMat,nEdge*2);
+  var mtx=new THREE.Matrix4();
+  for(var ei3=0;ei3<nEdge;ei3++){
+    var lz=AIRPORT.thresholdZ-ei3*(940/(nEdge-1));
+    mtx.makeTranslation(-AIRPORT.runwayHalfW-1.6,0.45,lz);edgeLights.setMatrixAt(ei3*2,mtx);
+    mtx.makeTranslation(AIRPORT.runwayHalfW+1.6,0.45,lz);edgeLights.setMatrixAt(ei3*2+1,mtx);
+  }
+  edgeLights.frustumCulled=false;airportGroup.add(edgeLights);
+  function lightRow(z,color,n){
+    var mat=new THREE.MeshBasicMaterial({color:color});
+    for(var i2=0;i2<n;i2++){
+      var s3=new THREE.Mesh(edgeGeo,mat);
+      s3.position.set(-AIRPORT.runwayHalfW+4+i2*((AIRPORT.runwayHalfW*2-8)/(n-1)),0.5,z);
+      airportGroup.add(s3);
+    }
+  }
+  lightRow(AIRPORT.thresholdZ+1,0x2eff7a,7);
+  lightRow(AIRPORT.endZ-1,0xff3b30,7);
+  /* luzes de aproximação antes da cabeceira, alinhadas com o centro */
+  var poleMat=new THREE.MeshStandardMaterial({color:0x555b62,roughness:0.7,metalness:0.4});
+  for(var ap=1;ap<=6;ap++){
+    var az=AIRPORT.thresholdZ+ap*42;
+    var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,3.2,6),poleMat);
+    pole.position.set(0,1.6,az);airportGroup.add(pole);
+    var lamp=new THREE.Mesh(edgeGeo,new THREE.MeshBasicMaterial({color:0xffffff}));
+    lamp.position.set(0,3.3,az);airportGroup.add(lamp);
+  }
+  /* PAPI: quatro luzes ao lado da zona de toque (branco alto, vermelho baixo) */
+  for(var pp2=0;pp2<4;pp2++){
+    var papi=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.8,0.8),
+      new THREE.MeshBasicMaterial({color:pp2<2?0xffffff:0xff3b30}));
+    papi.position.set(-AIRPORT.runwayHalfW-6+pp2*2.2,0.7,AIRPORT.touchZ+24);
+    airportGroup.add(papi);papiLights.push(papi);
+  }
+
+  /* prédios do lado leste, longe da pista */
+  var wallMat=new THREE.MeshStandardMaterial({color:0xb8b2a6,roughness:0.9,metalness:0.05,envMapIntensity:0.25});
+  var roofMat=new THREE.MeshStandardMaterial({color:0x5d6670,roughness:0.8,metalness:0.25,envMapIntensity:0.3});
+  var glassMat=new THREE.MeshStandardMaterial({color:0x2c4256,roughness:0.18,metalness:0.35,emissive:0xffb85e,emissiveIntensity:0.55,envMapIntensity:0.9});
+  function building(x,z,w,h,d,mat){
+    var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat||wallMat);
+    b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;
+    airportGroup.add(b);
+    AIRPORT.buildings.push({x:x,z:z,hw:w/2,hd:d/2,h:h});
+    return b;
+  }
+  /* terminal com faixa de janelas acesas */
+  building(196,-30,96,17,42);
+  var terminalRoof=building(196,-30,102,2.2,48,roofMat);terminalRoof.position.y=18.1;
+  AIRPORT.buildings.pop(); /* telhado não é prédio novo para colisão */
+  var windows=new THREE.Mesh(new THREE.BoxGeometry(92,5.5,0.6),glassMat);
+  windows.position.set(196,10.5,-8.6);airportGroup.add(windows);
+  var windows2=windows.clone();windows2.position.z=-51.4;airportGroup.add(windows2);
+  /* hangares com teto curvo e porta grande virada para o pátio */
+  [-190,-262].forEach(function(hz){
+    building(196,hz,78,15,52);
+    var roof=new THREE.Mesh(new THREE.CylinderGeometry(27,27,80,18,1,false,0,Math.PI),
+      new THREE.MeshStandardMaterial({color:0x707a84,roughness:0.75,metalness:0.3,envMapIntensity:0.35,side:THREE.DoubleSide}));
+    roof.rotation.z=Math.PI/2;roof.rotation.y=Math.PI/2;
+    roof.scale.set(1,1,0.42);roof.position.set(196,15,hz);
+    roof.castShadow=true;airportGroup.add(roof);
+    var door=new THREE.Mesh(new THREE.BoxGeometry(0.7,11,38),
+      new THREE.MeshStandardMaterial({color:0x46525e,roughness:0.65,metalness:0.4}));
+    door.position.set(156.6,5.5,hz);airportGroup.add(door);
+  });
+  /* torre de controle com cabine de vidro acesa e farol girando */
+  var towerBody=new THREE.Mesh(new THREE.CylinderGeometry(4.2,5.6,40,12),wallMat);
+  towerBody.position.set(118,20,96);towerBody.castShadow=true;airportGroup.add(towerBody);
+  AIRPORT.buildings.push({x:118,z:96,hw:6,hd:6,h:46});
+  var cab=new THREE.Mesh(new THREE.CylinderGeometry(7.5,6.2,6,12),glassMat);
+  cab.position.set(118,43,96);cab.castShadow=true;airportGroup.add(cab);
+  var cabRoof=new THREE.Mesh(new THREE.CylinderGeometry(8.4,8.4,1.4,12),roofMat);
+  cabRoof.position.set(118,46.7,96);airportGroup.add(cabRoof);
+  var antenna2=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,9,6),poleMat);
+  antenna2.position.set(118,51.5,96);airportGroup.add(antenna2);
+  airportBeacon=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0x53ffb0,transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+  airportBeacon.scale.set(7,7,1);airportBeacon.position.set(118,48.4,96);
+  airportGroup.add(airportBeacon);
+
+  /* caminhão de combustível esperando no pátio (anda até o avião no abastecimento) */
+  fuelTruck=new THREE.Group();
+  var truckWhite=new THREE.MeshStandardMaterial({color:0xf0ede6,roughness:0.5,metalness:0.2,envMapIntensity:0.5});
+  var truckOrange=new THREE.MeshStandardMaterial({color:0xe8762a,roughness:0.55,metalness:0.2,envMapIntensity:0.5});
+  var cabT=new THREE.Mesh(new THREE.BoxGeometry(3.2,3.0,3.4),truckOrange);
+  cabT.position.set(0,2.2,-5.6);cabT.castShadow=true;fuelTruck.add(cabT);
+  var cabGlass=new THREE.Mesh(new THREE.BoxGeometry(2.9,1.3,0.3),glassMat);
+  cabGlass.position.set(0,2.9,-7.35);fuelTruck.add(cabGlass);
+  var tankT=new THREE.Mesh(new THREE.CylinderGeometry(2.0,2.0,8.6,18),truckWhite);
+  tankT.rotation.x=Math.PI/2;tankT.position.set(0,2.6,0.6);tankT.castShadow=true;fuelTruck.add(tankT);
+  var tankStripe=new THREE.Mesh(new THREE.CylinderGeometry(2.04,2.04,1.1,18),truckOrange);
+  tankStripe.rotation.x=Math.PI/2;tankStripe.position.set(0,2.6,0.6);fuelTruck.add(tankStripe);
+  var chassis=new THREE.Mesh(new THREE.BoxGeometry(3.0,0.7,13.5),
+    new THREE.MeshStandardMaterial({color:0x33383f,roughness:0.8,metalness:0.3}));
+  chassis.position.set(0,0.95,-0.6);fuelTruck.add(chassis);
+  var wheelGeo=new THREE.CylinderGeometry(0.85,0.85,0.6,14);
+  var wheelMat=new THREE.MeshStandardMaterial({color:0x191c20,roughness:0.95});
+  [[-1.55,-5.4],[1.55,-5.4],[-1.55,2.6],[1.55,2.6],[-1.55,4.6],[1.55,4.6]].forEach(function(wp){
+    var wh=new THREE.Mesh(wheelGeo,wheelMat);
+    wh.rotation.z=Math.PI/2;wh.position.set(wp[0],0.85,wp[1]);fuelTruck.add(wh);
+  });
+  var truckBeacon=new THREE.Mesh(new THREE.SphereGeometry(0.34,10,8),
+    new THREE.MeshBasicMaterial({color:0xffb347}));
+  truckBeacon.position.set(0,4.05,-5.6);fuelTruck.add(truckBeacon);
+  fuelTruck.userData.beacon=truckBeacon;
+  fuelTruck.position.set(96,0,-178);
+  fuelTruck.rotation.y=0.5;
+  airportGroup.add(fuelTruck);
+  /* mangueira do caminhão até o avião, aparece no abastecimento */
+  fuelHose=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,1,8),
+    new THREE.MeshStandardMaterial({color:0x22262c,roughness:0.85}));
+  fuelHose.visible=false;fuelHose.frustumCulled=false;airportGroup.add(fuelHose);
+
+  /* cones laranja no pátio e na beira da pista de táxi */
+  var coneGeo=new THREE.ConeGeometry(0.55,1.25,10);
+  var coneMat=new THREE.MeshStandardMaterial({color:0xe86a1e,roughness:0.8});
+  var cones=new THREE.InstancedMesh(coneGeo,coneMat,42);
+  var cseed=777;function crand(){cseed=(cseed*16807)%2147483647;return (cseed-1)/2147483646;}
+  for(var cn=0;cn<42;cn++){
+    var cx2,cz2;
+    if(cn<18){cx2=52+cn*5.2;cz2=AIRPORT.apronZ+(cn%2?14.5:-14.5);}
+    else{cx2=58+crand()*128;cz2=AIRPORT.apronZ-82+crand()*164;}
+    mtx.makeTranslation(cx2,0.62,cz2);cones.setMatrixAt(cn,mtx);
+  }
+  cones.frustumCulled=false;airportGroup.add(cones);
+
+  /* postes de luz do pátio */
+  [[66,-52],[66,-188],[150,-52],[150,-188]].forEach(function(lp){
+    var post=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.28,15,8),poleMat);
+    post.position.set(lp[0],7.5,lp[1]);airportGroup.add(post);
+    var head=new THREE.Mesh(new THREE.SphereGeometry(0.65,10,8),
+      new THREE.MeshBasicMaterial({color:0xfff2c8}));
+    head.position.set(lp[0],15.2,lp[1]);airportGroup.add(head);
+    var glow2=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffd9a0,transparent:true,opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending}));
+    glow2.scale.set(9,9,1);glow2.position.copy(head.position);airportGroup.add(glow2);
+  });
+
+  /* dois aviões pequenos parados no pátio, para dar escala */
+  [[142,-78,0.7],[142,-162,-0.5]].forEach(function(pp3){
+    var parked=new THREE.Group();
+    var pBody=new THREE.Mesh(new THREE.CapsuleGeometry(1.15,6.5,6,12),truckWhite);
+    pBody.rotation.x=Math.PI/2;pBody.position.y=1.9;pBody.castShadow=true;parked.add(pBody);
+    var pWing=new THREE.Mesh(new THREE.BoxGeometry(11.5,0.28,2.1),
+      new THREE.MeshStandardMaterial({color:0xc8ccd2,roughness:0.55,metalness:0.3}));
+    pWing.position.set(0,2.5,0.4);pWing.castShadow=true;parked.add(pWing);
+    var pTail=new THREE.Mesh(new THREE.BoxGeometry(4.2,0.22,1.2),pWing.material);
+    pTail.position.set(0,2.4,4.3);parked.add(pTail);
+    var pFin=new THREE.Mesh(new THREE.BoxGeometry(0.22,2.0,1.5),truckOrange);
+    pFin.position.set(0,3.4,4.3);parked.add(pFin);
+    parked.position.set(pp3[0],0,pp3[1]);parked.rotation.y=pp3[2];
+    airportGroup.add(parked);
+  });
+
+  /* biruta ao lado da pista */
+  var sockPole=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,8,6),poleMat);
+  sockPole.position.set(-38,4,120);airportGroup.add(sockPole);
+  windsock=new THREE.Mesh(new THREE.ConeGeometry(0.85,4.6,10,1,true),
+    new THREE.MeshStandardMaterial({color:0xe8762a,roughness:0.85,side:THREE.DoubleSide}));
+  windsock.rotation.z=Math.PI/2-0.22;
+  windsock.position.set(-35.8,7.7,120);airportGroup.add(windsock);
+
+  /* árvores ao redor, longe da pista, do pátio e da aproximação */
+  var nTrees=QUALITY.tier==='celular'?130:190;
+  var foliage2=new THREE.InstancedMesh(new THREE.ConeGeometry(3.6,12,8),
+    new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,flatShading:true}),nTrees);
+  var trunks2=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.45,0.6,4,6),
+    new THREE.MeshStandardMaterial({color:0x5a4230,roughness:1}),nTrees);
+  var q2=new THREE.Quaternion(),e2=new THREE.Euler(),p2=new THREE.Vector3(),s4=new THREE.Vector3(),cc3=new THREE.Color();
+  var tseed=2026;function trand(){tseed=(tseed*16807)%2147483647;return (tseed-1)/2147483646;}
+  var placed=0,guard=0;
+  while(placed<nTrees&&guard++<3000){
+    var tx=(trand()-0.5)*1900,tz=-120+(trand()-0.5)*1900;
+    if(Math.abs(tx)<95&&tz>-720&&tz<760)continue;          /* faixa da pista e aproximação */
+    if(tx>35&&tx<275&&tz>-360&&tz<160)continue;            /* pátio e prédios */
+    var ts2=0.8+trand()*1.15;
+    e2.set((trand()-0.5)*0.1,trand()*Math.PI,(trand()-0.5)*0.1);q2.setFromEuler(e2);
+    p2.set(tx,6*ts2,tz);s4.set(ts2,ts2,ts2);
+    mtx.compose(p2,q2,s4);foliage2.setMatrixAt(placed,mtx);
+    foliage2.setColorAt(placed,cc3.setHSL(0.30+trand()*0.06,0.42,0.20+trand()*0.13));
+    p2.y=1.8*ts2;mtx.compose(p2,q2,s4);trunks2.setMatrixAt(placed,mtx);
+    placed++;
+  }
+  foliage2.count=placed;trunks2.count=placed;
+  foliage2.frustumCulled=false;trunks2.frustumCulled=false;
+  airportGroup.add(foliage2);airportGroup.add(trunks2);
+
+  /* montanhas ao fundo, fechando o horizonte no entardecer */
+  var mountMat=new THREE.MeshStandardMaterial({color:0x5d5468,roughness:1,flatShading:true,envMapIntensity:0.12});
+  var mountMat2=new THREE.MeshStandardMaterial({color:0x4c5a52,roughness:1,flatShading:true,envMapIntensity:0.12});
+  for(var mi2=0;mi2<22;mi2++){
+    var ma=mi2/22*Math.PI*2+0.14;
+    var mr=1050+((mi2*137)%420);
+    var mh=150+((mi2*89)%190);
+    var mount=new THREE.Mesh(new THREE.ConeGeometry(300+((mi2*61)%260),mh,7),mi2%2?mountMat:mountMat2);
+    mount.position.set(Math.cos(ma)*mr,mh/2-8,-120+Math.sin(ma)*mr);
+    mount.rotation.y=mi2*0.7;
+    airportGroup.add(mount);
+  }
+})();
 
 
 /* ---------- o caça ---------- */
@@ -1414,6 +1813,45 @@ detailed.children.slice().forEach(function(o){
 });
 fxGroup.add(strobe);
 var wingTipX=5.0,trailZ=1.95,flameBaseZ=5.95;
+
+/* trem de pouso da fase 3: pernas que dobram para trás ao recolher.
+   Baixado, a roda encosta uns 2 m abaixo do centro do avião. */
+var gearLegs=[];
+var gearGroup=new THREE.Group();plane.add(gearGroup);
+(function buildGear(){
+  var strutMat=new THREE.MeshStandardMaterial({color:0xd8dde2,roughness:0.35,metalness:0.6,envMapIntensity:0.7});
+  var tireMat=new THREE.MeshStandardMaterial({color:0x191c20,roughness:0.95});
+  var hubMat=new THREE.MeshStandardMaterial({color:0x9aa2ab,roughness:0.4,metalness:0.6});
+  function leg(x,z,len,wheelR){
+    var pivot=new THREE.Group();pivot.position.set(x,-0.45,z);
+    var strut=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,len,8),strutMat);
+    strut.position.y=-len/2;strut.castShadow=true;pivot.add(strut);
+    var wheel=new THREE.Mesh(new THREE.CylinderGeometry(wheelR,wheelR,wheelR*0.62,16),tireMat);
+    wheel.rotation.z=Math.PI/2;wheel.position.y=-len;wheel.castShadow=true;pivot.add(wheel);
+    var hub=new THREE.Mesh(new THREE.CylinderGeometry(wheelR*0.45,wheelR*0.45,wheelR*0.66,12),hubMat);
+    hub.rotation.z=Math.PI/2;hub.position.y=-len;pivot.add(hub);
+    var door=new THREE.Mesh(new THREE.BoxGeometry(0.05,len*0.8,wheelR*1.5),
+      new THREE.MeshStandardMaterial({color:0xb9c2ca,roughness:0.55,metalness:0.35}));
+    door.position.set(x>0?0.22:(x<0?-0.22:0.2),-len*0.42,0);pivot.add(door);
+    gearGroup.add(pivot);
+    gearLegs.push({pivot:pivot,wheel:wheel,hub:hub});
+    return pivot;
+  }
+  leg(0,-3.15,1.35,0.42);      /* roda do nariz */
+  leg(-1.25,1.05,1.42,0.55);   /* trem principal esquerdo */
+  leg(1.25,1.05,1.42,0.55);    /* trem principal direito */
+  gearGroup.visible=false;
+})();
+/* farol de pouso: luz de verdade + cone visível, acende com o trem baixado */
+var landingLight=new THREE.SpotLight(0xfff2d8,0,260,0.34,0.55,1.1);
+landingLight.position.set(0,-0.3,-4.6);plane.add(landingLight);
+landingLight.target.position.set(0,-7,-70);plane.add(landingLight.target);
+var landingCone=new THREE.Mesh(new THREE.ConeGeometry(7,62,18,1,true),
+  new THREE.MeshBasicMaterial({color:0xffe9bb,transparent:true,opacity:0,depthWrite:false,
+    blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+landingCone.rotation.x=-Math.PI/2-0.10;
+landingCone.position.set(0,-3.4,-34);
+plane.add(landingCone);
 
 /* rastros de condensação: fitas com largura e fade (bem mais bonitas que pontos) */
 var TRAIL=96;
@@ -1774,7 +2212,7 @@ var state={
   lockTarget:null,lockTimer:0,locked:false,lockBeepT:0,toastT:0,crashed:false
 };
 var crash=null; /* animação de queda: {t,dur,type,gentle,vel,groundY,camYaw,fxT} */
-var keys={},btnState={left:0,right:0,up:0,down:0,fire:0,rudderLeft:0,rudderRight:0};
+var keys={},btnState={left:0,right:0,up:0,down:0,fire:0,rudderLeft:0,rudderRight:0,brake:0};
 var dragSteer=null;
 
 function forwardVec(){
@@ -1976,13 +2414,13 @@ function applyLayers(){
   exhaustLight.visible=layerOn.material;
   scene.environment=layerOn.material?envTex:null;
   sun.visible=layerOn.luz;rim.visible=layerOn.luz;fill.visible=layerOn.luz;
-  hemi.intensity=layerOn.luz?(phase===2?0.72:0.78):1.8;
+  hemi.intensity=layerOn.luz?(phase===2?0.72:(phase===3?0.74:0.78)):1.8;
   renderer.toneMappingExposure=layerOn.luz?1.22:0.95;
-  document.getElementById('grade').style.display=(layerOn.luz&&layerOn.atmosfera&&phase!==2)?'block':'none';
+  document.getElementById('grade').style.display=(layerOn.luz&&layerOn.atmosfera&&phase===1)?'block':'none';
   sky.visible=layerOn.atmosfera;
   sunSprite.visible=layerOn.atmosfera;
   sunCore.visible=layerOn.atmosfera;
-  scene.fog=layerOn.atmosfera?(phase===2?new THREE.Fog(0xc9855c,700,3400):new THREE.Fog(0xe8935f,200,1450)):null;
+  scene.fog=layerOn.atmosfera?(phase===2?new THREE.Fog(0xc9855c,700,3400):(phase===3?new THREE.Fog(0xd98a5f,320,2700):new THREE.Fog(0xe8935f,200,1450))):null;
   oceanUniforms.uAtmo.value=layerOn.atmosfera?1:0;
   cloudsGroup.visible=layerOn.particulas;
   dust.visible=layerOn.particulas;
@@ -2051,19 +2489,28 @@ $('closeLayersBtn').addEventListener('click',closeLayers);
 function startFlight(ph){
   initAudio();
   if(audio&&audio.ctx.state==='suspended')audio.ctx.resume();
-  phase=(ph===2)?2:1;
+  phase=(ph===2||ph===3)?ph:1;
   document.body.classList.toggle('phase2',phase===2);
+  document.body.classList.toggle('phase3',phase===3);
   canyonGroup.visible=phase===2;
+  airportGroup.visible=phase===3;
   layoutCloudsForPhase();
   applyLayers();
   ocean.visible=phase===1;
   islands.forEach(function(isl){isl.visible=phase===1;});
   enemies.forEach(function(en){en.group.visible=phase===1&&en.alive;});
   resetMission();
+  resetAirport();
+  closePhaseMenu();
   state.mode='flying';state.kills=0;state.elapsed=0;state.freeFlight=false;state.barrelT=-1;
   if(phase===2){
     state.pos.set(canyonCenterX(CANYON.startS),44,-CANYON.startS);
     state.yaw=canyonHeadingYaw(CANYON.startS);state.pitch=0;state.roll=0;
+  }else if(phase===3){
+    /* aproximação ao entardecer, um pouco fora do eixo para alinhar na pista */
+    state.pos.set(28,92,900);
+    state.yaw=0.035;state.pitch=-0.105;state.roll=0;
+    airport.prevY=state.pos.y;
   }else{
     state.pos.set(0,62,0);state.yaw=0.35;state.pitch=0;state.roll=0;
   }
@@ -2072,8 +2519,10 @@ function startFlight(ph){
     var dx=isl.position.x,dz=isl.position.z,lim=isl.userData.R+90;
     if(dx*dx+dz*dz<lim*lim){isl.position.x+=700;isl.position.z-=700;}
   });
-  state.quat.setFromEuler(new THREE.Euler(0,phase===2?state.yaw:0.35,0,'YXZ'));
+  state.quat.setFromEuler(new THREE.Euler(phase===3?state.pitch:0,
+    phase===1?0.35:state.yaw,0,'YXZ'));
   if(phase===2){state.speed=64;state.targetSpeed=64;}
+  else if(phase===3){state.speed=48;state.targetSpeed=46;}
   else{state.speed=42;state.targetSpeed=42;}
   mission.prevF.copy(forwardVec());
   state.missileAmmo=state.missileMax;state.missileCooldown=0;state.missileReloadT=0;
@@ -2083,32 +2532,42 @@ function startFlight(ph){
   trails.forEach(function(t){t.history.length=0;});
   snapCamera=true;
   resetEnemies();
-  if(phase===2)enemies.forEach(function(en){en.group.visible=false;});
+  if(phase!==1)enemies.forEach(function(en){en.group.visible=false;});
   bullets.forEach(function(b){b.life=0;b.mesh.visible=false;});
   missiles.forEach(function(m){m.life=0;m.target=null;m.group.visible=false;});
   smokePuffs.forEach(function(p){p.life=0;p.sprite.visible=false;});
-  $('missileCount').textContent=phase===2?'1':String(state.missileAmmo);
-  $('killsLab').textContent=phase===2?'ritmo':'inimigos';
-  $('missilesLab').textContent=phase===2?'bomba':'mísseis';
+  $('missileCount').textContent=phase===2?'1':(phase===3?'28%':String(state.missileAmmo));
+  $('killsLab').textContent=phase===2?'ritmo':(phase===3?'etapa':'inimigos');
+  $('missilesLab').textContent=phase===2?'bomba':(phase===3?'combust.':'mísseis');
+  $('gLab').textContent=phase===3?'trem':'força G';
+  $('gCount').textContent=phase===3?'↑':'1,0';
   $('btnMissile').textContent=phase===2?'Bomba':'Míssil';
   $('btnMissile').classList.remove('ready');
-  $('btnFire').textContent=phase===2?'Bomba':'Tiro';
+  $('btnFire').textContent=phase===2?'Bomba':(phase===3?'Trem':'Tiro');
+  $('btnFire').setAttribute('aria-label',phase===3?'Baixar ou recolher o trem de pouso, tecla G':
+    (phase===2?'Soltar a bomba':'Atirar nos inimigos'));
+  $('btnRoll').textContent=phase===3?'Freio':'Giro';
+  $('btnRoll').setAttribute('aria-label',phase===3?'Freio no chão, segure para parar':'Fazer um giro completo com o avião');
   $('btnMissile').setAttribute('aria-label',phase===2?'Soltar a bomba no alvo':'Lançar míssil no alvo travado');
   $('hint').textContent=controlHint();
   prepareTiltForFlight(); /* no modo inclinação: pede permissão no toque e calibra o centro ao decolar */
   $('againBtn').textContent='Voar de novo';
-  $('freeBtn').textContent=phase===2?'Fase 1 · Mar':'Continuar livre';
+  $('freeBtn').textContent=phase===2?'Fase 1 · Mar':(phase===3?'Trocar de fase':'Continuar livre');
   $('startSheet').classList.add('hidden');
   $('endSheet').classList.add('hidden');
+  $('pauseBtn').textContent='Pausa';
   setPlayingUI(true);
   showHintBriefly();
-  $('killCount').textContent=phase===2?'0:00':'0/'+state.totalKills;
+  $('killCount').textContent=phase===2?'0:00':(phase===3?'Pouso':'0/'+state.totalKills);
   if(phase===2)showToast('Fase 2: baixo no canyon, meta 2:30 até a bomba no alvo');
+  if(phase===3)showToast('Fase 3: alinhe na pista, baixe o trem (G) e pouse suave',3.4);
 }
 $('startBtn').addEventListener('click',function(){startFlight(1);});
 $('startCanyonBtn').addEventListener('click',function(){startFlight(2);});
+$('startAirportBtn').addEventListener('click',function(){startFlight(3);});
 $('againBtn').addEventListener('click',function(){startFlight(phase);});
 $('freeBtn').addEventListener('click',function(){
+  if(phase===3){openPhaseMenu();return;}
   if(phase===2){startFlight(1);return;}
   if(state.crashed){startFlight(1);state.freeFlight=true;return;}
   state.freeFlight=true;state.mode='flying';setPlayingUI(true);
@@ -2118,6 +2577,38 @@ $('pauseBtn').addEventListener('click',function(){
   if(state.mode==='flying'){state.mode='paused';$('pauseBtn').textContent='Voltar';}
   else if(state.mode==='paused'){state.mode='flying';$('pauseBtn').textContent='Pausa';}
 });
+/* trocar de fase a qualquer hora: botão Fases no topo, escolha rápida,
+   sem voltar para a tela inicial. Enquanto o menu está aberto o voo congela. */
+var phaseMenuOpen=false;
+function openPhaseMenu(){
+  phaseMenuOpen=true;
+  var menu=$('phaseMenu');
+  menu.classList.add('open');
+  $('phasesBtn').setAttribute('aria-expanded','true');
+  var btns=menu.querySelectorAll('button[data-phase]');
+  for(var i=0;i<btns.length;i++)
+    btns[i].classList.toggle('current',Number(btns[i].getAttribute('data-phase'))===phase);
+}
+function closePhaseMenu(){
+  phaseMenuOpen=false;
+  var menu=$('phaseMenu');
+  if(menu)menu.classList.remove('open');
+  var btn=$('phasesBtn');
+  if(btn)btn.setAttribute('aria-expanded','false');
+}
+$('phasesBtn').addEventListener('click',function(){
+  if(phaseMenuOpen)closePhaseMenu();else openPhaseMenu();
+});
+(function wirePhaseMenu(){
+  var btns=$('phaseMenu').querySelectorAll('button[data-phase]');
+  for(var i=0;i<btns.length;i++){
+    (function(btn){
+      btn.addEventListener('click',function(){
+        startFlight(Number(btn.getAttribute('data-phase')));
+      });
+    })(btns[i]);
+  }
+})();
 $('soundBtn').addEventListener('click',function(){
   soundOn=!soundOn;
   $('soundBtn').textContent=soundOn?'Som':'Mudo';
@@ -2134,6 +2625,11 @@ try{
 var analogState={roll:0,pitch:0};
 var tiltState={roll:0,pitch:0};
 function controlHint(){
+  if(phase===3){
+    if(controlMode==='tilt')return 'Incline para alinhar na pista · baixe o trem no botão Trem · pouse suave e freie';
+    if(controlMode==='analog')return 'Esquerdo alinha · direito controla a descida · baixe o trem no botão Trem · pouse suave';
+    return 'Alinhe na pista · G baixa o trem · pouse suave a uns 165 km/h · Ctrl freia no chão';
+  }
   if(controlMode==='tilt')return phase===2?
     'Incline o celular nas curvas · puxe a parte de cima para subir · baixo no canyon · bomba no marcador verde':
     'Incline o celular para girar · puxe a parte de cima para subir · incline + puxe para curvar';
@@ -2226,9 +2722,12 @@ function setupStick(id,axis){
 setupStick('stickRoll','roll');
 setupStick('stickPitch','pitch');
 var throttlePointer=null;
+function throttleMin(){return (phase===3&&airport.onGround)?0:24;}
 function syncThrottle(){
   var el=$('throttle');if(!el)return;
-  var pct=Math.max(0,Math.min(1,(state.targetSpeed-24)/(88-24)));
+  var tMin=throttleMin();
+  el.setAttribute('aria-valuemin',String(tMin));
+  var pct=Math.max(0,Math.min(1,(state.targetSpeed-tMin)/(88-tMin)));
   $('throttleFill').style.height=(pct*100)+'%';
   $('throttleKnob').style.bottom='calc('+(pct*100)+'% - '+(pct*22)+'px)';
   el.setAttribute('aria-valuenow',String(Math.round(state.targetSpeed)));
@@ -2236,7 +2735,8 @@ function syncThrottle(){
 function throttleFromEvent(e){
   var el=$('throttle'),r=el.getBoundingClientRect();
   var pct=1-Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height)));
-  state.targetSpeed=24+pct*(88-24);
+  var tMin=throttleMin();
+  state.targetSpeed=tMin+pct*(88-tMin);
   syncThrottle();
 }
 if($('throttle')){
@@ -2410,23 +2910,31 @@ function holdButton(id,key){
 holdButton('btnLeft','left');holdButton('btnRight','right');
 holdButton('btnUp','up');holdButton('btnDown','down');
 holdButton('btnFire','fire');
-$('btnFire').addEventListener('pointerdown',function(){if(phase===2)dropBomb();});
+$('btnFire').addEventListener('pointerdown',function(){
+  if(phase===2)dropBomb();
+  else if(phase===3)toggleGear();
+});
 holdButton('btnRudderLeft','rudderLeft');holdButton('btnRudderRight','rudderRight');
-$('btnRoll').addEventListener('click',function(){startBarrel();});
+holdButton('btnRoll','brake'); /* na fase 3 o botão Giro vira Freio segurado */
+$('btnRoll').addEventListener('click',function(){if(phase!==3)startBarrel();});
 $('btnMissile').addEventListener('pointerdown',function(e){e.preventDefault();
-  if(phase===2)dropBomb();else tryLaunchMissile();});
+  if(phase===2)dropBomb();else if(phase===1)tryLaunchMissile();});
 $('btnFast').addEventListener('click',function(){state.targetSpeed=Math.min(88,state.targetSpeed+9);});
-$('btnSlow').addEventListener('click',function(){state.targetSpeed=Math.max(24,state.targetSpeed-9);});
+$('btnSlow').addEventListener('click',function(){
+  state.targetSpeed=Math.max(throttleMin(),state.targetSpeed-9);
+});
 
 window.addEventListener('keydown',function(e){
   keys[e.key.toLowerCase()]=true;
   if(e.key===' '){e.preventDefault();
     if(state.mode==='menu')startFlight(1);
     else if(state.mode==='flying'&&phase===2&&!e.repeat)dropBomb();
+    /* na fase 3, Espaço segurado é freio no chão (lido no passo do jogo) */
   }
-  if((e.key.toLowerCase()==='b'||e.key.toLowerCase()==='r')&&state.mode==='flying'&&!e.repeat)startBarrel();
+  if(e.key.toLowerCase()==='g'&&state.mode==='flying'&&phase===3&&!e.repeat)toggleGear();
+  if((e.key.toLowerCase()==='b'||e.key.toLowerCase()==='r')&&state.mode==='flying'&&phase!==3&&!e.repeat)startBarrel();
   if(e.key.toLowerCase()==='m'&&state.mode==='flying'&&!e.repeat){
-    if(phase===2)dropBomb();else tryLaunchMissile();
+    if(phase===2)dropBomb();else if(phase===1)tryLaunchMissile();
   }
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>=0)e.preventDefault();
 });
@@ -2592,6 +3100,7 @@ function killEnemy(en){
 /* ---------- queda na água e batida na terra ---------- */
 /* altura do terreno em (x,z): 0 no mar, cone da ilha + faixa de areia */
 function terrainHeightAt(x,z){
+  if(phase===3)return 0; /* aeroporto plano; prédios têm colisão própria */
   if(phase===2)return canyonHeightAt(x,z);
   var best=0;
   for(var i=0;i<islands.length;i++){
@@ -2685,7 +3194,12 @@ function finishCrash(){
   else if(type==='water'){titulo='Você caiu no mar';texto='O impacto na água foi forte demais. ';}
   else if(gentle){titulo='Pouso na ilha';texto='Você deslizou na ilha e parou, com o avião inteiro. ';}
   else{titulo='Você bateu na ilha';texto='A batida na terra foi forte demais. ';}
-  if(phase===2){
+  if(phase===3){
+    titulo=airport.crashTitle||titulo;
+    texto=(airport.crashText||texto)+' Tempo: '+tempo+'.';
+    $('againBtn').textContent='Tentar de novo';
+    $('freeBtn').textContent='Trocar de fase';
+  }else if(phase===2){
     if(mission.stage==='climb'){titulo='Não puxou o bastante';texto='Você bateu na montanha da saída. Depois da bomba, puxe tudo e acelere para subir por cima. ';}
     else if(mission.stage==='popup'||mission.stage==='dive'){titulo='Você bateu na montanha';texto='A montanha do fim do canyon não perdoa. Suba por cima dela antes de mergulhar no alvo. ';}
     else{titulo='Você bateu na parede do canyon';texto='Curva fechada pede inclinar e puxar o manche junto, sem subir acima das paredes. ';}
@@ -2758,7 +3272,7 @@ function updateCrash(dt){
 }
 /* checa batida depois de mover: água no nível 0, terra na altura da ilha */
 function checkCrash(){
-  if(state.mode!=='flying')return;
+  if(state.mode!=='flying'||phase===3)return; /* fase 3 tem contato próprio com a pista */
   var groundY=terrainHeightAt(state.pos.x,state.pos.z);
   var clearance=state.pos.y-groundY;
   if(clearance>1.45)return; /* voo baixo normal não dispara */
@@ -3080,6 +3594,471 @@ function updateMission(dt){
   mission.guideLabel=label;
 }
 
+/* ---------- missão do aeroporto (fase 3) ----------
+   Ordem pedida pelo Júnior: pousar, abastecer e fazer o checklist,
+   depois decolar de novo. Tudo em aeroporto normal em terra. */
+var airport={
+  stage:'approach', /* approach | rollout | service | takeoff | climb | done */
+  gear:0,gearTarget:0,onGround:false,heading:0,pitchGround:0,vy:0,prevY:0,
+  fuel:28,serviceT:0,stopT:0,sparksT:0,surfaceTestT:0,engineTestT:0,lightsTestT:0,gearWiggleT:0,
+  checked:{gear:false,fuel:false,surfaces:false,engine:false,lights:false},
+  checklistSkipped:false,fuelPrompted:false,rotatePrompted:false,gearPrompted:false,
+  landing:null,takeoff:null,checklistScore:0,crashTitle:'',crashText:'',
+  guidePos:new THREE.Vector3(0,2,AIRPORT.touchZ),guideLabel:'Pista a'
+};
+function resetAirport(){
+  airport.stage='approach';airport.gear=0;airport.gearTarget=0;
+  airport.onGround=false;airport.heading=0.035;airport.pitchGround=0;
+  airport.vy=0;airport.prevY=92;airport.fuel=28;airport.serviceT=0;airport.stopT=0;
+  airport.sparksT=0;airport.surfaceTestT=0;airport.engineTestT=0;
+  airport.lightsTestT=0;airport.gearWiggleT=0;
+  airport.checked={gear:false,fuel:false,surfaces:false,engine:false,lights:false};
+  airport.checklistSkipped=false;airport.fuelPrompted=false;
+  airport.rotatePrompted=false;airport.gearPrompted=false;
+  airport.landing=null;airport.takeoff=null;airport.checklistScore=0;
+  airport.crashTitle='';airport.crashText='';
+  if(fuelTruck){fuelTruck.position.set(96,0,-178);fuelTruck.rotation.y=0.5;}
+  if(fuelHose)fuelHose.visible=false;
+  var panel=document.getElementById('checklist');
+  if(panel)panel.classList.remove('open');
+  syncChecklistUI();
+  updateGearVisual(0);
+}
+function gearContactY(){return 1.28+0.74*airport.gear;}
+function updateGearVisual(dt){
+  if(phase===3&&state.mode!=='paused'){
+    var diff=airport.gearTarget-airport.gear;
+    var stepG=dt/1.35;
+    airport.gear+=Math.max(-stepG,Math.min(stepG,diff));
+    airport.gear=Math.max(0,Math.min(1,airport.gear));
+  }
+  var wiggle=airport.gearWiggleT>0?Math.sin(elapsedT*22)*0.035*airport.gearWiggleT:0;
+  gearLegs.forEach(function(leg){
+    leg.pivot.rotation.x=-(1-airport.gear)*1.45+wiggle;
+    if(airport.onGround&&state.speed>0.2){
+      leg.wheel.rotation.x+=state.speed*dt/0.5;
+      leg.hub.rotation.x=leg.wheel.rotation.x;
+    }
+  });
+  gearGroup.visible=phase===3&&airport.gear>0.02;
+  var lightOn=phase===3&&airport.gear>0.45&&
+    (airport.stage==='approach'||airport.stage==='takeoff'||airport.stage==='climb'||airport.lightsTestT>0);
+  landingLight.intensity=lightOn?520:0;
+  landingCone.material.opacity=lightOn?0.085:0;
+}
+function toggleGear(){
+  if(phase!==3||state.mode!=='flying')return;
+  if(airport.stage==='service'){
+    showToast('Confira o trem no checklist, tocando no item Trem de pouso');
+    return;
+  }
+  if(airport.onGround&&airport.gearTarget>0.5){
+    showToast('No chão não dá para recolher o trem');
+    beep(220,0.12,0.07);return;
+  }
+  airport.gearTarget=airport.gearTarget>0.5?0:1;
+  showToast(airport.gearTarget>0.5?'Baixando o trem de pouso':'Recolhendo o trem de pouso');
+  beep(airport.gearTarget>0.5?880:660,0.14,0.08);
+}
+function airportPaved(x,z){
+  if(Math.abs(x)<=25&&z<=332&&z>=-632)return true;                    /* pista */
+  if(x>=-4&&x<=162&&Math.abs(z-AIRPORT.apronZ)<=14)return true;       /* táxi */
+  if(x>=36&&x<=208&&z>=-216&&z<=-24)return true;                      /* pátio */
+  return false;
+}
+function airportBuildingAt(x,z,y){
+  for(var i=0;i<AIRPORT.buildings.length;i++){
+    var b=AIRPORT.buildings[i];
+    if(Math.abs(x-b.x)<=b.hw+2.5&&Math.abs(z-b.z)<=b.hd+2.5&&y<b.h+1.4)return b;
+  }
+  return null;
+}
+function airportCrash(titulo,texto,gentle){
+  if(state.mode!=='flying')return;
+  airport.crashTitle=titulo;airport.crashText=texto;
+  airport.stage='done';airport.onGround=false;
+  var panel=document.getElementById('checklist');
+  if(panel)panel.classList.remove('open');
+  if(fuelHose)fuelHose.visible=false;
+  state.pos.y=Math.max(state.pos.y,1.35);
+  startCrash('land',0,!!gentle);
+}
+function touchdownAirport(){
+  syncAngles();
+  var vy=airport.vy,speed=state.speed;
+  var onRunway=Math.abs(state.pos.x)<=AIRPORT.runwayHalfW&&
+    state.pos.z<=AIRPORT.thresholdZ+12&&state.pos.z>=AIRPORT.endZ-12;
+  var paved=airportPaved(state.pos.x,state.pos.z);
+  var belly=airport.gear<0.85;
+  var hard=vy<-10.5||speed>66||Math.abs(Math.sin(state.roll))>0.72||
+    state.pitch<-0.28||state.pitch>0.58;
+  if(hard){
+    airportCrash('Pouso duro demais',
+      'O toque foi forte demais para o avião aguentar. Na próxima, baixe o trem, '+
+      'chegue a uns 160 km/h, nivelado, e deixe o avião descer devagar até a pista.',false);
+    return;
+  }
+  if(!paved&&speed>34){
+    airportCrash('Você saiu da pista',
+      'O avião tocou fora do asfalto em velocidade e deslizou pela grama até parar. '+
+      'Alinhe com o centro da pista seguindo a seta e as luzes da cabeceira.',true);
+    return;
+  }
+  var score=100;
+  score-=onRunway?Math.min(34,Math.abs(state.pos.x)*1.05):26;
+  score-=Math.max(0,(-vy-2))*5.2;
+  score-=Math.abs(speed-46)*0.85;
+  score-=Math.abs(Math.sin(state.roll))*18;
+  score-=Math.abs(state.pitch-0.04)*26;
+  if(belly)score-=28;
+  score=Math.max(5,Math.min(100,Math.round(score)));
+  var quality=belly?'Pouso de barriga, com faíscas':
+    (score>=88?'Toque suave, de piloto':(score>=70?'Bom pouso':(score>=48?'Pouso aceitável':'Pouso áspero')));
+  airport.landing={score:score,quality:quality,touchSpeed:speed,descent:vy,
+    center:state.pos.x,gearDown:!belly,onRunway:onRunway};
+  airport.stage='rollout';airport.onGround=true;airport.stopT=0;
+  airport.heading=state.yaw;airport.pitchGround=0;
+  state.pos.y=gearContactY();
+  state.speed=Math.max(0,speed*Math.cos(state.pitch));
+  state.targetSpeed=Math.min(16,state.speed*0.5);
+  state.quat.setFromEuler(new THREE.Euler(0,airport.heading,belly?0.055:0,'YXZ'));
+  syncAngles();snapCamera=false;
+  if(belly){
+    showToast('Pouso de barriga! Faíscas no asfalto. Freie até parar',3.2);
+    crashSound();
+  }else{
+    showToast(quality+'! Agora freie até parar para abastecer',3.2);
+    chime();
+  }
+  $('hint').textContent='Freie com Ctrl, Espaço ou botão Freio · Q/E e o giro viram no chão';
+  showHintBriefly();
+}
+function checkAirportContact(dt){
+  if(phase!==3||state.mode!=='flying'||airport.onGround)return;
+  if(airport.stage!=='approach'&&airport.stage!=='climb')return;
+  var building=airportBuildingAt(state.pos.x,state.pos.z,state.pos.y);
+  if(building){
+    airportCrash('Você bateu num prédio do aeroporto',
+      'A aproximação passou baixa demais sobre os prédios. Venha alinhado com a pista, '+
+      'longe do terminal, dos hangares e da torre.',false);
+    return;
+  }
+  if(airport.stage!=='approach')return;
+  var contactY=gearContactY();
+  if(state.pos.y<=contactY&&airport.vy<2.5){
+    state.pos.y=contactY;
+    touchdownAirport();
+  }
+}
+function syncChecklistUI(){
+  var panel=document.getElementById('checklist');
+  if(!panel)return;
+  var fill=document.getElementById('fuelFill');
+  var lab=document.getElementById('fuelLab');
+  if(fill)fill.style.width=Math.round(airport.fuel)+'%';
+  if(lab)lab.textContent='Combustível: '+Math.round(airport.fuel)+'%'+
+    (airport.fuel>=99?' — cheio':' — abastecendo...');
+  var items=panel.querySelectorAll('.checkItem');
+  for(var i=0;i<items.length;i++){
+    var key=items[i].getAttribute('data-check');
+    var done=!!airport.checked[key];
+    items[i].classList.toggle('done',done);
+    items[i].disabled=done;
+    var box=items[i].querySelector('.box');
+    if(box)box.textContent=done?'✓':'';
+  }
+}
+function checklistDoneCount(){
+  var n=0;
+  ['gear','fuel','surfaces','engine','lights'].forEach(function(k){if(airport.checked[k])n++;});
+  return n;
+}
+function startService(){
+  airport.stage='service';airport.serviceT=0;airport.fuelPrompted=false;
+  state.speed=0;state.targetSpeed=0;
+  if(fuelTruck){fuelTruck.position.set(96,0,-178);fuelTruck.rotation.y=0.5;}
+  if(fuelHose)fuelHose.visible=false;
+  var panel=document.getElementById('checklist');
+  if(panel)panel.classList.add('open');
+  syncChecklistUI();
+  showToast('Parou! O caminhão vem abastecer. Faça o checklist',3.2);
+  $('hint').textContent='Toque nos itens do checklist · o combustível enche com o caminhão ligado';
+  showHintBriefly();
+  beep(880,0.16,0.09);
+}
+function finishService(skipped){
+  airport.checklistSkipped=!!skipped;
+  airport.checklistScore=Math.round(checklistDoneCount()/5*100);
+  if(skipped)airport.fuel=100;
+  var panel=document.getElementById('checklist');
+  if(panel)panel.classList.remove('open');
+  if(fuelHose)fuelHose.visible=false;
+  /* alinhado na cabeceira, pronto para acelerar e decolar */
+  airport.stage='takeoff';airport.onGround=true;
+  airport.heading=0;airport.pitchGround=0;airport.rotatePrompted=false;
+  airport.gear=1;airport.gearTarget=1;
+  state.pos.set(0,gearContactY(),235);
+  state.speed=0;state.targetSpeed=0;
+  state.quat.setFromEuler(new THREE.Euler(0,0,0,'YXZ'));
+  syncAngles();snapCamera=true;
+  trails.forEach(function(t){t.history.length=0;});
+  showToast(skipped?'Checklist pulado. Alinhado na pista: acelere o motor!':
+    'Checklist completo! Alinhado na pista: acelere o motor!',3.4);
+  $('hint').textContent='Motor até o fim · segure o centro com Q/E · a uns 165 km/h puxe o manche';
+  showHintBriefly();
+  chime();
+}
+function confirmChecklistItem(key){
+  if(phase!==3||airport.stage!=='service'||airport.checked[key])return;
+  if(key==='fuel'&&airport.fuel<99){
+    showToast('Ainda abastecendo: '+Math.round(airport.fuel)+'%. Espere encher');
+    beep(220,0.12,0.07);return;
+  }
+  airport.checked[key]=true;
+  if(key==='gear'){
+    airport.gearTarget=1;airport.gearWiggleT=1.6;
+    showToast('Trem de pouso conferido e travado');
+  }else if(key==='fuel'){
+    showToast('Tanque cheio');
+  }else if(key==='surfaces'){
+    airport.surfaceTestT=2.4;
+    showToast('Leme, ailerons e profundor mexendo livres');
+  }else if(key==='engine'){
+    airport.engineTestT=2.6;
+    showToast('Motor respondendo, escapamento firme');
+    launchSound();
+  }else if(key==='lights'){
+    airport.lightsTestT=3.2;
+    showToast('Luzes de navegação e farol de pouso acesos');
+  }
+  beep(1180,0.14,0.09);
+  syncChecklistUI();
+  if(checklistDoneCount()>=5){
+    setTimeout(function(){if(airport.stage==='service')finishService(false);},650);
+  }
+}
+(function wireChecklist(){
+  var panel=document.getElementById('checklist');
+  if(!panel)return;
+  var items=panel.querySelectorAll('.checkItem');
+  for(var i=0;i<items.length;i++){
+    (function(item){
+      item.addEventListener('click',function(){
+        confirmChecklistItem(item.getAttribute('data-check'));
+      });
+    })(items[i]);
+  }
+  var skip=document.getElementById('skipChecklist');
+  if(skip)skip.addEventListener('click',function(){
+    if(phase===3&&airport.stage==='service')finishService(true);
+  });
+})();
+function airportWin(){
+  airport.stage='done';
+  var landingScore=airport.landing?airport.landing.score:0;
+  var takeoffScore=airport.takeoff?airport.takeoff.score:0;
+  var total=Math.round(landingScore*0.5+airport.checklistScore*0.2+takeoffScore*0.3);
+  var nota=total>=88?'Operação de aeroporto perfeita, Júnior!':
+    (total>=70?'Muito bem: pousou, abasteceu e decolou como gente grande.':
+    (total>=48?'Cumpriu a missão. Na próxima, toque mais suave e no centro.':
+      'Decolou de volta. Treine o toque suave, com o trem baixado e no centro da pista.'));
+  state.mode='done';
+  $('endTitle').textContent='Pousou, abasteceu e decolou!';
+  $('endText').textContent=
+    'Pouso: '+(airport.landing?airport.landing.quality:'—')+' ('+landingScore+'/100, toque a '+
+    Math.round((airport.landing?airport.landing.touchSpeed:0)*3.6)+' km/h'+
+    (airport.landing&&!airport.landing.gearDown?', sem o trem':'')+'). '+
+    'Checklist: '+(airport.checklistSkipped?'pulado':'completo')+' ('+airport.checklistScore+'/100). '+
+    'Decolagem: '+takeoffScore+'/100. Tempo total: '+fmtTime(state.elapsed)+
+    '. Nota final: '+total+'/100. '+nota;
+  $('againBtn').textContent='Voar de novo';
+  $('freeBtn').textContent='Trocar de fase';
+  $('endSheet').classList.remove('hidden');setPlayingUI(false);
+  chime();
+}
+function liftoffAirport(){
+  airport.onGround=false;airport.stage='climb';
+  state.pos.y=Math.max(state.pos.y,gearContactY()+0.4);
+  state.quat.setFromEuler(new THREE.Euler(Math.max(0.10,airport.pitchGround),airport.heading,0,'YXZ'));
+  state.targetSpeed=Math.max(60,state.targetSpeed);
+  var rotateSpeed=state.speed;
+  var score=100-Math.abs(rotateSpeed-48)*2.2-Math.abs(state.pos.x)*0.9;
+  airport.takeoff={score:Math.max(20,Math.min(100,Math.round(score))),rotateSpeed:rotateSpeed,gearUp:false};
+  showToast('Decolou! Recolha o trem com G ou botão Trem e suba',3.2);
+  $('hint').textContent='Suba reto até passar bem alto · G recolhe o trem';
+  showHintBriefly();
+  chime();
+}
+/* movimento no chão: motor acelera, freio para, leme e giro viram devagar */
+function updateGround(dt,sx,sy,rudder){
+  var braking=!!(keys['control']||keys[' ']||btnState.brake);
+  var throttle=braking?0:state.targetSpeed;
+  if(airport.stage==='service')throttle=0;
+  if(state.speed<throttle){
+    state.speed+=Math.min(throttle-state.speed,(5.6*(1-state.speed/110)+1.2)*dt);
+  }else if(state.speed>throttle){
+    var decel=braking?8.5:3.0;
+    if(airport.gear<0.85)decel+=4.5; /* barriga raspando freia forte */
+    if(!airportPaved(state.pos.x,state.pos.z))decel+=2.2;
+    state.speed=Math.max(throttle,state.speed-decel*dt);
+  }
+  if(throttle===0&&state.speed>0)
+    state.speed=Math.max(0,state.speed-(1.1+state.speed*0.025)*dt);
+  if(state.speed<0.05)state.speed=0;
+
+  var steer=Math.max(-1,Math.min(1,sx+rudder));
+  if(state.speed>0.6&&airport.stage!=='service'){
+    /* vira devagar no chão, sem girar como pião */
+    var turnRate=0.20/(1+state.speed/35)*Math.min(1,state.speed/8);
+    airport.heading-=steer*turnRate*dt;
+  }
+  /* manche no chão: só levanta o nariz perto da velocidade de decolagem */
+  if(airport.stage==='takeoff'&&state.speed>32){
+    airport.pitchGround=Math.max(-0.02,Math.min(0.24,airport.pitchGround+sy*0.34*dt));
+    if(sy===0)airport.pitchGround+=(0.03-airport.pitchGround)*Math.min(1,dt*2);
+  }else{
+    airport.pitchGround+=(0-airport.pitchGround)*Math.min(1,dt*3);
+  }
+  if(airport.stage==='takeoff'&&!airport.rotatePrompted&&state.speed>=42){
+    airport.rotatePrompted=true;
+    showToast('Velocidade de decolagem: puxe o manche devagar!');
+    beep(1180,0.18,0.1);
+  }
+
+  state.pos.x+=-Math.sin(airport.heading)*state.speed*dt;
+  state.pos.z+=-Math.cos(airport.heading)*state.speed*dt;
+  state.pos.y=gearContactY()+Math.max(0,airport.pitchGround)*2.2;
+  var bellyRoll=airport.gear<0.85?0.055:0;
+  state.quat.setFromEuler(new THREE.Euler(airport.pitchGround,airport.heading,bellyRoll,'YXZ'));
+  syncAngles();
+
+  /* faíscas e fumaça do pouso de barriga */
+  if(airport.gear<0.85&&state.speed>4){
+    airport.sparksT-=dt;
+    if(airport.sparksT<=0){
+      spawnCrashFire(new THREE.Vector3(state.pos.x,0.7,state.pos.z+2));
+      spawnCrashSmoke(new THREE.Vector3(state.pos.x,1.0,state.pos.z+2.5),true);
+      airport.sparksT=0.14;
+    }
+  }
+
+  var building=airportBuildingAt(state.pos.x,state.pos.z,state.pos.y);
+  if(building&&airport.stage!=='service'){
+    if(state.speed>7){
+      airportCrash('Você bateu num prédio do aeroporto',
+        'Taxiando ou rolando, o avião acertou um prédio. No chão, vire devagar com Q/E e freie cedo.',false);
+    }else state.speed=0;
+    return;
+  }
+  if(airport.stage==='rollout'){
+    if(!airportPaved(state.pos.x,state.pos.z)&&state.speed>27){
+      airportCrash('Você saiu da pista',
+        'Na rolagem o avião saiu do asfalto em velocidade e deslizou pela grama. '+
+        'Freie cedo e corrija o centro com Q/E, sem virar de uma vez.',true);
+      return;
+    }
+    if((state.pos.z<AIRPORT.endZ-16||state.pos.z>AIRPORT.thresholdZ+46)&&state.speed>18){
+      airportCrash('Passou do fim da pista',
+        'Faltou freio na rolagem e a pista acabou. Toque mais cedo, no começo da pista, e freie logo depois do toque.',true);
+      return;
+    }
+    if(state.speed<2.4){
+      airport.stopT+=dt;
+      if(airport.stopT>0.7)startService();
+    }else airport.stopT=0;
+  }
+  if(airport.stage==='takeoff'){
+    if(state.speed>=47&&airport.pitchGround>=0.085){liftoffAirport();return;}
+    if(state.pos.z<AIRPORT.endZ+24&&state.speed>20){
+      airportCrash('A pista acabou antes de decolar',
+        'O avião chegou ao fim da pista ainda no chão. Acelere o motor até o fim e '+
+        'puxe o manche a uns 165 km/h, sem esperar demais.',false);
+      return;
+    }
+  }
+}
+function updateAirport(dt){
+  if(phase!==3)return;
+  updateGearVisual(dt);
+  if(airport.surfaceTestT>0)airport.surfaceTestT-=dt;
+  if(airport.engineTestT>0)airport.engineTestT-=dt;
+  if(airport.lightsTestT>0)airport.lightsTestT-=dt;
+  if(airport.gearWiggleT>0)airport.gearWiggleT-=dt;
+  if(airportBeacon){
+    var blink=(elapsedT%1.4)<0.7;
+    airportBeacon.material.color.setHex(blink?0x53ffb0:0xffffff);
+    airportBeacon.material.opacity=blink?0.95:0.35;
+  }
+  if(windsock)windsock.rotation.y=Math.sin(elapsedT*0.7)*0.35;
+  /* PAPI: mais branco = alto, mais vermelho = baixo, dois e dois = na rampa */
+  if(airport.stage==='approach'&&papiLights.length===4){
+    var desired=Math.max(2,(state.pos.z-AIRPORT.touchZ)*0.085+2);
+    var diff=state.pos.y-desired;
+    var whites=diff>16?4:(diff>5?3:(diff>-5?2:(diff>-14?1:0)));
+    papiLights.forEach(function(light,i){
+      light.material.color.setHex(i<whites?0xffffff:0xff3b30);
+    });
+  }
+  if(airport.stage==='service'&&state.mode==='flying'){
+    airport.serviceT+=dt;
+    /* caminhão sai do pátio e encosta do lado direito do avião */
+    var right=new THREE.Vector3(Math.cos(airport.heading),0,-Math.sin(airport.heading));
+    var fwd=new THREE.Vector3(-Math.sin(airport.heading),0,-Math.cos(airport.heading));
+    var target=state.pos.clone().addScaledVector(right,11.5).addScaledVector(fwd,1.5);
+    target.y=0;
+    var start=new THREE.Vector3(96,0,-178);
+    var f=Math.min(1,airport.serviceT/4);
+    var ease=f*f*(3-2*f);
+    if(fuelTruck){
+      fuelTruck.position.lerpVectors(start,target,ease);
+      var targetYaw=airport.heading;
+      var dy=targetYaw-0.5;
+      while(dy>Math.PI)dy-=Math.PI*2;
+      while(dy<-Math.PI)dy+=Math.PI*2;
+      fuelTruck.rotation.y=0.5+dy*ease;
+      if(fuelTruck.userData.beacon)
+        fuelTruck.userData.beacon.material.color.setHex((elapsedT%0.9)<0.45?0xffb347:0x7a4a12);
+    }
+    if(f>=1){
+      if(airport.fuel<100){
+        airport.fuel=Math.min(100,airport.fuel+dt*4.6); /* uns 16 s para encher */
+        syncChecklistUI();
+      }
+      if(fuelHose&&fuelTruck){
+        fuelHose.visible=true;
+        var hoseA=new THREE.Vector3(fuelTruck.position.x,2.7,fuelTruck.position.z);
+        var hoseB=new THREE.Vector3(state.pos.x+right.x*1.1,1.5,state.pos.z+right.z*1.1);
+        var hoseDir=hoseB.clone().sub(hoseA);
+        fuelHose.position.copy(hoseA).addScaledVector(hoseDir,0.5);
+        fuelHose.scale.set(1,Math.max(0.1,hoseDir.length()),1);
+        fuelHose.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),hoseDir.normalize());
+      }
+      if(airport.fuel>=99&&!airport.checked.fuel&&!airport.fuelPrompted){
+        airport.fuelPrompted=true;
+        showToast('Tanque cheio! Confirme o item Combustível no checklist',3);
+        beep(1318,0.2,0.1);
+      }
+    }
+  }
+  /* guia da etapa */
+  if(airport.stage==='approach'){
+    airport.guidePos.set(0,2,AIRPORT.touchZ);airport.guideLabel='Pista a';
+  }else if(airport.stage==='rollout'){
+    airport.guidePos.set(82,2,AIRPORT.apronZ);airport.guideLabel='Pátio a';
+  }else if(airport.stage==='service'){
+    airport.guidePos.copy(state.pos);airport.guideLabel='Abastecendo';
+  }else if(airport.stage==='takeoff'){
+    airport.guidePos.set(0,12,AIRPORT.endZ);airport.guideLabel='Fim da pista a';
+  }else{
+    airport.guidePos.set(0,90,-760);airport.guideLabel='Suba reto';
+  }
+  if(airport.stage==='climb'&&state.mode==='flying'){
+    if(airport.takeoff&&airport.gearTarget<0.5)airport.takeoff.gearUp=true;
+    if(state.pos.y>58||(state.pos.z<-700&&state.pos.y>42))airportWin();
+  }
+}
+
+
 
 function step(dt,t){
   var flying=state.mode==='flying';
@@ -3101,8 +4080,14 @@ function step(dt,t){
   if(state.mode==='crashing'){sx=0;sy=0;} /* controles desligados na animação de queda */
   visInput.roll=sx;visInput.pitch=sy;
   visInput.rudder=state.mode==='crashing'?0:(((keys['e']||btnState.rudderRight)?1:0)-((keys['q']||btnState.rudderLeft)?1:0));
+  if(phase===3&&airport.surfaceTestT>0){
+    var stPhase=(2.4-airport.surfaceTestT)*3.4;
+    visInput.roll=Math.sin(stPhase);
+    visInput.pitch=Math.sin(stPhase+1.2);
+    visInput.rudder=Math.sin(stPhase+2.4);
+  }
   if(flying&&keys['shift'])state.targetSpeed=Math.min(88,state.targetSpeed+26*dt);
-  if(flying&&keys['control'])state.targetSpeed=Math.max(24,state.targetSpeed-26*dt);
+  if(flying&&keys['control'])state.targetSpeed=Math.max(throttleMin(),state.targetSpeed-26*dt);
 
   if(menu){
     if(!state.crashed){
@@ -3115,6 +4100,10 @@ function step(dt,t){
   }else if(flying){
     state.elapsed+=dt;
     syncAngles();
+    if(phase===3&&(airport.onGround||airport.stage==='service')){
+      /* no chão quem manda é o motor, o freio e o leme; nada de girar como pião */
+      updateGround(dt,sx,sy,visInput.rudder);
+    }else{
     /* VOO REALISTA: esquerda/direita SÓ gira (rolagem). Não curva sozinho.
        A curva vem de inclinar + puxar o manche: a sustentação, perpendicular
        às asas, puxa o nariz para o lado da inclinação, como num avião real.
@@ -3162,23 +4151,32 @@ function step(dt,t){
         $('missileCount').textContent=String(state.missileAmmo);
       }
     }else state.missileReloadT=0;
+    }
   }
 
   if(state.mode==='crashing'){
     updateCrash(dt); /* animação da queda: controles desligados */
   }else if(state.mode!=='paused'&&!state.crashed){
-    var f=forwardVec();
-    state.pos.addScaledVector(f,state.speed*dt);
-    if(flying){
-      /* inclinado ou de ponta-cabeça, a sustentação não segura tudo:
-         o nariz tende a cair se não puxar o manche */
-      state.pos.y-=(1-Math.cos(state.roll))*3.5*dt;
-      checkCrash(); /* bateu na água ou na ilha? começa a animação de queda */
-      if(phase===2&&state.mode==='flying')updateMission(dt);
-    }else if(state.pos.y<9)state.pos.y=9;
-    var altCap=phase===2?360:230;
+    if(!(phase===3&&(airport.onGround||airport.stage==='service'))){
+      var f=forwardVec();
+      var yBefore=state.pos.y;
+      state.pos.addScaledVector(f,state.speed*dt);
+      if(flying){
+        /* inclinado ou de ponta-cabeça, a sustentação não segura tudo:
+           o nariz tende a cair se não puxar o manche */
+        state.pos.y-=(1-Math.cos(state.roll))*3.5*dt;
+        if(phase===3){
+          airport.vy=dt>0?(state.pos.y-yBefore)/dt:0;
+          airport.prevY=state.pos.y;
+          checkAirportContact(dt); /* tocou na pista, na grama ou num prédio? */
+        }else checkCrash(); /* bateu na água ou na ilha? começa a animação de queda */
+        if(phase===2&&state.mode==='flying')updateMission(dt);
+      }else if(state.pos.y<9)state.pos.y=9;
+    }
+    var altCap=phase===2?360:(phase===3?280:230);
     if(state.pos.y>altCap)state.pos.y=altCap;
   }
+  if(phase===3&&state.mode!=='paused')updateAirport(dt);
 
   var bob=(!reduced&&layerOn.movimento)?Math.sin(t*1.7)*0.09:0;
   plane.position.copy(state.pos);plane.position.y+=bob;
@@ -3209,7 +4207,7 @@ function step(dt,t){
   });
 
   /* chamas, pós-combustão (Shift/motor forte) e luzes */
-  var abTarget=(flying&&(keys['shift']||state.targetSpeed>=80))?1:0;
+  var abTarget=(flying&&(keys['shift']||state.targetSpeed>=80||(phase===3&&airport.engineTestT>0)))?1:0;
   surf.ab+=(abTarget-surf.ab)*Math.min(1,dt*3.2);
   var flick=reduced?0:Math.random()*0.14;
   var flameLen=state.crashed?0.10:0.72+(state.speed/88)*0.75+surf.ab*1.5+flick;
@@ -3403,7 +4401,9 @@ function step(dt,t){
     if(Math.abs(fov-54)>0.1){fov+=(54-fov)*dt*2;camera.fov=fov;camera.updateProjectionMatrix();}
   }else{
     var camYaw=crash?crash.camYaw:state.yaw;
-    var backBase=phase===2?(smallScreen()?new THREE.Vector3(0,10.5,22):new THREE.Vector3(0,9,26)):(smallScreen()?new THREE.Vector3(0,5.4,13.2):new THREE.Vector3(0,4.6,17.5));
+    var backBase=phase===2?(smallScreen()?new THREE.Vector3(0,10.5,22):new THREE.Vector3(0,9,26)):
+      (phase===3?(smallScreen()?new THREE.Vector3(0,7.2,17.5):new THREE.Vector3(0,6.2,20.5)):
+      (smallScreen()?new THREE.Vector3(0,5.4,13.2):new THREE.Vector3(0,4.6,17.5)));
     var back=backBase.applyEuler(new THREE.Euler(crash?0.10:state.pitch*0.45,camYaw,0,'YXZ'));
     tmpV.copy(state.pos).add(back);
     if(snapCamera){camPos.copy(tmpV);snapCamera=false;
@@ -3424,7 +4424,8 @@ function step(dt,t){
     }else{
       camPos.copy(tmpV);camera.position.copy(tmpV);
     }
-    var look=forwardVec().multiplyScalar(phase===2?44:20).add(state.pos);look.y+=phase===2?-8:(smallScreen()?-0.6:1.2); /* no canyon, olhar levemente para baixo mostra chao e paredes */
+    var look=forwardVec().multiplyScalar(phase===2?44:(phase===3?36:20)).add(state.pos);
+    look.y+=phase===2?-8:(phase===3?-3.2:(smallScreen()?-0.6:1.2)); /* canyon e aeroporto: olhar um pouco para baixo mostra chão e pista */
     if(layerOn.movimento&&!reduced)camLook.lerp(look,Math.min(1,dt*5.5));
     else camLook.copy(look);
     camera.lookAt(camLook);
@@ -3432,7 +4433,7 @@ function step(dt,t){
     var rollTarget=(layerOn.movimento&&!crash)?Math.sin(state.roll)*0.42:0;
     camRoll+=(rollTarget-camRoll)*Math.min(1,dt*4.5);
     camera.rotation.z+=camRoll;
-    var targetFov=(layerOn.movimento?56+(state.speed/88)*14+surf.ab*4:58)-(smallScreen()?5:0)+(phase===2?9:0);
+    var targetFov=(layerOn.movimento?56+(state.speed/88)*14+surf.ab*4:58)-(smallScreen()?5:0)+(phase===2?9:(phase===3?4:0));
     if(Math.abs(fov-targetFov)>0.05){fov+=(targetFov-fov)*Math.min(1,dt*2.4);camera.fov=fov;camera.updateProjectionMatrix();}
   }
 
@@ -3446,7 +4447,8 @@ function step(dt,t){
 
   /* som do motor */
   if(audio){
-    var target=(soundOn&&state.mode!=='paused'&&!state.crashed)?0.035+(state.speed/88)*0.075:0;
+    var engineBoost=(phase===3&&airport.engineTestT>0)?0.07:0;
+    var target=(soundOn&&state.mode!=='paused'&&!state.crashed)?0.035+(state.speed/88)*0.075+engineBoost:0;
     audio.gain.gain.setTargetAtTime(target,audio.ctx.currentTime,0.12);
     audio.filter.frequency.setTargetAtTime(320+state.speed*7,audio.ctx.currentTime,0.12);
   }
@@ -3459,7 +4461,16 @@ function step(dt,t){
   $('time').textContent=mins+':'+(secs<10?'0':'')+secs;
   var near=phase===1?nearestEnemy():null;
   var toEnemy;
-  if(phase===2){
+  if(phase===3){
+    toEnemy=tmpV.copy(airport.guidePos).sub(state.pos);
+    $('guideLabel').textContent=airport.guideLabel;
+    $('enemyDist').textContent=airport.stage==='service'?'—':String(Math.round(toEnemy.length()));
+    $('killCount').textContent=airport.stage==='approach'?'Pouso':
+      (airport.stage==='rollout'?'Freie':(airport.stage==='service'?'Checklist':
+      (airport.stage==='takeoff'?'Decole':'Suba')));
+    $('missileCount').textContent=Math.round(airport.fuel)+'%';
+    $('gCount').textContent=airport.gear>0.85?'↓':(airport.gear<0.15?'↑':'…');
+  }else if(phase===2){
     var gp=mission.guidePos||targetPos;
     toEnemy=tmpV.copy(gp).sub(state.pos);
     $('guideLabel').textContent=mission.guideLabel||'Alvo a';
@@ -3480,7 +4491,23 @@ function step(dt,t){
   var groundBelow=terrainHeightAt(state.pos.x,state.pos.z);
   var nearGround=flying&&(state.pos.y-groundBelow)<16;
   var radarWarn=phase===2&&mission.stage==='canyon'&&state.pos.y>CANYON.ceiling;
-  if(!radarWarn){
+  if(phase===3&&flying){
+    var warn3='';
+    if(airport.stage==='approach'){
+      var desiredAlt=Math.max(2,(state.pos.z-AIRPORT.touchZ)*0.085+2);
+      if(airport.gearTarget<0.5&&state.pos.y<55)warn3='Baixe o trem de pouso! Botão Trem ou tecla G';
+      else if(state.speed>58)warn3='Rápido demais para pousar: freie para uns 165 km/h';
+      else if(state.speed<34&&state.pos.y<60)warn3='Devagar demais: acelere um pouco';
+      else if(state.pos.z>AIRPORT.touchZ&&state.pos.y>desiredAlt+34)warn3='Alto demais: desça para a rampa da pista';
+      else if(Math.abs(state.pos.x)>42&&state.pos.y<70)warn3='Fora do eixo: alinhe com o centro da pista';
+    }else if(airport.stage==='rollout'&&state.speed>26&&state.pos.z<AIRPORT.endZ+190){
+      warn3='Freie! O fim da pista está chegando';
+    }else if(airport.stage==='takeoff'&&state.speed>34&&state.speed<47){
+      warn3='Quase lá: puxe o manche a uns 165 km/h';
+    }
+    $('warn').textContent=warn3;
+    $('warn').style.display=warn3?'block':'none';
+  }else if(!radarWarn){
     $('warn').textContent=phase===2?'Cuidado: perto da parede!':
       (groundBelow>0.05?'Cuidado: perto da ilha!':'Cuidado: perto da água!');
     $('warn').style.display=nearGround?'block':'none';
@@ -3506,7 +4533,9 @@ function loop(){
   requestAnimationFrame(loop);
   try{
     var now=performance.now();
-    var dt=Math.min((now-lastNow)/1000,0.05);lastNow=now;elapsedT+=dt;
+    var dt=Math.min((now-lastNow)/1000,0.05);lastNow=now;
+    if(phaseMenuOpen)dt=0; /* escolhendo a fase, o voo espera */
+    elapsedT+=dt;
     step(dt,elapsedT);
     adaptQuality(dt);
     renderer.render(scene,camera);
