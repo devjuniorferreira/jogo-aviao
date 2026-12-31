@@ -973,7 +973,7 @@ for(var i=0;i<16;i++){
   var mtx=new THREE.Matrix4(),q=new THREE.Quaternion(),eul=new THREE.Euler(),sc=new THREE.Vector3(),pv=new THREE.Vector3();
   for(var t=0;t<trees;t++){
     var a=rand()*Math.PI*2,rr=R*(0.22+rand()*0.52);
-    var ty=H*(1-rr/R)*0.74;
+    var ty=Math.max(0.55,(H-4)-H*(rr/R)-0.4); /* base na superfície do morro, nunca boiando nem enterrada */
     var ts=0.75+rand()*0.8;
     eul.set((rand()-0.5)*0.12,rand()*Math.PI,(rand()-0.5)*0.12);q.setFromEuler(eul);
     pv.set(Math.cos(a)*rr,ty+5*ts,Math.sin(a)*rr);sc.set(ts,ts,ts);
@@ -1202,6 +1202,7 @@ function campaignStageName(stage){
 var WORLD={
   airport:new THREE.Vector3(-2850,0,-4200), /* centro da ilha do aeroporto */
   islandR:1380,
+  islandGroundY:0.6, /* terra da ilha acima do mar (y=0): pista, prédios e trem sobem junto no mapa único */
   seaStart:new THREE.Vector3(-1050,62,-2350),
   menu:new THREE.Vector3(-1750,62,-3300),
   battle:new THREE.Vector3(-1500,72,-9000)
@@ -1218,7 +1219,8 @@ function airportWorldPos(x,y,z){
 function setAirportOffsetForWorld(){
   airportOffset.copy(worldUnified?WORLD.airport:new THREE.Vector3(0,0,0));
   if(typeof airportGroup!=='undefined'&&airportGroup)
-    airportGroup.position.copy(airportOffset);
+    airportGroup.position.set(airportOffset.x,
+      worldUnified?WORLD.islandGroundY:0,airportOffset.z);
 }
 /* combate de verdade só na Fase 1 livre e na etapa 3 da missão;
    no voo até o canyon e na volta ninguém atira nem renasce */
@@ -1274,6 +1276,17 @@ function desertCapsuleGeometry(){
   shape.absarc(0,4700,1250,Math.PI,0,true);
   shape.lineTo(1250,-4700);
   shape.absarc(0,-4700,1250,0,Math.PI,true);
+  /* recorte ao longo do leito do canyon: o deserto fica acima do mar sem
+     cobrir o chão do canyon, que é mais baixo que ele */
+  var hole=new THREE.Path();
+  for(var hs=-520;hs<=10300;hs+=180){
+    var hx=canyonCenterX(hs)-640,hy=hs-4900;
+    if(hs===-520)hole.moveTo(hx,hy);else hole.lineTo(hx,hy);
+  }
+  for(var hs2=10300;hs2>=-520;hs2-=180)
+    hole.lineTo(canyonCenterX(hs2)+640,hs2-4900);
+  hole.closePath();
+  shape.holes.push(hole);
   return new THREE.ShapeGeometry(shape,24);
 }
 function canyonTexture(kind){
@@ -1322,7 +1335,7 @@ var canyonRockTex=canyonTexture('rock');
 var canyonFloorTex=canyonTexture('floor');
 var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:true,roughness:0.97,metalness:0,envMapIntensity:0.22,emissive:0x1c0d06,emissiveIntensity:0.16,side:THREE.DoubleSide});
 (function buildCanyon(){
-  var offsets=[-560,-420,-320,-240,-180,-140,-112,-92,-78,-66,-56,-47,-39,-32,-24,-16,-8,0,8,16,24,32,39,47,56,66,78,92,112,140,180,240,320,420,560];
+  var offsets=[-920,-760,-640,-560,-420,-320,-240,-180,-140,-112,-92,-78,-66,-56,-47,-39,-32,-24,-16,-8,0,8,16,24,32,39,47,56,66,78,92,112,140,180,240,320,420,560,640,760,920];
   var s0=-520,s1=10300,step=QUALITY.tier==='celular'?40:32;
   var rows=Math.floor((s1-s0)/step)+1,cols=offsets.length;
   var posArr=new Float32Array(rows*cols*3);
@@ -1338,8 +1351,13 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
       var off=offsets[c];
       var x=cx+off,z=-s;
       var h=canyonHeightAt(x,z);
+      /* encosta externa: a montanha desce até o deserto em vez de acabar em penhasco sobre a água */
+      if(Math.abs(off)>560){
+        var slopeF=Math.min(1,(Math.abs(off)-560)/360);
+        h=220+(0.35-220)*(slopeF*slopeF*(3-2*slopeF));
+      }
       /* ruído de relevo fora do leito, sem mudar a altura que vale para a colisão no centro */
-      if(Math.abs(off)>34)h+=Math.sin(s*0.021+off*0.13)*3.2+Math.sin(s*0.007-off*0.05)*4.2+Math.sin(s*0.045+off*0.31)*1.6;
+      if(Math.abs(off)>34&&Math.abs(off)<=560)h+=Math.sin(s*0.021+off*0.13)*3.2+Math.sin(s*0.007-off*0.05)*4.2+Math.sin(s*0.045+off*0.31)*1.6;
       posArr[vi*3]=x;posArr[vi*3+1]=h;posArr[vi*3+2]=z;
       uvArr[vi*2]=(off+180)/85;uvArr[vi*2+1]=s/105;
       /* camadas de rocha avermelhada por altura, como no canyon do filme */
@@ -1374,7 +1392,7 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
   var desertTex=canyonFloorTex.clone();desertTex.needsUpdate=true;desertTex.repeat.set(0.004,0.004);
   var desert=new THREE.Mesh(desertCapsuleGeometry(),
     new THREE.MeshStandardMaterial({map:desertTex,color:0x8a6844,roughness:1,metalness:0,envMapIntensity:0.12}));
-  desert.rotation.x=-Math.PI/2;desert.position.set(0,-2.5,-4900);
+  desert.rotation.x=-Math.PI/2;desert.position.set(0,0.35,-4900); /* acima do mar, abaixo da encosta */
   canyonGroup.add(desert);
   /* leito do canyon: fita texturizada seguindo a curva, por cima do chão da malha */
   var floorOffs=[-36,-27,-18,-9,0,9,18,27,36],fCols=floorOffs.length;
@@ -1821,6 +1839,7 @@ var fuelTruck=null,fuelHose=null,airportBeacon=null,windsock=null,papiLights=[],
   var placed=0,guard=0;
   while(placed<nTrees&&guard++<3000){
     var tx=(trand()-0.5)*1900,tz=-120+(trand()-0.5)*1900;
+    if(tx*tx+(tz+120)*(tz+120)>1120*1120)continue;          /* só em terra firme, longe da praia e do mar */
     if(Math.abs(tx)<95&&tz>-720&&tz<760)continue;          /* faixa da pista e aproximação */
     if(tx>35&&tx<275&&tz>-360&&tz<160)continue;            /* pátio e prédios */
     var ts2=0.8+trand()*1.15;
@@ -1851,26 +1870,54 @@ var fuelTruck=null,fuelHose=null,airportBeacon=null,windsock=null,papiLights=[],
     airportMountains.add(mount);
   }
 })();
-airportGroup.position.copy(airportOffset);
+setAirportOffsetForWorld();
 
 /* silhuetas do mapa único: de longe vê-se a ilha com pista e torre e a
    faixa de montanhas do canyon; o detalhe só entra de perto, na neblina */
 var worldGroup=new THREE.Group();scene.add(worldGroup);
 var airportSilhouetteDetail=new THREE.Group();
 (function buildWorldSilhouettes(){
-  var island=new THREE.Mesh(new THREE.CylinderGeometry(WORLD.islandR,1520,12,48),
-    new THREE.MeshStandardMaterial({color:0x77804f,roughness:1,metalness:0,envMapIntensity:0.12}));
-  island.position.copy(WORLD.airport).add(new THREE.Vector3(0,-6.35,-120));
+  /* ilha de verdade, acima do mar (y=0): platô de grama em volta de toda a
+     pista e dos prédios, descendo para faixa de areia e entrando no mar.
+     Antes o topo ficava abaixo de y=0 e o oceano cobria a terra toda,
+     deixando pista, prédios e árvores boiando na água. */
+  var profile=[[0.01,0.5],[700,0.5],[1050,0.5],[1180,0.48],[1270,0.42],
+    [1340,0.30],[1400,0.10],[1460,-0.35],[1540,-1.6],[1660,-4.5]];
+  var seg=72,posArr=[],colArr=[],idxArr=[];
+  var cGrassI=new THREE.Color(0x6d7a44),cSandI=new THREE.Color(0xd9b380),
+      cWetI=new THREE.Color(0xa87f56),ccI=new THREE.Color();
+  for(var ri=0;ri<profile.length;ri++){
+    var pr=profile[ri][0],py=profile[ri][1];
+    if(pr<1120)ccI.copy(cGrassI);
+    else if(pr<1330)ccI.copy(cGrassI).lerp(cSandI,(pr-1120)/210);
+    else if(pr<1420)ccI.copy(cSandI);
+    else ccI.copy(cSandI).lerp(cWetI,Math.min(1,(pr-1420)/140));
+    for(var si=0;si<=seg;si++){
+      var sa=si/seg*Math.PI*2;
+      /* borda irregular suave, sem invadir a área plana do aeroporto */
+      var wob=pr>1150?1+Math.sin(sa*3+1.3)*0.025+Math.sin(sa*7+0.5)*0.015:1;
+      posArr.push(Math.cos(sa)*pr*wob,py,Math.sin(sa)*pr*wob);
+      var shadeI=0.94+0.09*Math.sin(sa*5+pr*0.004);
+      colArr.push(ccI.r*shadeI,ccI.g*shadeI,ccI.b*shadeI);
+    }
+    if(ri<profile.length-1)for(var sj=0;sj<seg;sj++){
+      var aI=ri*(seg+1)+sj,bI=aI+1,cI=aI+seg+1,dI=cI+1;
+      idxArr.push(aI,bI,cI,bI,dI,cI); /* normal para cima, senão a terra some vista de cima */
+    }
+  }
+  var islandGeo=new THREE.BufferGeometry();
+  islandGeo.setAttribute('position',new THREE.Float32BufferAttribute(posArr,3));
+  islandGeo.setAttribute('color',new THREE.Float32BufferAttribute(colArr,3));
+  islandGeo.setIndex(idxArr);islandGeo.computeVertexNormals();
+  var island=new THREE.Mesh(islandGeo,
+    new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,envMapIntensity:0.12}));
+  island.position.copy(WORLD.airport).add(new THREE.Vector3(0,0,-120));
+  island.receiveShadow=true;
   worldGroup.add(island);
-  var sand=new THREE.Mesh(new THREE.RingGeometry(1240,1440,48),
-    new THREE.MeshStandardMaterial({color:0xd9b380,roughness:1,metalness:0,envMapIntensity:0.15}));
-  sand.rotation.x=-Math.PI/2;
-  sand.position.copy(WORLD.airport).add(new THREE.Vector3(0,-0.12,-120));
-  worldGroup.add(sand);
-  var foam=new THREE.Mesh(new THREE.RingGeometry(1440,1590,48),
+  var foam=new THREE.Mesh(new THREE.RingGeometry(1410,1580,64),
     new THREE.MeshBasicMaterial({color:0xfff3e0,transparent:true,opacity:0.16,depthWrite:false}));
   foam.rotation.x=-Math.PI/2;
-  foam.position.copy(WORLD.airport).add(new THREE.Vector3(0,0.3,-120));
+  foam.position.copy(WORLD.airport).add(new THREE.Vector3(0,0.10,-120));
   worldGroup.add(foam);
   var strip=new THREE.Mesh(new THREE.PlaneGeometry(46,940),
     new THREE.MeshStandardMaterial({color:0x33373d,roughness:0.95,metalness:0}));
@@ -1889,13 +1936,14 @@ var airportSilhouetteDetail=new THREE.Group();
     new THREE.MeshStandardMaterial({color:0xb8b0a0,roughness:0.9,metalness:0}));
   terminal.position.copy(WORLD.airport).add(new THREE.Vector3(196,9.5,-30));
   airportSilhouetteDetail.add(terminal);
+  airportSilhouetteDetail.position.y=WORLD.islandGroundY;
   worldGroup.add(airportSilhouetteDetail);
 })();
 var canyonSilhouette=new THREE.Group();
 (function buildCanyonSilhouette(){
   var desert=new THREE.Mesh(desertCapsuleGeometry(),
     new THREE.MeshStandardMaterial({color:0x9a7448,roughness:1,metalness:0,envMapIntensity:0.1}));
-  desert.rotation.x=-Math.PI/2;desert.position.set(0,-2.7,-4900);
+  desert.rotation.x=-Math.PI/2;desert.position.set(0,0.35,-4900);
   canyonSilhouette.add(desert);
   var rockMat=new THREE.MeshStandardMaterial({color:0x9c5a3c,roughness:1,flatShading:true,envMapIntensity:0.12});
   var rockMat2=new THREE.MeshStandardMaterial({color:0x8a4f34,roughness:1,flatShading:true,envMapIntensity:0.12});
@@ -3354,7 +3402,11 @@ function updateWorldVisibility(){
   canyonSilhouette.visible=!canyonDetail;
   islands.forEach(function(isl){
     var dx=isl.position.x-state.pos.x,dz=isl.position.z-state.pos.z;
-    isl.visible=dx*dx+dz*dz<3200*3200;
+    /* ilha do mar que cairia sobre a faixa de deserto do canyon some no
+       mapa único: árvore verde no meio do deserto não faz sentido */
+    var onDesert=Math.abs(isl.position.x)<1300&&
+      isl.position.z<1150&&isl.position.z>-10950;
+    isl.visible=!onDesert&&dx*dx+dz*dz<3200*3200;
   });
   enemies.forEach(function(en){
     en.group.visible=combatActive()&&state.mode==='flying'&&en.alive;
@@ -5572,7 +5624,12 @@ function terrainHeightAt(x,z){
        da faixa; fora dela, mar. Sem parede invisível longe do canyon. */
     var cs=-z,cd=x-canyonCenterX(cs);
     if(cs>-560&&cs<10800&&Math.abs(x)<1250){
-      var ch=Math.abs(cd)<=600?canyonHeightAt(x,z):0.6;
+      var ch;
+      if(Math.abs(cd)<=560)ch=canyonHeightAt(x,z);
+      else if(Math.abs(cd)<920){
+        var sf=Math.min(1,(Math.abs(cd)-560)/360);
+        ch=220+(0.35-220)*(sf*sf*(3-2*sf)); /* encosta desenhada na malha */
+      }else ch=0.35; /* deserto plano acima do mar */
       if(ch>best)best=ch;
     }
   }
@@ -6136,7 +6193,7 @@ function resetAirport(){
   syncChecklistUI();
   updateGearVisual(0);
 }
-function gearContactY(){return 1.28+0.74*airport.gear;}
+function gearContactY(){return (worldUnified?WORLD.islandGroundY:0)+1.28+0.74*airport.gear;}
 function updateGearVisual(dt){
   if(phase===3&&state.mode!=='paused'){
     var diff=airport.gearTarget-airport.gear;
@@ -6332,7 +6389,7 @@ function finishService(skipped){
   airport.stage='takeoff';airport.onGround=true;
   airport.heading=0;airport.pitchGround=0;airport.rotatePrompted=false;
   airport.gear=1;airport.gearTarget=1;
-  state.pos.set(0,gearContactY(),235);
+  state.pos.copy(airportWorldPos(0,gearContactY(),235));
   state.speed=0;state.targetSpeed=0;
   state.quat.setFromEuler(new THREE.Euler(0,0,0,'YXZ'));
   syncAngles();snapCamera=true;
