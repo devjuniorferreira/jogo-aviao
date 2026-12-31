@@ -27,10 +27,17 @@ npx serve .
 - **Configurações**: o topo do voo fica limpo, só com o HUD essencial e o botão **⚙ Configurações**. O painel pausa tempo, inimigos, timer do canyon e checklist, e reúne **Continuar voando**, troca de **fase** (na missão completa, escolher uma fase separada sai da missão), troca de **controle**, **gráfico** (qualidade automática, alta ou leve, mais as seis camadas), **som**, **tela cheia**, **reiniciar a fase** e **voltar à tela inicial**.
 - **Tela cheia**: botão dentro de **Configurações**. No celular, entra em tela cheia e tenta virar para deitado; se o navegador não deixar travar a orientação, mostra a dica para virar o celular. Tocando de novo, sai da tela cheia e destrava a orientação quando possível.
 
-### Armas
+### Armas e combate
 
-- **Espaço ou F** (ou botão **Tiro** segurado): metralhadora. Mire com a cruz no meio da tela; o tiro tem uma ajuda de mira generosa.
-- **Míssil com trava**: segure um inimigo perto da cruz de mira por cerca de 0,8 segundo. O marcador fecha sobre ele, apita e fica vermelho: **alvo travado**. Aí aperte **M** ou o botão **Míssil**. Sem trava, não lança. O míssil sai da asa com fumaça e persegue o alvo, com curva limitada. São 6 mísseis, recarregando 1 a cada 4 segundos; o contador fica no topo da tela.
+- **Espaço** (ou botão **Tiro** segurado): metralhadora. Mire com a cruz no meio da tela; o tiro tem uma ajuda de mira generosa.
+- **Míssil com trava**: segure um inimigo perto da cruz de mira por cerca de 0,8 segundo. O marcador fecha sobre ele, apita e fica vermelho: **alvo travado**. Aí aperte **M** ou o botão **Míssil**. Sem trava, não lança. O míssil sai da asa com fumaça e persegue o alvo, com curva limitada. São 6 mísseis, recarregando 1 a cada 4 segundos; o contador fica no topo da tela. Ao travar, o inimigo **desvia com curva** para sair da mira; tiro passando perto também faz ele desviar.
+- **Poucos inimigos de cada vez**: 2 por vez no começo e na batalha da missão, 3 só nas ondas seguintes da Fase 1, nascendo aos poucos. Uns vêm de frente, outros perseguem por trás, outros patrulham.
+- **Inimigos atiram de volta**: rajadas curtas de traçantes laranja quando estão em posição, com clarão na metralhadora deles, som e aviso **Inimigo atirando — desvie!** na tela. A mira deles é imperfeita de propósito e há pausa de verdade entre as rajadas: voar reto é perigoso, virar faz errar.
+- **Integridade do seu avião**: placa discreta no topo direito, de 100% até zero. Ser atingido treme a tela leve, pisca vermelho nas bordas e faz som de impacto. Abaixo da metade sai **fumaça**; perto do fim, **fogo e perda de força**. Em zero você é **abatido**: o avião cai girando e a animação de queda de sempre fecha a saída. Na missão completa, ser abatido na batalha abre **missão interrompida na etapa 3**, com continuar da etapa.
+- **Radar**: círculo discreto no canto esquerdo, abaixo dos mostradores. Você é a setinha no centro, o topo do radar é a frente do avião, inimigos são pontos vermelhos (o **ás**, rosa) e **míssil vindo é o ponto laranja piscando**. O aviso na tela diz de onde ele vem (frente, trás, esquerda ou direita) e a distância.
+- **Ás e míssil inimigo**: da onda 2 da Fase 1 (e na reta final da batalha da missão) um ás trava um míssil em você, com apitos acelerando por cerca de 1,8 segundo antes de lançar. O míssil dele persegue com curva limitada e dano alto, mas não é morte instantânea.
+- **Chamas (flares)**: botão **Chamas** grande no meio dos botões de arma, ou tecla **F**. São 6 cargas, recarregando 1 a cada 6 segundos. A receita é a dica da tela: **aviso de míssil, solte as chamas e vire forte junto** — o míssil vai atrás das chamas e explode nelas. Soltar cedo demais, tarde demais ou voando reto nem sempre salva. Soltar durante a trava do ás quebra a trava antes do lançamento.
+- **Ondas na Fase 1**: derrubar os 10 da primeira onda não encerra mais o voo: vêm ondas seguintes um pouco mais difíceis, com reparo parcial entre elas, contador da onda no topo e **recorde de derrubados numa saída guardado no aparelho**, mostrado na tela inicial. Na missão completa a batalha continua sendo derrubar **5 no total, em sequência**, na dificuldade da primeira onda.
 
 ### Queda e batida
 
@@ -41,7 +48,7 @@ npx serve .
 - **Praia devagar e nivelado**: desliza na areia levantando poeira e para inteiro.
 - O aviso no topo avisa perto da água ou perto da ilha. **Voar de novo** recomeça limpo; **Continuar livre** depois de uma queda recomeça voando livre.
 
-A seta no topo da tela aponta para o inimigo mais próximo, com a distância. Ao derrubar os 10, aparece a tela de fim, com opção de voar de novo ou continuar voando livre (os inimigos continuam aparecendo).
+A seta no topo da tela aponta para o inimigo mais próximo, com a distância, e o radar no canto esquerdo mostra todos ao redor. As ondas da Fase 1 continuam até você ser abatido ou bater; o recorde de derrubados fica guardado no aparelho.
 
 - **Camadas em Configurações**: liga e desliga forma, material, luz, atmosfera, partículas e movimento, para ver o que cada camada visual faz. A qualidade pode ficar **automática** (o jogo ajusta sozinho), **alta** (mais nítida) ou **leve** (mais fluida).
 
@@ -94,7 +101,7 @@ Na tela inicial, **★ Missão completa** junta as três fases numa missão só,
 
 1. **Etapa 1 · Decolagem do aeroporto**: o avião começa parado na pista, com o checklist curto da Fase 3 para confirmar tocando nos itens, ou pular. Depois é acelerar, decolar, recolher o trem e subir a **90 m**.
 2. **Etapa 2 · Canyon e base**: entra no canyon da Fase 2, com o timer de **2:30** e o teto do radar como já são. Curvas baixas, subida por cima da montanha, mergulho e **bomba na base**. Errar a bomba não falha a missão: dá para tentar de novo, como na Fase 2. A saída é a subida forte com o medidor de **força G**.
-3. **Etapa 3 · Batalha sobre o mar**: saindo do canyon, aparecem os inimigos da Fase 1. Derrube **5** com a metralhadora e o míssil com trava; o HUD mostra quantos faltam.
+3. **Etapa 3 · Batalha sobre o mar**: saindo do canyon, aparecem os inimigos da Fase 1, **2 por vez, em sequência**. Derrube **5 no total** com a metralhadora e o míssil com trava; eles atiram de volta, um ás lança míssil na reta final e as **chamas (F) com curva forte** são a defesa. O HUD mostra quantos faltam, sua integridade e o radar.
 4. **Etapa 4 · Volta e pouso**: a seta guia de volta ao aeroporto para a aproximação e o pouso avaliados da Fase 3. Parar na pista encerra a missão.
 
 A **tela final** mostra tempo total, tempo do canyon e da bomba, G máximo, inimigos derrubados, nota do pouso, nota final e a avaliação, com botões para voar a missão de novo, abrir as fases separadas ou voltar à tela inicial. Se cair, bater ou for detectado no meio, a tela de **missão interrompida** diz em qual etapa parou e oferece tentar a missão inteira ou **continuar da etapa onde parou**. O melhor tempo e a melhor nota ficam guardados no aparelho e aparecem na tela inicial; completar continuando de uma etapa não entra no recorde.
