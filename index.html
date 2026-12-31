@@ -318,6 +318,10 @@
     border:1px solid rgba(255,209,102,.35)}
   #fuelFill{height:100%;width:28%;border-radius:99px;background:linear-gradient(90deg,#ff9a3d,#ffd166);transition:width .25s linear}
   #fuelLab{font-size:12px;font-weight:700;color:#ffd9a0}
+  #repairBar{display:none;height:14px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;margin:8px 0 4px;
+    border:1px solid rgba(83,255,176,.45)}
+  #repairFill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#2ee66b,#53ffb0);transition:width .25s linear}
+  #repairLab{display:none;font-size:12px;font-weight:700;color:#a9ffc9}
   .checkItem{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:8px;
     border-radius:11px;border:1px solid rgba(255,209,102,.42);background:rgba(255,255,255,.06);
     color:#ffe9c4;font-size:15px;font-weight:800;text-align:left;padding:8px 12px}
@@ -550,6 +554,8 @@
   <p>O caminhão encostou e a mangueira está ligada. Confirme cada item tocando nele.</p>
   <div id="fuelBar"><div id="fuelFill"></div></div>
   <div id="fuelLab">Combustível: 28%</div>
+  <div id="repairBar"><div id="repairFill"></div></div>
+  <div id="repairLab">Integridade: 100%</div>
   <button class="checkItem" type="button" data-check="gear"><span class="box"></span>Trem de pouso</button>
   <button class="checkItem" type="button" data-check="fuel"><span class="box"></span>Combustível cheio</button>
   <button class="checkItem" type="button" data-check="surfaces"><span class="box"></span>Leme e superfícies</button>
@@ -731,7 +737,12 @@ container.appendChild(renderer.domElement);
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87b5d6);
 scene.fog=new THREE.Fog(0xe8935f,200,1450);
-var camera=new THREE.PerspectiveCamera(58,window.innerWidth/window.innerHeight,0.5,9000);
+/* near/far apertados de propósito: com 0,5/9000 o buffer de profundidade
+   do celular brigava entre pista, grama e ilha na aproximação (tudo
+   piscando). A câmera nunca chega a menos de uns 7 m do avião, o céu e o
+   sol acompanham o jogador e a neblina fecha em 4.600 m, então 2/6.500
+   sobra e dá umas 5x mais precisão de profundidade. */
+var camera=new THREE.PerspectiveCamera(58,window.innerWidth/window.innerHeight,2,6500);
 
 var SUN_DIR=new THREE.Vector3(-0.55,0.20,-0.81).normalize();
 var sun=new THREE.DirectionalLight(0xffa95e,4.05);
@@ -835,7 +846,7 @@ var oceanUniforms={uTime:{value:0},sunDir:{value:SUN_DIR},uCam:{value:new THREE.
 var ocean=new THREE.Mesh(
   new THREE.PlaneGeometry(9000,9000,1,1),
   new THREE.ShaderMaterial({
-    uniforms:oceanUniforms,fog:false,
+    uniforms:oceanUniforms,fog:false,polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:4,
     vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:[
       'varying vec3 vW;uniform float uTime;uniform vec3 sunDir;uniform vec3 uCam;uniform float uAtmo;uniform float uMat;uniform float uHorizon;uniform vec4 uIslands[16];',
@@ -919,10 +930,10 @@ function sandTexture(){
   return tex;
 }
 var hillMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.96,metalness:0,envMapIntensity:0.35});
-var sandMat=new THREE.MeshStandardMaterial({map:sandTexture(),roughness:1,metalness:0,envMapIntensity:0.2});
+var sandMat=new THREE.MeshStandardMaterial({map:sandTexture(),roughness:1,metalness:0,envMapIntensity:0.2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 var treeMat=new THREE.MeshStandardMaterial({color:0x2c5a36,roughness:0.92,flatShading:true,envMapIntensity:0.25});
 var trunkMat=new THREE.MeshStandardMaterial({color:0x5a4230,roughness:1});
-var foamMat=new THREE.MeshBasicMaterial({color:0xfff3e0,transparent:true,opacity:0.20,depthWrite:false});
+var foamMat=new THREE.MeshBasicMaterial({color:0xfff3e0,transparent:true,opacity:0.20,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 var treeGeo=new THREE.ConeGeometry(3.4,12,9);
 var trunkGeo=new THREE.CylinderGeometry(0.45,0.6,4,6);
 var cSand=new THREE.Color(0xd9b380),cGrass=new THREE.Color(0x4a7a44),
@@ -960,12 +971,12 @@ for(var i=0;i<16;i++){
   hillGeo.computeVertexNormals();
   var hill=new THREE.Mesh(hillGeo,hillMat);hill.position.y=H/2-4;isl.add(hill);
   var sand=new THREE.Mesh(new THREE.CircleGeometry(R*1.20,26),sandMat);
-  sand.rotation.x=-Math.PI/2;sand.position.y=0.6;isl.add(sand);
+  sand.rotation.x=-Math.PI/2;sand.position.y=0.78;isl.add(sand); /* bem acima do mar e da faixa molhada: sem piscar */
   var wet=new THREE.Mesh(new THREE.RingGeometry(R*1.02,R*1.24,36),
-    new THREE.MeshStandardMaterial({color:0xa87f56,roughness:0.55,metalness:0,envMapIntensity:0.5}));
-  wet.rotation.x=-Math.PI/2;wet.position.y=0.45;isl.add(wet);
+    new THREE.MeshStandardMaterial({color:0xa87f56,roughness:0.55,metalness:0,envMapIntensity:0.5,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+  wet.rotation.x=-Math.PI/2;wet.position.y=0.42;isl.add(wet);
   var foam=new THREE.Mesh(new THREE.RingGeometry(R*1.16,R*1.42,36),foamMat);
-  foam.rotation.x=-Math.PI/2;foam.position.y=0.85;isl.add(foam);
+  foam.rotation.x=-Math.PI/2;foam.position.y=1.02;isl.add(foam);
   /* árvores instanciadas: 2 draw calls por ilha em vez de dezenas */
   var trees=Math.floor((14+rand()*20)*QUALITY.trees);
   var foliage=new THREE.InstancedMesh(treeGeo,treeMat,trees);
@@ -1354,7 +1365,7 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
       /* encosta externa: a montanha desce até o deserto em vez de acabar em penhasco sobre a água */
       if(Math.abs(off)>560){
         var slopeF=Math.min(1,(Math.abs(off)-560)/360);
-        h=220+(0.35-220)*(slopeF*slopeF*(3-2*slopeF));
+        h=220+(0.10-220)*(slopeF*slopeF*(3-2*slopeF)); /* termina abaixo do deserto: cruza, não empilha */
       }
       /* ruído de relevo fora do leito, sem mudar a altura que vale para a colisão no centro */
       if(Math.abs(off)>34&&Math.abs(off)<=560)h+=Math.sin(s*0.021+off*0.13)*3.2+Math.sin(s*0.007-off*0.05)*4.2+Math.sin(s*0.045+off*0.31)*1.6;
@@ -1391,8 +1402,8 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
   /* deserto ao redor, bem mais escuro que o leito, para não lavar o horizonte */
   var desertTex=canyonFloorTex.clone();desertTex.needsUpdate=true;desertTex.repeat.set(0.004,0.004);
   var desert=new THREE.Mesh(desertCapsuleGeometry(),
-    new THREE.MeshStandardMaterial({map:desertTex,color:0x8a6844,roughness:1,metalness:0,envMapIntensity:0.12}));
-  desert.rotation.x=-Math.PI/2;desert.position.set(0,0.35,-4900); /* acima do mar, abaixo da encosta */
+    new THREE.MeshStandardMaterial({map:desertTex,color:0x8a6844,roughness:1,metalness:0,envMapIntensity:0.12,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+  desert.rotation.x=-Math.PI/2;desert.position.set(0,0.48,-4900); /* acima do mar; a encosta cruza ele descendo */
   canyonGroup.add(desert);
   /* leito do canyon: fita texturizada seguindo a curva, por cima do chão da malha */
   var floorOffs=[-36,-27,-18,-9,0,9,18,27,36],fCols=floorOffs.length;
@@ -1402,7 +1413,7 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
     for(var fc=0;fc<fCols;fc++){
       var fo=floorOffs[fc],fx=fcx+fo;
       var fi=fr*fCols+fc;
-      floorPos[fi*3]=fx;floorPos[fi*3+1]=canyonHeightAt(fx,-fs)+0.22;floorPos[fi*3+2]=-fs;
+      floorPos[fi*3]=fx;floorPos[fi*3+1]=canyonHeightAt(fx,-fs)+0.34;floorPos[fi*3+2]=-fs;
       floorUv[fi*2]=(fo+36)/18;floorUv[fi*2+1]=fs/52;
     }
     if(fr<rows-1)for(var fc2=0;fc2<fCols-1;fc2++){
@@ -1414,7 +1425,7 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
   floorGeo.setAttribute('position',new THREE.BufferAttribute(floorPos,3));
   floorGeo.setAttribute('uv',new THREE.BufferAttribute(floorUv,2));
   floorGeo.setIndex(floorIdx);floorGeo.computeVertexNormals();
-  var floorMesh=new THREE.Mesh(floorGeo,new THREE.MeshStandardMaterial({map:canyonFloorTex,roughness:0.98,metalness:0,envMapIntensity:0.18,side:THREE.DoubleSide}));
+  var floorMesh=new THREE.Mesh(floorGeo,new THREE.MeshStandardMaterial({map:canyonFloorTex,roughness:0.98,metalness:0,envMapIntensity:0.18,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
   floorMesh.receiveShadow=true;
   canyonGroup.add(floorMesh);
   /* rio turquesa serpenteando no meio, com margem escura molhada */
@@ -1434,10 +1445,10 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
     g3.setIndex(ri);g3.computeVertexNormals();
     var m3=new THREE.Mesh(g3,mat);canyonGroup.add(m3);return m3;
   }
-  ribbon(14,0.38,new THREE.MeshStandardMaterial({color:0x4d3a2a,roughness:0.65,metalness:0,envMapIntensity:0.3,side:THREE.DoubleSide}),40);
+  ribbon(14,0.62,new THREE.MeshStandardMaterial({color:0x4d3a2a,roughness:0.65,metalness:0,envMapIntensity:0.3,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),40);
   var riverTex=canyonTexture('floor');riverTex.repeat.set(1,1);
   window.__canyonRiverTex=riverTex;
-  ribbon(9.5,0.55,new THREE.MeshStandardMaterial({map:riverTex,color:0x35c4d8,roughness:0.08,metalness:0.12,envMapIntensity:2.0,emissive:0x0e4a56,emissiveIntensity:0.65,side:THREE.DoubleSide}),34);
+  ribbon(9.5,0.84,new THREE.MeshStandardMaterial({map:riverTex,color:0x35c4d8,roughness:0.08,metalness:0.12,envMapIntensity:2.0,emissive:0x0e4a56,emissiveIntensity:0.65,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),34);
   /* pedras, arbustos assentados no chão e contrafortes de rocha nas paredes */
   var rockGeo2=new THREE.DodecahedronGeometry(2.4,0);
   var rockMat2=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,flatShading:true});
@@ -1632,36 +1643,45 @@ function airportTexture(kind){
 var fuelTruck=null,fuelHose=null,airportBeacon=null,windsock=null,papiLights=[],airportMountains=null;
 (function buildAirport(){
   var grassTex=airportTexture('grass');grassTex.repeat.set(34,34);
-  var grass=new THREE.Mesh(new THREE.CircleGeometry(1280,48),
-    new THREE.MeshStandardMaterial({map:grassTex,color:0xb9bd8f,roughness:1,metalness:0,envMapIntensity:0.14}));
+  var grass=new THREE.Mesh(new THREE.CircleGeometry(1280,64),
+    new THREE.MeshStandardMaterial({map:grassTex,color:0xb9bd8f,roughness:1,metalness:0,envMapIntensity:0.14,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));
   grass.rotation.x=-Math.PI/2;grass.position.set(0,-0.06,-120);
   grass.receiveShadow=true;airportGroup.add(grass);
+  /* saia da grama: no mapa único o platô da ilha fica bem abaixo da grama
+     (separação física contra o piscar), e esta borda fecha o vão para o
+     campo não parecer um disco flutuando sobre a ilha */
+  var grassSkirt=new THREE.Mesh(new THREE.CylinderGeometry(1280,1330,0.56,64,1,true),
+    new THREE.MeshStandardMaterial({color:0x66713f,roughness:1,metalness:0,envMapIntensity:0.1,side:THREE.DoubleSide}));
+  grassSkirt.position.set(0,-0.34,-120);
+  airportGroup.add(grassSkirt);
 
   /* pista: plano com a face para cima (normal +Y), textura com cabeceira e números */
   var runway=new THREE.Mesh(new THREE.PlaneGeometry(AIRPORT.runwayHalfW*2,940),
-    new THREE.MeshStandardMaterial({map:airportTexture('runway'),roughness:0.92,metalness:0,envMapIntensity:0.22}));
+    new THREE.MeshStandardMaterial({map:airportTexture('runway'),roughness:0.92,metalness:0,envMapIntensity:0.22,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
   runway.rotation.x=-Math.PI/2;
-  runway.position.set(0,0.02,(AIRPORT.thresholdZ+AIRPORT.endZ)/2);
+  /* 0,28 m acima da grama: separação física, não só polygonOffset, para a
+     pista não piscar na aproximação vista de longe no celular */
+  runway.position.set(0,0.22,(AIRPORT.thresholdZ+AIRPORT.endZ)/2);
   runway.receiveShadow=true;airportGroup.add(runway);
 
-  var asphaltMat=new THREE.MeshStandardMaterial({color:0x3a3e44,roughness:0.95,metalness:0,envMapIntensity:0.18});
+  var asphaltMat=new THREE.MeshStandardMaterial({color:0x3a3e44,roughness:0.95,metalness:0,envMapIntensity:0.18,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   var concreteTex=airportTexture('concrete');concreteTex.repeat.set(4,4);
-  var concreteMat=new THREE.MeshStandardMaterial({map:concreteTex,roughness:0.96,metalness:0,envMapIntensity:0.16});
+  var concreteMat=new THREE.MeshStandardMaterial({map:concreteTex,roughness:0.96,metalness:0,envMapIntensity:0.16,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   /* pista de táxi ligando a pista ao pátio, com linha amarela */
   var taxiway=new THREE.Mesh(new THREE.PlaneGeometry(150,24),asphaltMat);
-  taxiway.rotation.x=-Math.PI/2;taxiway.position.set(82,0.035,AIRPORT.apronZ);
+  taxiway.rotation.x=-Math.PI/2;taxiway.position.set(82,0.34,AIRPORT.apronZ);
   taxiway.receiveShadow=true;airportGroup.add(taxiway);
-  var taxiLine=new THREE.Mesh(new THREE.PlaneGeometry(150,0.55),
+  var taxiLine=new THREE.Mesh(new THREE.BoxGeometry(150,0.05,0.55),
     new THREE.MeshBasicMaterial({color:0xffd166}));
-  taxiLine.rotation.x=-Math.PI/2;taxiLine.position.set(82,0.06,AIRPORT.apronZ);
+  taxiLine.position.set(82,0.365,AIRPORT.apronZ); /* faixa sólida sobre o táxi */
   airportGroup.add(taxiLine);
   /* pátio de concreto onde ficam caminhão, cones e aviões parados */
   var apron=new THREE.Mesh(new THREE.PlaneGeometry(170,190),concreteMat);
-  apron.rotation.x=-Math.PI/2;apron.position.set(AIRPORT.apronX,0.03,AIRPORT.apronZ);
+  apron.rotation.x=-Math.PI/2;apron.position.set(AIRPORT.apronX,0.30,AIRPORT.apronZ);
   apron.receiveShadow=true;airportGroup.add(apron);
-  var apronLine=new THREE.Mesh(new THREE.PlaneGeometry(0.55,170),
+  var apronLine=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.05,170),
     new THREE.MeshBasicMaterial({color:0xffd166}));
-  apronLine.rotation.x=-Math.PI/2;apronLine.position.set(74,0.06,AIRPORT.apronZ);
+  apronLine.position.set(74,0.325,AIRPORT.apronZ); /* faixa sólida sobre o pátio */
   airportGroup.add(apronLine);
 
   /* luzes da pista acesas ao entardecer: bordas, cabeceira verde, fim vermelho */
@@ -1772,7 +1792,7 @@ var fuelTruck=null,fuelHose=null,airportBeacon=null,windsock=null,papiLights=[],
     new THREE.MeshBasicMaterial({color:0xffb347}));
   truckBeacon.position.set(0,4.05,-5.6);fuelTruck.add(truckBeacon);
   fuelTruck.userData.beacon=truckBeacon;
-  fuelTruck.position.set(96,0,-178);
+  fuelTruck.position.set(96,0.30,-178);
   fuelTruck.rotation.y=0.5;
   airportGroup.add(fuelTruck);
   /* mangueira do caminhão até o avião, aparece no abastecimento */
@@ -1789,7 +1809,7 @@ var fuelTruck=null,fuelHose=null,airportBeacon=null,windsock=null,papiLights=[],
     var cx2,cz2;
     if(cn<18){cx2=52+cn*5.2;cz2=AIRPORT.apronZ+(cn%2?14.5:-14.5);}
     else{cx2=58+crand()*128;cz2=AIRPORT.apronZ-82+crand()*164;}
-    mtx.makeTranslation(cx2,0.62,cz2);cones.setMatrixAt(cn,mtx);
+    mtx.makeTranslation(cx2,0.92,cz2);cones.setMatrixAt(cn,mtx); /* base sobre o pátio levantado */
   }
   cones.frustumCulled=false;airportGroup.add(cones);
 
@@ -1816,7 +1836,7 @@ var fuelTruck=null,fuelHose=null,airportBeacon=null,windsock=null,papiLights=[],
     pTail.position.set(0,2.4,4.3);parked.add(pTail);
     var pFin=new THREE.Mesh(new THREE.BoxGeometry(0.22,2.0,1.5),truckOrange);
     pFin.position.set(0,3.4,4.3);parked.add(pFin);
-    parked.position.set(pp3[0],0,pp3[1]);parked.rotation.y=pp3[2];
+    parked.position.set(pp3[0],0.30,pp3[1]);parked.rotation.y=pp3[2];
     airportGroup.add(parked);
   });
 
@@ -1881,8 +1901,10 @@ var airportSilhouetteDetail=new THREE.Group();
      pista e dos prédios, descendo para faixa de areia e entrando no mar.
      Antes o topo ficava abaixo de y=0 e o oceano cobria a terra toda,
      deixando pista, prédios e árvores boiando na água. */
-  var profile=[[0.01,0.5],[700,0.5],[1050,0.5],[1180,0.48],[1270,0.42],
-    [1340,0.30],[1400,0.10],[1460,-0.35],[1540,-1.6],[1660,-4.5]];
+  /* platô bem abaixo da grama do aeroporto (0,54 no mapa): antes eram só
+     4 cm de separação e a ilha inteira piscava na aproximação */
+  var profile=[[0.01,0.12],[700,0.12],[1050,0.12],[1180,0.10],[1270,0.04],
+    [1340,-0.12],[1400,-0.45],[1460,-0.9],[1540,-2.0],[1660,-4.5]];
   var seg=72,posArr=[],colArr=[],idxArr=[];
   var cGrassI=new THREE.Color(0x6d7a44),cSandI=new THREE.Color(0xd9b380),
       cWetI=new THREE.Color(0xa87f56),ccI=new THREE.Color();
@@ -1910,19 +1932,19 @@ var airportSilhouetteDetail=new THREE.Group();
   islandGeo.setAttribute('color',new THREE.Float32BufferAttribute(colArr,3));
   islandGeo.setIndex(idxArr);islandGeo.computeVertexNormals();
   var island=new THREE.Mesh(islandGeo,
-    new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,envMapIntensity:0.12}));
+    new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,envMapIntensity:0.12,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2}));
   island.position.copy(WORLD.airport).add(new THREE.Vector3(0,0,-120));
   island.receiveShadow=true;
   worldGroup.add(island);
-  var foam=new THREE.Mesh(new THREE.RingGeometry(1410,1580,64),
-    new THREE.MeshBasicMaterial({color:0xfff3e0,transparent:true,opacity:0.16,depthWrite:false}));
+  var foam=new THREE.Mesh(new THREE.RingGeometry(1290,1460,64),
+    new THREE.MeshBasicMaterial({color:0xfff3e0,transparent:true,opacity:0.16,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
   foam.rotation.x=-Math.PI/2;
-  foam.position.copy(WORLD.airport).add(new THREE.Vector3(0,0.10,-120));
+  foam.position.copy(WORLD.airport).add(new THREE.Vector3(0,0.20,-120));
   worldGroup.add(foam);
   var strip=new THREE.Mesh(new THREE.PlaneGeometry(46,940),
-    new THREE.MeshStandardMaterial({color:0x33373d,roughness:0.95,metalness:0}));
+    new THREE.MeshStandardMaterial({color:0x33373d,roughness:0.95,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
   strip.rotation.x=-Math.PI/2;
-  strip.position.copy(WORLD.airport).add(new THREE.Vector3(0,0.01,-150));
+  strip.position.copy(WORLD.airport).add(new THREE.Vector3(0,0.42,-150)); /* acima do platô, sem piscar de longe */
   airportSilhouetteDetail.add(strip);
   var towerMat=new THREE.MeshStandardMaterial({color:0xcfd4d8,roughness:0.8,metalness:0.05});
   var tower=new THREE.Mesh(new THREE.CylinderGeometry(10,13,52,10),towerMat);
@@ -1936,14 +1958,14 @@ var airportSilhouetteDetail=new THREE.Group();
     new THREE.MeshStandardMaterial({color:0xb8b0a0,roughness:0.9,metalness:0}));
   terminal.position.copy(WORLD.airport).add(new THREE.Vector3(196,9.5,-30));
   airportSilhouetteDetail.add(terminal);
-  airportSilhouetteDetail.position.y=WORLD.islandGroundY;
+  airportSilhouetteDetail.position.y=0.12; /* torre e terminal assentados no platô da ilha */
   worldGroup.add(airportSilhouetteDetail);
 })();
 var canyonSilhouette=new THREE.Group();
 (function buildCanyonSilhouette(){
   var desert=new THREE.Mesh(desertCapsuleGeometry(),
-    new THREE.MeshStandardMaterial({color:0x9a7448,roughness:1,metalness:0,envMapIntensity:0.1}));
-  desert.rotation.x=-Math.PI/2;desert.position.set(0,0.35,-4900);
+    new THREE.MeshStandardMaterial({color:0x9a7448,roughness:1,metalness:0,envMapIntensity:0.1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+  desert.rotation.x=-Math.PI/2;desert.position.set(0,0.48,-4900);
   canyonSilhouette.add(desert);
   var rockMat=new THREE.MeshStandardMaterial({color:0x9c5a3c,roughness:1,flatShading:true,envMapIntensity:0.12});
   var rockMat2=new THREE.MeshStandardMaterial({color:0x8a4f34,roughness:1,flatShading:true,envMapIntensity:0.12});
@@ -4074,7 +4096,7 @@ function setupCampaignStage(stage){
     airport.fuel=86;airport.fuelPrompted=false;
     state.pos.copy(airportWorldPos(0,gearContactY(),235));
     state.yaw=0;state.pitch=0;state.roll=0;state.speed=0;state.targetSpeed=0;
-    if(fuelTruck){fuelTruck.position.set(96,0,-178);fuelTruck.rotation.y=0.5;}
+    if(fuelTruck){fuelTruck.position.set(96,0.30,-178);fuelTruck.rotation.y=0.5;}
     $('checklist').classList.add('open');
     syncChecklistUI();
   }else if(stage===2){
@@ -5034,6 +5056,7 @@ function deployFlares(){
 }
 function damagePlayer(amount,source){
   if(state.mode!=='flying'||!combatActive()||state.integrity<=0)return;
+  var integrityBefore=state.integrity;
   state.integrity=Math.max(0,state.integrity-amount);
   state.hitsTaken++;
   state.hitFlashT=1;
@@ -5041,7 +5064,12 @@ function damagePlayer(amount,source){
   hitSound();
   syncHull();
   if(state.integrity<=0)shotDown();
-  else if(state.integrity<=28)combatWarn('Integridade crítica: '+Math.round(state.integrity)+'%!',1.6);
+  else if(integrityBefore>28&&state.integrity<=28)
+    combatWarn(phase===1&&!campaign.active?
+      'Integridade crítica: '+Math.round(state.integrity)+'% — pouse no aeroporto da ilha para abastecer e reparar!':
+      'Integridade crítica: '+Math.round(state.integrity)+'%',3.2);
+  else if(integrityBefore>55&&state.integrity<=55&&phase===1&&!campaign.active)
+    combatWarn('Integridade baixa: '+Math.round(state.integrity)+'% — o aeroporto da ilha abastece e repara',3.2);
   else if(source==='missile')combatWarn('Míssil acertou! Integridade '+Math.round(state.integrity)+'%',1.8);
 }
 function shotDown(){
@@ -5609,7 +5637,7 @@ function terrainHeightAt(x,z){
     var isl=islands[i],R=isl.userData.R,H=isl.userData.H;
     var dx=x-isl.position.x,dz=z-isl.position.z;
     var d=Math.sqrt(dx*dx+dz*dz);
-    if(d<R*1.20&&best<0.6)best=0.6; /* areia da praia */
+    if(d<R*1.20&&best<0.78)best=0.78; /* areia da praia */
     if(d<R){
       var h=(H-4)-H*(d/R); /* topo H-4 no centro, base -4 na borda do cone */
       if(h>best)best=h;
@@ -5628,8 +5656,8 @@ function terrainHeightAt(x,z){
       if(Math.abs(cd)<=560)ch=canyonHeightAt(x,z);
       else if(Math.abs(cd)<920){
         var sf=Math.min(1,(Math.abs(cd)-560)/360);
-        ch=220+(0.35-220)*(sf*sf*(3-2*sf)); /* encosta desenhada na malha */
-      }else ch=0.35; /* deserto plano acima do mar */
+        ch=220+(0.10-220)*(sf*sf*(3-2*sf)); /* encosta desenhada na malha */
+      }else ch=0.48; /* deserto plano acima do mar */
       if(ch>best)best=ch;
     }
   }
@@ -6173,6 +6201,7 @@ var airport={
   checked:{gear:false,fuel:false,surfaces:false,engine:false,lights:false},
   checklistSkipped:false,fuelPrompted:false,rotatePrompted:false,gearPrompted:false,
   landing:null,takeoff:null,checklistScore:0,crashTitle:'',crashText:'',
+  repairing:false,repairFrom:100,fuelFrom:28,
   guidePos:new THREE.Vector3(0,2,AIRPORT.touchZ),guideLabel:'Pista a'
 };
 function resetAirport(){
@@ -6186,14 +6215,15 @@ function resetAirport(){
   airport.rotatePrompted=false;airport.gearPrompted=false;
   airport.landing=null;airport.takeoff=null;airport.checklistScore=0;
   airport.crashTitle='';airport.crashText='';
-  if(fuelTruck){fuelTruck.position.set(96,0,-178);fuelTruck.rotation.y=0.5;}
+  airport.repairing=false;airport.repairFrom=100;airport.fuelFrom=28;
+  if(fuelTruck){fuelTruck.position.set(96,0.30,-178);fuelTruck.rotation.y=0.5;}
   if(fuelHose)fuelHose.visible=false;
   var panel=document.getElementById('checklist');
   if(panel)panel.classList.remove('open');
   syncChecklistUI();
   updateGearVisual(0);
 }
-function gearContactY(){return (worldUnified?WORLD.islandGroundY:0)+1.28+0.74*airport.gear;}
+function gearContactY(){return (worldUnified?WORLD.islandGroundY:0)+0.22+1.28+0.74*airport.gear;} /* +0,22: superfície da pista levantada */
 function updateGearVisual(dt){
   if(phase===3&&state.mode!=='paused'){
     var diff=airport.gearTarget-airport.gear;
@@ -6346,6 +6376,18 @@ function syncChecklistUI(){
   if(fill)fill.style.width=Math.round(airport.fuel)+'%';
   if(lab)lab.textContent='Combustível: '+Math.round(airport.fuel)+'%'+
     (airport.fuel>=99?' — cheio':' — abastecendo...');
+  var repairBar=document.getElementById('repairBar');
+  var repairFill=document.getElementById('repairFill');
+  var repairLab=document.getElementById('repairLab');
+  var showRepair=!!airportFreeCycle;
+  if(repairBar)repairBar.style.display=showRepair?'block':'none';
+  if(repairLab)repairLab.style.display=showRepair?'block':'none';
+  if(showRepair){
+    var integrityPct=Math.max(0,Math.min(100,Math.round(state.integrity)));
+    if(repairFill)repairFill.style.width=integrityPct+'%';
+    if(repairLab)repairLab.textContent='Integridade: '+integrityPct+'%' +
+      (integrityPct>=100?' — reparo completo':' — reparando junto com o abastecimento...');
+  }
   var items=panel.querySelectorAll('.checkItem');
   for(var i=0;i<items.length;i++){
     var key=items[i].getAttribute('data-check');
@@ -6363,18 +6405,23 @@ function checklistDoneCount(){
 }
 function startService(){
   airport.stage='service';airport.serviceT=0;airport.fuelPrompted=false;
-  if(airportFreeCycle&&state.integrity<100){
-    state.integrity=100;syncHull();
-    showToast('Reparo completo no aeroporto: integridade 100%',3.2);
-  }
+  /* o combustível é a vida: na Fase 1 livre, a integridade enche junto
+     com o tanque, na mesma proporção, com a barra verde subindo na tela */
+  airport.fuelFrom=airport.fuel;
+  airport.repairFrom=state.integrity;
+  airport.repairing=!!(airportFreeCycle&&state.integrity<100);
   state.speed=0;state.targetSpeed=0;
-  if(fuelTruck){fuelTruck.position.set(96,0,-178);fuelTruck.rotation.y=0.5;}
+  if(fuelTruck){fuelTruck.position.set(96,0.30,-178);fuelTruck.rotation.y=0.5;}
   if(fuelHose)fuelHose.visible=false;
   var panel=document.getElementById('checklist');
   if(panel)panel.classList.add('open');
   syncChecklistUI();
-  showToast('Parou! O caminhão vem abastecer. Faça o checklist',3.2);
-  $('hint').textContent='Toque nos itens do checklist · o combustível enche com o caminhão ligado';
+  showToast(airport.repairing?
+    'Parou! Abastecendo e reparando: a integridade enche junto com o combustível':
+    'Parou! O caminhão vem abastecer. Faça o checklist',3.6);
+  $('hint').textContent=airport.repairing?
+    'Toque nos itens do checklist · combustível e integridade enchem juntos':
+    'Toque nos itens do checklist · o combustível enche com o caminhão ligado';
   showHintBriefly();
   beep(880,0.16,0.09);
 }
@@ -6382,6 +6429,9 @@ function finishService(skipped){
   airport.checklistSkipped=!!skipped;
   airport.checklistScore=Math.round(checklistDoneCount()/5*100);
   if(skipped)airport.fuel=100;
+  if(airport.repairing){
+    state.integrity=100;airport.repairing=false;syncHull();
+  }
   var panel=document.getElementById('checklist');
   if(panel)panel.classList.remove('open');
   if(fuelHose)fuelHose.visible=false;
@@ -6415,7 +6465,7 @@ function confirmChecklistItem(key){
     airport.gearTarget=1;airport.gearWiggleT=1.6;
     showToast('Trem de pouso conferido e travado');
   }else if(key==='fuel'){
-    showToast('Tanque cheio');
+    showToast(airportFreeCycle?'Tanque cheio e integridade reparada':'Tanque cheio');
   }else if(key==='surfaces'){
     airport.surfaceTestT=2.4;
     showToast('Leme, ailerons e profundor mexendo livres');
@@ -6540,8 +6590,8 @@ function updateGround(dt,sx,sy,rudder){
   if(airport.gear<0.85&&state.speed>4){
     airport.sparksT-=dt;
     if(airport.sparksT<=0){
-      spawnCrashFire(new THREE.Vector3(state.pos.x,0.7,state.pos.z+2));
-      spawnCrashSmoke(new THREE.Vector3(state.pos.x,1.0,state.pos.z+2.5),true);
+      spawnCrashFire(new THREE.Vector3(state.pos.x,state.pos.y-1.3,state.pos.z+2));
+      spawnCrashSmoke(new THREE.Vector3(state.pos.x,state.pos.y-1.0,state.pos.z+2.5),true);
       airport.sparksT=0.14;
     }
   }
@@ -6614,8 +6664,8 @@ function updateAirport(dt){
     var fwd=new THREE.Vector3(-Math.sin(airport.heading),0,-Math.cos(airport.heading));
     var sloc=airportLocalPos(state.pos);
     var target=new THREE.Vector3(sloc.x,0,sloc.z).addScaledVector(right,11.5).addScaledVector(fwd,1.5);
-    target.y=0;
-    var start=new THREE.Vector3(96,0,-178);
+    target.y=0.30; /* rodas sobre o pátio/pista levantados */
+    var start=new THREE.Vector3(96,0.30,-178);
     var f=Math.min(1,airport.serviceT/4);
     var ease=f*f*(3-2*f);
     if(fuelTruck){
@@ -6631,6 +6681,13 @@ function updateAirport(dt){
     if(f>=1){
       if(airport.fuel<100){
         airport.fuel=Math.min(100,airport.fuel+dt*4.6); /* uns 16 s para encher */
+        if(airport.repairing){
+          var fuelSpan=Math.max(1,100-airport.fuelFrom);
+          var fuelProgress=Math.max(0,Math.min(1,(airport.fuel-airport.fuelFrom)/fuelSpan));
+          state.integrity=airport.repairFrom+(100-airport.repairFrom)*fuelProgress;
+          if(airport.fuel>=100)state.integrity=100;
+          syncHull();
+        }
         syncChecklistUI();
       }
       if(fuelHose&&fuelTruck){
@@ -6644,7 +6701,9 @@ function updateAirport(dt){
       }
       if(airport.fuel>=99&&!airport.checked.fuel&&!airport.fuelPrompted){
         airport.fuelPrompted=true;
-        showToast('Tanque cheio! Confirme o item Combustível no checklist',3);
+        showToast(airport.repairing?
+          'Tanque cheio e reparo completo! Confirme o item Combustível no checklist':
+          'Tanque cheio! Confirme o item Combustível no checklist',3);
         beep(1318,0.2,0.1);
       }
     }
