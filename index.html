@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#16233f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Último Voo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>Jogo de avião — Último Voo</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -648,7 +655,9 @@
       <button class="settingsChoice" id="settingsFullscreenBtn" type="button" aria-pressed="false">Tela cheia</button>
       <button class="settingsChoice" id="settingsRestartBtn" type="button">Reiniciar esta fase</button>
       <button class="settingsChoice" id="settingsHomeBtn" type="button">Voltar à tela inicial</button>
+      <button class="settingsChoice hidden" id="settingsInstallBtn" type="button">Instalar no celular<small>Ícone na tela inicial, abre em tela cheia deitado</small></button>
     </div>
+    <p class="settingsNote" id="settingsInstallNote">Para instalar como aplicativo: menu do navegador → Adicionar à tela inicial. Depois de aberto uma vez, o jogo abre rápido e funciona também sem internet.</p>
   </div>
 </section>
 
@@ -2144,9 +2153,13 @@ function makeEnemyPlane(){
 }
 var enemies=[];
 for(var ei=0;ei<3;ei++)enemies.push({group:makeEnemyPlane(),index:ei,yaw:0,pitch:0,roll:0,speed:30,
-  phase:Math.random()*10,respawn:0,alive:ei<2,role:'patrol',
+  phase:Math.random()*10,respawn:0,alive:ei<1,role:'patrol',
   burstT:1.5+Math.random()*2,burstLeft:0,burstGap:0,fireSide:1,muzzleT:0,
-  evadeT:0,evadeDir:1,evadeCd:0,missileCd:9,lockT:0,lockBeepT:0});
+  evadeT:0,evadeDir:1,evadeCd:0,missileCd:9,lockT:0,lockBeepT:0,
+  /* cérebro da batalha: estados de perseguição, fuga e passagem reta */
+  ai:'approach',aiT:0,turn:0.46,cruise:43,breakDir:1,extendDir:1,
+  weaveSeed:Math.random()*10,weaveFlip:1,passSide:1,passed:false,
+  flareAmmo:4,flareCd:0,flareReloadT:0,lockedT:0});
 
 /* projéteis (tracers) */
 var bullets=[];
@@ -2443,9 +2456,11 @@ function combatLevel(){
   return Math.max(1,state.wave||1);
 }
 function activeEnemySlots(){
-  /* poucos de cada vez, a pedido do Júnior: 2 no começo e na missão,
-     3 só nas ondas seguintes da Fase 1, nascendo aos poucos */
-  return combatLevel()>=2?3:2;
+  /* poucos de cada vez, a pedido do Júnior (31/12: ainda achou muitos):
+     1 por vez no começo e na batalha da missão, 2 só nas ondas seguintes
+     da Fase 1 e na reta final da missão, nascendo longe e vindo */
+  if(campaign.active&&campaign.stage===3)return state.kills>=3?2:1;
+  return combatLevel()>=2?2:1;
 }
 function aceDue(){
   if(enemies.some(function(en){return en.alive&&en.role==='ace';}))return false;
@@ -2465,41 +2480,51 @@ function placeEnemy(en,first){
      O ás persegue e trava míssil; poucos por vez, nascendo aos poucos. */
   var rollRole=Math.random();
   var chaseChance=Math.min(0.62,0.36+(level-1)*0.06);
-  if(aceDue()&&(campaign.active||en.index===2))en.role='ace';
+  if(aceDue()&&(en.index===1||campaign.active))en.role='ace';
   else if(first&&en.index===0)en.role='chase';
   else if(first&&en.index===1)en.role='headon';
   else if(rollRole<chaseChance)en.role='chase';
   else if(rollRole<chaseChance+0.40)en.role='headon';
   else en.role='patrol';
   if(en.role==='chase'||en.role==='ace'){
-    /* nasce atrás e um pouco de lado: precisa fechar a distância para atirar */
-    var backDist=first?235+Math.random()*70:235+Math.random()*95;
+    /* nasce longe, atrás e um pouco de lado: vem fechando a distância */
+    var backDist=430+Math.random()*150;
     en.group.position.copy(state.pos).addScaledVector(f,-backDist)
-      .addScaledVector(side,(Math.random()-0.5)*170);
+      .addScaledVector(side,(Math.random()-0.5)*240);
     en.group.position.y=Math.max(30,Math.min(165,state.pos.y+(Math.random()-0.5)*55));
     en.yaw=state.yaw+(Math.random()-0.5)*0.45;
-    en.speed=39+Math.random()*7+Math.min(6,level);
+    en.speed=48+Math.random()*6;
   }else if(en.role==='headon'){
-    var distH=first?320+Math.random()*80:340+Math.random()*170;
+    var distH=560+Math.random()*170;
     en.group.position.copy(state.pos).addScaledVector(f,distH)
-      .addScaledVector(side,(Math.random()-0.5)*170);
+      .addScaledVector(side,(Math.random()-0.5)*180);
     en.group.position.y=Math.max(28,Math.min(160,state.pos.y+(Math.random()-0.5)*70));
     en.yaw=Math.atan2(-(state.pos.x-en.group.position.x),-(state.pos.z-en.group.position.z))
       +(Math.random()-0.5)*0.16;
-    en.speed=34+Math.random()*8+Math.min(5,level);
+    en.speed=40+Math.random()*6;
   }else{
-    var distP=first?270+Math.random()*80:300+Math.random()*150;
+    var distP=480+Math.random()*160;
     en.group.position.copy(state.pos).addScaledVector(f,distP)
-      .addScaledVector(side,(Math.random()-0.5)*210);
+      .addScaledVector(side,(Math.random()-0.5)*260);
     en.group.position.y=Math.max(28,Math.min(155,state.pos.y+(Math.random()-0.5)*80));
     en.yaw=state.yaw+(Math.random()-0.5)*0.9;
-    en.speed=25+Math.random()*7;
+    en.speed=31+Math.random()*5;
   }
   en.pitch=(Math.random()-0.5)*0.10;
   en.roll=0;en.alive=true;en.respawn=0;
   en.burstT=1.4+Math.random()*2.2;en.burstLeft=0;en.burstGap=0;en.muzzleT=0;
   en.evadeT=0;en.evadeCd=0;en.lockT=0;en.lockBeepT=0;en.reengage=false;
-  en.missileCd=en.role==='ace'?2.5+Math.random()*2.5:8+Math.random()*5;
+  /* estados da perseguição: aproxima, persegue, foge, passa reto, desvia.
+     A curva dele é mais larga que a sua: quem vira fechado é você. */
+  en.ai=en.role==='patrol'?'patrol':'approach';
+  en.aiT=0;en.passed=false;en.passSide=Math.random()<0.5?-1:1;
+  en.extendDir=en.passSide;en.weaveFlip=Math.random()<0.5?-1:1;
+  en.weaveSeed=Math.random()*10;en.lockedT=0;
+  en.turn=(en.role==='ace'?0.56:0.44+Math.random()*0.05)+
+    Math.min(0.05,(level-1)*0.015);
+  en.cruise=en.role==='ace'?47:42+Math.random()*5;
+  en.flareAmmo=4;en.flareCd=0;en.flareReloadT=0;
+  en.missileCd=en.role==='ace'?5+Math.random()*3:9+Math.random()*6;
   if(en.group.userData.muzzle)en.group.userData.muzzle.material.opacity=0;
   en.group.visible=true;
 }
@@ -2673,9 +2698,9 @@ function setAudioVolume(v){
   applyAudioPrefs();
 }
 function sfxReady(){return !!(audio&&soundOn);}
-function noiseBurst(dur,type,freqFrom,freqTo,vol,q){
+function noiseBurst(dur,type,freqFrom,freqTo,vol,q,delay){
   if(!sfxReady())return;
-  var ctx=audio.ctx,t=ctx.currentTime;
+  var ctx=audio.ctx,t=ctx.currentTime+(delay||0);
   var src=ctx.createBufferSource();src.buffer=audio.noiseBuf;
   src.loop=true;src.playbackRate.value=0.9+Math.random()*0.2;
   var f=ctx.createBiquadFilter();f.type=type;f.Q.value=q||0.7;
@@ -2706,8 +2731,13 @@ function chime(){
   tone(1318,1318,0.55,'sine',0.14,0.12);
 }
 function shotSound(){
-  tone(720,140,0.09,'square',0.075,0);
-  noiseBurst(0.07,'highpass',1600,2600,0.035,0.5);
+  /* canhão de avião, grave e pesado: corpo, estalo e eco curto.
+     Nada do piado agudo de antes (reclamação do Júnior em 31/12). */
+  noiseBurst(0.20,'lowpass',1150,150,0.50,0.6);
+  tone(148,46,0.17,'sine',0.52,0);
+  noiseBurst(0.05,'highpass',2400,3200,0.13,0.5);
+  noiseBurst(0.24,'lowpass',720,190,0.17,0.6,0.085);
+  noiseBurst(0.30,'lowpass',480,140,0.08,0.6,0.18);
 }
 function boomSound(){
   noiseBurst(0.55,'lowpass',950,85,0.42,0.5);
@@ -2728,12 +2758,17 @@ function launchSound(){
   tone(180,620,0.55,'sawtooth',0.035,0);
 }
 function enemyShotSound(dist){
-  var vol=Math.max(0.012,Math.min(0.06,22/Math.max(60,dist)));
-  tone(430,110,0.08,'square',vol,0);
+  /* o mesmo canhão, ouvido de longe: grave, sem estalo quando está longe */
+  var k=Math.max(0.25,Math.min(1,190/Math.max(80,dist)));
+  noiseBurst(0.16,'lowpass',900,170,0.30*k,0.6);
+  tone(122,52,0.14,'sine',0.30*k,0);
+  if(dist<260)noiseBurst(0.04,'highpass',2200,3000,0.06*k,0.5);
 }
 function hitSound(){
-  noiseBurst(0.22,'lowpass',950,220,0.34,0.6);
-  tone(196,150,0.16,'triangle',0.08,0);
+  /* impacto na fuselagem: pancada metálica com corpo grave */
+  noiseBurst(0.20,'bandpass',1750,700,0.30,1.6);
+  noiseBurst(0.22,'lowpass',800,180,0.34,0.6);
+  tone(210,120,0.18,'triangle',0.14,0);
 }
 function flareSound(){
   noiseBurst(0.45,'bandpass',1900,700,0.16,0.8);
@@ -3265,6 +3300,41 @@ $('settingsHomeBtn').addEventListener('click',goHome);
   })(qualityBtns[k]);}
 })();
 
+/* ---------- instalar no celular como aplicativo ----------
+   O botão de instalar fica nas Configurações, para a tela inicial
+   continuar limpa. O service worker guarda o jogo no aparelho depois
+   da primeira abertura: abre rápido e funciona sem internet. */
+var deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  deferredInstall=e;
+  var b=$('settingsInstallBtn');
+  if(b)b.classList.remove('hidden');
+});
+window.addEventListener('appinstalled',function(){
+  deferredInstall=null;
+  var b=$('settingsInstallBtn');
+  if(b)b.classList.add('hidden');
+  var note=$('settingsInstallNote');
+  if(note)note.textContent='Aplicativo instalado: o ícone do Último Voo está na tela inicial do celular.';
+});
+var installBtn=$('settingsInstallBtn');
+if(installBtn)installBtn.addEventListener('click',function(){
+  if(!deferredInstall)return;
+  deferredInstall.prompt();
+  var choice=deferredInstall.userChoice;
+  if(choice&&choice.then)choice.then(function(){
+    deferredInstall=null;
+    installBtn.classList.add('hidden');
+  });
+});
+if('serviceWorker' in navigator&&
+    (location.protocol==='https:'||location.hostname==='localhost')){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+
 function startFlight(ph,opts){
   unlockAudio(); /* o toque que começa o voo também libera o som */
   if(!opts||!opts.keepCampaign){
@@ -3565,10 +3635,10 @@ function controlHint(){
   }
   if(controlMode==='tilt')return phase===2?
     'Incline o celular nas curvas · puxe a parte de cima para subir · baixo no canyon · bomba no marcador verde'+suffix:
-    'Incline para girar · incline + puxe para curvar · inimigos atiram: desvie · botão Chamas contra míssil'+suffix;
+    'Incline + puxe para curvar · fique atrás dele para atirar · botão Chamas contra míssil'+suffix;
   if(controlMode==='analog')return phase===2?
     'Esquerdo gira · direito puxe ↓ nas curvas · baixo no canyon · bomba no marcador verde'+suffix:
-    'Esquerdo gira · direito puxe ↓ para subir · inimigos atiram: desvie · botão Chamas contra míssil'+suffix;
+    'Esquerdo gira · direito puxe ↓ para subir · fique atrás dele para atirar · botão Chamas contra míssil'+suffix;
   return phase===2?
     'Baixo no canyon · incline + puxe (S) nas curvas · suba a montanha, mergulhe e solte a bomba (M)':
     '◀ ▶ gira · incline + puxe (S) para curvar · Espaço tiro · M míssil · F chamas contra míssil'+suffix;
@@ -4166,12 +4236,63 @@ function combatWarn(text,secs){
   state.combatWarnT=Math.max(state.combatWarnT,secs||1.2);
 }
 function triggerEvade(en){
-  if(!en.alive||en.evadeCd>0||en.evadeT>0)return;
-  en.evadeT=1.25;
+  if(!en.alive||en.evadeCd>0||en.ai==='evade')return;
   en.evadeCd=3.4;
-  en.evadeDir=Math.random()<0.5?-1:1;
   en.burstLeft=0; /* desviando, para de atirar: janela para o jogador */
-  en.burstT=Math.max(en.burstT,1.1);
+  en.burstT=Math.max(en.burstT,1.0);
+  if(en.ai==='flee'){en.weaveFlip=-en.weaveFlip;return;} /* fugindo, só muda o zigue-zague */
+  /* quebra forte para o lado oposto ao jogador, subindo ou descendo */
+  var toPlayer=state.pos.clone().sub(en.group.position);
+  var ef=enemyForward(en);
+  var sideDot=ef.x*toPlayer.z-ef.z*toPlayer.x; /* >0: jogador à direita dele */
+  en.breakDir=sideDot>0?1:-1;
+  if(Math.random()<0.3)en.breakDir=-en.breakDir;
+  en.ai='evade';en.aiT=1.35;
+}
+/* chamas do inimigo: ele também se defende do seu míssil, como você do dele.
+   A chance de enganar depende da distância: de perto, o míssil quase não
+   cai nas chamas; de longe, cai quase sempre. Atire de perto ou espere. */
+function deployEnemyFlares(en,missile){
+  if(!en.alive||en.flareAmmo<=0||en.flareCd>0)return false;
+  en.flareAmmo--;en.flareCd=7;
+  var ef=enemyForward(en);
+  var back=ef.clone().multiplyScalar(-1);
+  var right=new THREE.Vector3(ef.z,0,-ef.x);
+  var centroid=en.group.position.clone().addScaledVector(back,12);
+  centroid.y-=3;
+  for(var i=0;i<8;i++){
+    var fp=flarePuffs[flareIdx++%flarePuffs.length];
+    fp.sprite.position.copy(en.group.position)
+      .addScaledVector(back,4+Math.random()*3)
+      .addScaledVector(right,(Math.random()-0.5)*5);
+    fp.sprite.position.y-=1.5+Math.random()*1.5;
+    fp.vel.copy(back).multiplyScalar(15+Math.random()*9)
+      .addScaledVector(right,(Math.random()-0.5)*13);
+    fp.vel.y=-7-Math.random()*6;
+    var sc=1.6+Math.random()*1.4;
+    fp.sprite.scale.set(sc,sc,1);
+    fp.sprite.material.opacity=0.95;
+    fp.sprite.visible=layerOn.particulas;
+    fp.life=2.3;
+  }
+  if(en.group.position.distanceTo(state.pos)<520)flareSound();
+  if(missile&&!missile.decoyPos){
+    var md=missile.group.position.distanceTo(en.group.position);
+    var chance=md>300?0.55:(md>200?0.45:(md>130?0.34:(md>80?0.24:0.14)));
+    if(en.role==='ace')chance+=0.07;
+    chance=Math.min(0.88,chance);
+    missile.enemyFlareChance=chance;
+    if(Math.random()<chance){
+      missile.decoyPos=centroid;
+      missile.decoyVel.copy(back).multiplyScalar(14);
+      missile.decoyVel.y=-9;
+      showToast('O inimigo soltou chamas — seu míssil foi atrás delas!');
+      return true;
+    }
+    showToast('O inimigo soltou chamas, mas o míssil não caiu!');
+    return true;
+  }
+  return true;
 }
 function fireEnemyBullet(en){
   var level=combatLevel();
@@ -4192,7 +4313,7 @@ function fireEnemyBullet(en){
   var right=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0));
   if(right.lengthSq()<0.001)right.set(1,0,0);right.normalize();
   var up=new THREE.Vector3().crossVectors(right,dir).normalize();
-  var spread=dist*(0.088-Math.min(0.026,(level-1)*0.006));
+  var spread=dist*(0.098-Math.min(0.026,(level-1)*0.006));
   aim.addScaledVector(right,(Math.random()+Math.random()-1)*spread);
   aim.addScaledVector(up,(Math.random()+Math.random()-1)*spread);
   dir=aim.sub(muzzle).normalize();
@@ -4226,7 +4347,7 @@ function launchEnemyMissile(en){
   m.lastPos.copy(state.pos);
   m.life=9;m.smokeT=0;m.group.visible=true;
   m.launchYaw=state.yaw;m.launchAt=elapsedT;
-  en.missileCd=15+Math.random()*4;
+  en.missileCd=15+Math.random()*6;
   launchSound();
   combatWarn('Míssil vindo! Solte as chamas (F) e vire forte!',2.2);
 }
@@ -4261,10 +4382,10 @@ function deployFlares(){
     p.life=2.3;
   }
   flareSound();
-  /* chamas durante a trava do ás quebram a trava antes do lançamento */
+  /* chamas durante a trava quebram a trava antes do lançamento */
   var brokeLock=false;
   enemies.forEach(function(en){
-    if(en.alive&&en.role==='ace'&&en.lockT>0.25){en.lockT=0;brokeLock=true;}
+    if(en.alive&&en.lockT>0.25){en.lockT=0;brokeLock=true;}
   });
   if(brokeLock){
     showToast('Chamas soltadas: a trava do míssil quebrou!');
@@ -4354,7 +4475,7 @@ function nextWave(){
   showToast('Onda '+(state.wave-1)+' vencida! Reparo de '+Math.round(repair)+
     '% — onda '+state.wave+' vindo, um pouco mais difícil',3.8);
   chime();
-  /* o terceiro inimigo entra aos poucos, não de uma vez */
+  /* o segundo inimigo entra aos poucos, não de uma vez */
   enemies.forEach(function(en){
     if(!en.alive&&en.index<activeEnemySlots()&&en.respawn>20)
       en.respawn=3.5+Math.random()*2;
@@ -4362,10 +4483,11 @@ function nextWave(){
 }
 function updateEnemies(dt){
   var level=combatLevel();
-  var maxShooters=level>=2?2:1;
   var firing=0;
   enemies.forEach(function(en){if(en.alive&&en.burstLeft>0)firing++;});
   state.burstPauseT=Math.max(0,(state.burstPauseT||0)-dt);
+  var pf=forwardVec();
+  var anyLocking=enemies.some(function(en){return en.alive&&en.lockT>0.05;});
   enemies.forEach(function(en){
     if(en.muzzleT>0){
       en.muzzleT-=dt;
@@ -4381,125 +4503,210 @@ function updateEnemies(dt){
     }
     en.phase+=dt;
     en.evadeCd=Math.max(0,en.evadeCd-dt);
+    en.flareCd=Math.max(0,en.flareCd-dt);
+    en.missileCd-=dt;
+    if(en.flareAmmo<4){
+      en.flareReloadT+=dt;
+      if(en.flareReloadT>=14){en.flareReloadT=0;en.flareAmmo++;}
+    }
     var toPlayer=state.pos.clone().sub(en.group.position);
     var dist=toPlayer.length();
     var ef=enemyForward(en);
-    var angleToPlayer=dist>1?ef.angleTo(toPlayer.clone().normalize()):0;
-    var yawRate=0,desiredSpeed=en.speed;
-    if(en.evadeT>0){
-      /* desvio: curva forte e sobe/desce, sem teleporte nem virada impossível */
-      en.evadeT-=dt;
-      yawRate=en.evadeDir*(0.68+level*0.04);
-      en.yaw+=yawRate*dt;
-      en.pitch+=((Math.sin(en.phase*5.2)*0.30)-en.pitch)*Math.min(1,dt*4);
-      desiredSpeed=52+level*2;
-    }else if(en.role==='chase'||en.role==='ace'){
-      var desiredYaw=Math.atan2(-toPlayer.x,-toPlayer.z);
-      var dyaw=angleWrap(desiredYaw-en.yaw);
-      var maxTurn=(en.role==='ace'?0.62:0.52)+level*0.03;
-      yawRate=Math.max(-maxTurn,Math.min(maxTurn,dyaw*1.35));
-      en.yaw+=yawRate*dt;
-      var desiredPitch=Math.asin(Math.max(-0.42,Math.min(0.42,toPlayer.y/Math.max(40,dist))));
-      en.pitch+=(desiredPitch-en.pitch)*Math.min(1,dt*2.2);
-      if(dist>260)desiredSpeed=56+level*2;
-      else if(dist>140)desiredSpeed=Math.max(44,state.speed+10);
-      else if(dist>190)desiredSpeed=Math.max(40,state.speed*1.02);
-      else if(dist>120)desiredSpeed=Math.max(35,state.speed*0.95);
-      else desiredSpeed=Math.max(31,state.speed*0.86);
-      if(en.role==='ace'){
-        desiredSpeed+=3;
-        /* ás prestes a travar míssil abre distância: dá tempo de ver e reagir */
-        if(en.missileCd<2&&dist<330)desiredSpeed=Math.min(desiredSpeed,state.speed*0.90);
-      }
-    }else if(en.role==='headon'){
-      var passed=ef.dot(toPlayer.clone().normalize())<-0.25&&dist>150;
-      if(passed)en.reengage=true;
-      if(en.reengage&&dist<170)en.reengage=false;
-      if(passed){
-        /* passou por você: volta em curva larga para reengajar */
-        var backYaw=Math.atan2(-toPlayer.x,-toPlayer.z);
-        var dyaw2=angleWrap(backYaw-en.yaw);
-        yawRate=Math.max(-0.58,Math.min(0.58,dyaw2*1.3));
-        en.yaw+=yawRate*dt;
-        desiredSpeed=54+level*2;
-      }else{
-        /* aproximação de frente: corrige a mira em você devagar */
-        var aimYaw=Math.atan2(-toPlayer.x,-toPlayer.z);
-        var dyaw3=angleWrap(aimYaw-en.yaw);
-        yawRate=Math.max(-0.30,Math.min(0.30,dyaw3*1.2));
-        en.yaw+=yawRate*dt;
-        desiredSpeed=en.reengage?56+level*2:36+level*2;
-      }
-      en.pitch+=(Math.sin(en.phase*0.9)*0.07-en.pitch)*Math.min(1,dt*2);
-    }else{ /* patrulha */
-      en.yaw+=Math.sin(en.phase*0.45)*0.14*dt;
-      yawRate=Math.sin(en.phase*0.45)*0.14;
-      en.pitch+=(Math.sin(en.phase*1.1)*0.06-en.pitch)*Math.min(1,dt*2);
-      desiredSpeed=27+level;
+    var toPlayerN=dist>1?toPlayer.clone().normalize():ef.clone();
+    var toEnemyN=toPlayerN.clone().negate();
+    var angleToPlayer=ef.angleTo(toPlayerN);
+    var flyingCombat=state.mode==='flying'&&phase===1&&!campaign.pending;
+    /* você está atrás dele, apontando para ele: ele foge, não rodeia de volta.
+       Era esse o problema relatado: os dois rodeando colados, sem perseguição. */
+    var playerBehind=ef.dot(toPlayerN)<-0.38&&pf.dot(toEnemyN)>0.5&&dist<360;
+
+    /* seu míssil a caminho dele: chamas e quebra forte */
+    var inbound=null;
+    missiles.forEach(function(m){
+      if(m.life>0&&!m.hostile&&m.target===en&&!m.decoyPos)inbound=m;
+    });
+    if(inbound&&flyingCombat){
+      var md=inbound.group.position.distanceTo(en.group.position);
+      if(md<370)deployEnemyFlares(en,inbound);
+      if(md<390)triggerEvade(en);
     }
-    en.speed+=(desiredSpeed-en.speed)*Math.min(1,dt*0.9);
+    /* travado por você há um tempo sem você lançar: chamas para quebrar */
+    if(state.locked&&state.lockTarget===en&&flyingCombat){
+      en.lockedT=(en.lockedT||0)+dt;
+      if(en.lockedT>1.7&&en.flareCd<=0&&en.flareAmmo>0&&Math.random()<0.55){
+        deployEnemyFlares(en,null);
+        state.locked=false;state.lockTimer=0;en.lockedT=0;
+        showToast('O inimigo soltou chamas e quebrou sua trava!');
+        triggerEvade(en);
+      }
+    }else en.lockedT=0;
+
+    if(playerBehind&&flyingCombat&&en.ai!=='flee'&&en.ai!=='evade'){
+      en.ai='flee';en.aiT=7+Math.random()*3;
+      en.burstLeft=0;en.lockT=0;
+    }
+
+    var yawRate=0,desiredSpeed=en.cruise||43,desiredPitch=0;
+    function steerTo(point,maxTurn){
+      var dx=point.x-en.group.position.x,dz=point.z-en.group.position.z;
+      var dyaw=angleWrap(Math.atan2(-dx,-dz)-en.yaw);
+      yawRate=Math.max(-maxTurn,Math.min(maxTurn,dyaw*1.5));
+      en.yaw+=yawRate*dt;
+      var hd=Math.sqrt(dx*dx+dz*dz);
+      desiredPitch=Math.asin(Math.max(-0.42,Math.min(0.42,
+        (point.y-en.group.position.y)/Math.max(50,hd))));
+    }
+
+    if(en.ai==='evade'){
+      /* quebra forte com mudança de altura, depois foge ou abre distância */
+      en.aiT-=dt;
+      yawRate=en.breakDir*0.78;
+      en.yaw+=yawRate*dt;
+      desiredPitch=Math.sin(en.phase*4.6)*0.34;
+      desiredSpeed=57+level;
+      if(en.aiT<=0){
+        if(playerBehind){en.ai='flee';en.aiT=7+Math.random()*3;}
+        else{en.ai='extend';en.aiT=2.6+Math.random()*1.4;
+          en.extendDir=en.breakDir;}
+      }
+    }else if(en.ai==='flee'){
+      /* fugindo de você: acelera, zigue-zague largo, sobe e desce.
+         A curva dele é larga: perseguir é com você, acelerando atrás. */
+      en.aiT-=dt;
+      var awayYaw=Math.atan2(toPlayer.x,toPlayer.z);
+      var weave=Math.sin(en.phase*0.95+en.weaveSeed)*0.62*en.weaveFlip;
+      var dyawF=angleWrap(awayYaw+weave-en.yaw);
+      yawRate=Math.max(-0.52,Math.min(0.52,dyawF*1.6));
+      en.yaw+=yawRate*dt;
+      desiredPitch=Math.sin(en.phase*0.75+en.weaveSeed)*0.24;
+      if(en.group.position.y<38)desiredPitch=Math.max(desiredPitch,0.18);
+      if(en.group.position.y>175)desiredPitch=Math.min(desiredPitch,-0.18);
+      desiredSpeed=(en.role==='ace'?60:56)+level;
+      if((en.aiT<=0&&dist>380)||dist>560){
+        en.ai='extend';en.aiT=2.2+Math.random();
+      }
+    }else if(en.ai==='extend'){
+      /* passou reto abrindo distância, como avião de verdade; depois volta
+         em curva larga. É isso que cria a perseguição em vez do rodeio. */
+      en.aiT-=dt;
+      yawRate=en.extendDir*0.10;
+      en.yaw+=yawRate*dt;
+      desiredPitch=0.06;
+      desiredSpeed=55+level;
+      if(en.aiT<=0)en.ai='approach';
+    }else if(en.ai==='patrol'){
+      yawRate=Math.sin(en.phase*0.4)*0.13;
+      en.yaw+=yawRate*dt;
+      desiredPitch=Math.sin(en.phase*1.1)*0.06;
+      desiredSpeed=31+level;
+      if(dist<400&&flyingCombat)en.ai='approach';
+    }else{
+      /* approach/chase: mira num ponto ATRÁS de você, a distância de tiro,
+         em vez de mirar em você e colar. Segura a distância com o motor. */
+      var aimBack=(en.missileCd<3.5&&en.ai==='chase')?200:128;
+      var aim=state.pos.clone().addScaledVector(pf,-aimBack);
+      aim.y+=Math.sin(en.phase*0.7)*6;
+      if(enemies.some(function(o){return o!==en&&o.alive;}))
+        aim.x+=en.index===0?-38:38; /* os dois não empilham no mesmo ponto */
+      if(en.role==='headon'&&en.ai==='approach'&&!en.passed){
+        /* vem de frente passando do lado, atirando na passagem */
+        var sideV=new THREE.Vector3(pf.z,0,-pf.x);
+        aim=state.pos.clone().addScaledVector(sideV,en.passSide*70);
+        if(ef.dot(toPlayerN)<-0.15&&dist<280){
+          en.passed=true;en.ai='extend';
+          en.aiT=3.2+Math.random()*1.2;en.extendDir=en.passSide;
+        }
+      }
+      steerTo(aim,en.turn);
+      if(en.ai==='approach'&&dist<320)en.ai='chase';
+      if(flyingCombat&&dist<120&&angleToPlayer<0.55&&pf.dot(toEnemyN)>0.65){
+        /* encontro de frente: quebra para o lado e passa ao lado, sem colar */
+        en.ai='evade';en.aiT=1.1;
+        en.breakDir=en.passSide;en.burstLeft=0;
+      }
+      if(dist>340)desiredSpeed=60+level*2;
+      else if(dist>230)desiredSpeed=Math.max(50,state.speed+15);
+      else if(dist>165)desiredSpeed=Math.max(44,state.speed+7);
+      else if(dist>118)desiredSpeed=Math.max(38,state.speed+2);
+      else desiredSpeed=Math.max(32,state.speed-7); /* perto demais: alivia */
+      if(en.role==='ace')desiredSpeed+=3;
+      /* colou, passou ou você reverteu para a frente dele: passa reto e
+         volta depois, em vez de rodear colado em você */
+      var inFrontOfPlayer=pf.dot(toEnemyN)>0.35;
+      if(en.ai==='chase'&&flyingCombat&&
+          (dist<66||(dist<105&&angleToPlayer>1.0)||
+           (inFrontOfPlayer&&dist<190&&!playerBehind))){
+        en.ai='extend';en.aiT=3.0+Math.random()*1.5;
+        en.extendDir=Math.random()<0.5?-1:1;
+        en.burstLeft=0;en.lockT=0;
+      }
+    }
+
+    en.speed+=(desiredSpeed-en.speed)*Math.min(1,dt*0.85);
     var rollTarget=Math.max(-1.05,Math.min(1.05,-yawRate*1.55));
-    if(en.evadeT>0)rollTarget=en.evadeDir*0.95;
+    if(en.ai==='evade')rollTarget=en.breakDir*-0.95;
     en.roll+=(rollTarget-en.roll)*Math.min(1,dt*3.2);
+    en.pitch+=(desiredPitch-en.pitch)*
+      Math.min(1,dt*(en.ai==='evade'||en.ai==='flee'?3.4:2.4));
     ef=enemyForward(en);
     en.group.position.addScaledVector(ef,en.speed*dt);
     if(en.group.position.y<22){en.group.position.y=22;en.pitch=Math.max(en.pitch,0.08);}
     if(en.group.position.y>195){en.group.position.y=195;en.pitch=Math.min(en.pitch,-0.08);}
     en.group.quaternion.setFromEuler(new THREE.Euler(en.pitch,en.yaw,en.roll,'YXZ'));
-    if(dist>(en.role==='chase'||en.role==='ace'?920:640)){placeEnemy(en,false);return;}
+    if(dist>1150){placeEnemy(en,false);return;}
 
-    /* metralhadora inimiga: rajada curta, pausa de verdade entre rajadas */
+    /* metralhadora inimiga: rajada de verdade, pausa curta entre rajadas */
     en.burstT-=dt;
-    var canShoot=state.mode==='flying'&&phase===1&&!campaign.pending&&
-      dist>78&&dist<435&&en.evadeT<=0;
-    var angleLimit=en.role==='headon'?0.24:(en.role==='patrol'?0.15:0.18);
+    var canShoot=flyingCombat&&dist>72&&dist<480&&
+      (en.ai==='chase'||en.ai==='approach'||en.ai==='patrol');
     if(en.burstLeft>0){
-      if(!canShoot||angleToPlayer>angleLimit*1.9){
+      if(!canShoot||angleToPlayer>0.48){
         en.burstLeft=0;
-        en.burstT=Math.max(en.burstT,1.2);
-        state.burstPauseT=Math.max(state.burstPauseT||0,0.8);
+        en.burstT=Math.max(en.burstT,1.0);
+        state.burstPauseT=Math.max(state.burstPauseT||0,0.5);
       }else{
         en.burstGap-=dt;
         if(en.burstGap<=0){
           fireEnemyBullet(en);
           en.burstLeft--;
-          en.burstGap=0.14;
+          en.burstGap=0.11;
           if(en.burstLeft<=0){
-            en.burstT=(level>=2?2.7:3.6)+Math.random()*1.6;
-            state.burstPauseT=Math.max(state.burstPauseT||0,level>=2?0.65:1.15);
+            en.burstT=(level>=2?1.8:2.2)+Math.random()*1.5;
+            state.burstPauseT=Math.max(state.burstPauseT||0,0.45);
           }
         }
       }
-    }else if(canShoot&&angleToPlayer<angleLimit&&en.burstT<=0&&
-        firing<maxShooters&&(state.burstPauseT||0)<=0){
-      en.burstLeft=(en.role==='patrol'?4:6)+Math.floor(Math.random()*3)+
-        Math.min(3,level-1);
+    }else if(canShoot&&angleToPlayer<0.25&&en.burstT<=0&&
+        firing<2&&(state.burstPauseT||0)<=0){
+      en.burstLeft=8+Math.floor(Math.random()*5)+Math.min(3,level-1);
       en.burstGap=0;
       firing++;
       combatWarn('Inimigo atirando — desvie!',1.15);
       beep(660,0.09,0.055);
     }
 
-    /* ás: trava míssil em você, com aviso e tempo de reação */
-    if(en.role==='ace'){
-      en.missileCd-=dt;
-      var canLock=state.mode==='flying'&&phase===1&&!campaign.pending&&
-        !hostileMissile()&&en.missileCd<=0&&dist>145&&dist<565&&angleToPlayer<0.45;
-      if(canLock){
-        en.lockT+=dt;
-        en.lockBeepT-=dt;
-        if(en.lockBeepT<=0){
-          beep(1120+en.lockT*360,0.07,0.075);
-          en.lockBeepT=Math.max(0.11,0.42-en.lockT*0.18);
-        }
-        combatWarn('Ás travando míssil em você — prepare as chamas!',0.4);
-        if(en.lockT>=1.8){
-          en.lockT=0;
-          launchEnemyMissile(en);
-        }
-      }else{
-        en.lockT=Math.max(0,en.lockT-dt*1.6);
+    /* míssil inimigo: não é só o ás. Trava com apitos acelerando (o
+       barulhinho de aviso), um de cada vez, tempo justo de desviar. */
+    var lockNeed=en.role==='ace'?1.7:2.3;
+    var canLock=flyingCombat&&!hostileMissile()&&en.missileCd<=0&&
+      dist>155&&dist<590&&angleToPlayer<0.42&&
+      (en.ai==='chase'||en.ai==='approach')&&(!anyLocking||en.lockT>0);
+    if(canLock){
+      en.lockT+=dt;
+      en.lockBeepT-=dt;
+      if(en.lockBeepT<=0){
+        beep(1120+en.lockT*340,0.07,0.075);
+        en.lockBeepT=Math.max(0.11,0.44-en.lockT*0.15);
       }
+      combatWarn(en.role==='ace'?
+        'Ás travando míssil em você — prepare as chamas!':
+        'Inimigo travando míssil em você — prepare as chamas!',0.4);
+      if(en.lockT>=lockNeed){
+        en.lockT=0;
+        launchEnemyMissile(en);
+      }
+    }else{
+      en.lockT=Math.max(0,en.lockT-dt*1.6);
     }
   });
 }
@@ -4587,17 +4794,24 @@ function updateMissiles(dt){
       }
       return;
     }
-    if(m.target&&m.target.alive)m.lastPos.copy(m.target.group.position);
+    if(m.decoyPos){
+      /* caiu nas chamas do inimigo: persegue o clarão, não o avião */
+      m.decoyVel.y-=15*dt;
+      m.decoyPos.addScaledVector(m.decoyVel,dt);
+      m.lastPos.copy(m.decoyPos);
+    }else if(m.target&&m.target.alive)m.lastPos.copy(m.target.group.position);
     var toTarget=m.lastPos.clone().sub(m.group.position);
     var distT2=toTarget.length();
     if(distT2<13){
       m.life=0;m.group.visible=false;
-      if(m.target&&m.target.alive)killEnemy(m.target);
+      if(m.decoyPos){explode(m.group.position.clone());boomSound();
+        showToast('Seu míssil explodiu nas chamas do inimigo.');}
+      else if(m.target&&m.target.alive)killEnemy(m.target);
       else{explode(m.group.position);boomSound();}
-      m.target=null;
+      m.target=null;m.decoyPos=null;
       return;
     }
-    if(m.life<=0){m.group.visible=false;m.target=null;return;}
+    if(m.life<=0){m.group.visible=false;m.target=null;m.decoyPos=null;return;}
     var speedNow=Math.min(150,m.vel.length()+190*dt);
     var desired=toTarget.normalize();
     var curDir=m.vel.clone().normalize();
@@ -4731,7 +4945,7 @@ function killEnemy(en){
   en.burstLeft=0;en.lockT=0;
   if(en.group.userData.muzzle)en.group.userData.muzzle.material.opacity=0;
   /* nascem aos poucos: o próximo demora alguns segundos para entrar */
-  en.respawn=3.6+Math.random()*1.8;
+  en.respawn=4.2+Math.random()*1.8;
   explode(en.group.position);
   enemyDownSound();
   if(state.mode!=='flying'&&state.mode!=='falling')return;
@@ -5012,7 +5226,7 @@ function tryLaunchMissile(){
   m.group.position.copy(start);
   m.vel.copy(forwardVec()).multiplyScalar(state.speed+18);
   m.vel.y-=4; /* solta da asa e cai um pouquinho antes de acelerar */
-  m.target=state.lockTarget;
+  m.target=state.lockTarget;m.hostile=false;m.decoyPos=null;
   m.lastPos.copy(state.lockTarget.group.position);
   m.life=9;m.smokeT=0;
   m.group.visible=true;

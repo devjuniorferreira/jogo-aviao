@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16233f"/>
+      <stop offset="0.45" stop-color="#4a3560"/>
+      <stop offset="0.72" stop-color="#c65a4a"/>
+      <stop offset="1" stop-color="#ff9a4d"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a4a3a"/>
+      <stop offset="1" stop-color="#16233f"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="256" cy="318" r="96" fill="#ffd166" opacity="0.92"/>
+  <circle cx="256" cy="318" r="128" fill="#ffb03a" opacity="0.28"/>
+  <rect y="368" width="512" height="144" fill="url(#sea)"/>
+  <rect x="226" y="368" width="60" height="144" fill="#ffd166" opacity="0.35"/>
+  <g>
+    <polygon fill="#101c33" stroke="#ffb03a" stroke-width="5" stroke-linejoin="round"
+      points="256,58 284,192 440,320 440,372 300,324 300,410 358,464 358,494 256,458 154,494 154,464 212,410 212,324 72,372 72,320 228,192"/>
+    <ellipse cx="256" cy="196" rx="17" ry="52" fill="#ffd166"/>
+    <circle cx="76" cy="356" r="9" fill="#ff3b30"/>
+    <circle cx="436" cy="356" r="9" fill="#2eff7a"/>
+  </g>
+</svg>
