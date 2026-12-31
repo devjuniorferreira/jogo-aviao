@@ -354,10 +354,15 @@
   /* ---------- controle por inclinação do celular ---------- */
   body.controls-tilt .stickWrap{display:none!important}
   #btnCalibrate,#tiltIndicator{display:none}
-  body.controls-tilt.playing #btnCalibrate{display:inline-flex;position:absolute;z-index:7;
+  body.controls-tilt.playing #btnCalibrate{display:inline-flex;position:absolute;z-index:8;
     left:calc(14px + env(safe-area-inset-left,0px));
     bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    width:auto;height:52px;padding:0 18px;border-radius:99px;font-size:15px}
+    width:auto;min-width:118px;height:56px;padding:0 18px;border-radius:99px;font-size:15px;
+    /* #controls tem pointer-events:none; sem reativar aqui, o toque atravessa
+       o botão e o Calibrar nunca recebe o clique (bug relatado no Galaxy A15) */
+    pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
+  #btnCalibrate.calibrating{background:rgba(255,154,60,.8)}
+  #btnCalibrate.calibrated{background:rgba(46,139,87,.85);border-color:rgba(190,255,210,.8)}
   #tiltIndicator{position:absolute;z-index:7;width:64px;height:64px;border-radius:50%;
     right:calc(14px + env(safe-area-inset-right,0px));
     bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -375,7 +380,8 @@
     text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 3px #000}
   @media (orientation:landscape) and (max-height:500px){
     body.controls-tilt.playing #btnCalibrate{left:calc(10px + env(safe-area-inset-left,0px));
-      bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));height:48px}
+      bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      min-width:108px;height:54px}
     #tiltIndicator{right:calc(10px + env(safe-area-inset-right,0px));
       bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:58px;height:58px}
   }
@@ -471,7 +477,7 @@
   <p>Um caça voando baixo sobre o mar, no fim de tarde. Derrube os <b>10 aviões inimigos</b> seguindo a seta no topo da tela. Voo de verdade: <b>esquerda/direita só gira</b> o avião; para fazer a curva, <b>incline e puxe o manche</b> (seta para baixo ou S, como nos jogos de avião; W empurra e desce). <b>Q/E</b> é o leme, o pedal da cauda. <b>Espaço</b> é a metralhadora; segure o inimigo na mira até <b>travar</b> e lance o <b>míssil</b> com <b>M</b> ou no botão Míssil.</p>
   <p class="long">É o teste que você pediu, Júnior: dá para ficar bonito assim, de graça, com Three.js no navegador. Toque em <b>Camadas</b> para desligar e ligar cada camada do vídeo — forma, material, luz, atmosfera, partículas e movimento — e ver o que cada uma faz.</p>
   <p><b>No celular, dois analógicos:</b> o <b>esquerdo gira</b> o avião para os lados e o <b>direito é o manche</b>: <b>puxe para baixo para subir</b>, empurre para cima para descer. Para fazer a curva, <b>incline com o esquerdo e puxe com o direito ao mesmo tempo</b>. Se preferir, troque em <b>Controle</b> aqui embaixo: tem também o modo <b>inclinação</b>, pilotando só inclinando o celular, e os <b>botões</b> antigos.</p>
-  <p><b>Modo inclinação:</b> segure o celular deitado do jeito que você gosta de voar. <b>Inclinar para a esquerda/direita gira</b> o avião para o mesmo lado; <b>puxar a parte de cima do celular na sua direção sobe</b> o nariz e <b>empurrar para longe desce</b>, como o manche invertido. Ao decolar, a posição do celular vira o centro; se ficar torto, toque em <b>Calibrar</b> durante o voo, sem pausar. Os botões de tiro, míssil, leme e motor continuam na tela.</p>
+  <p><b>Modo inclinação:</b> segure o celular deitado do jeito que você gosta de voar. <b>Inclinar para a esquerda/direita gira</b> o avião para o mesmo lado; <b>puxar a parte de cima do celular na sua direção sobe</b> o nariz e <b>empurrar para longe desce</b>, como o manche invertido. Ao decolar, a posição do celular vira o centro; entrar em tela cheia ou girar a tela recalibra sozinho, e se ficar torto, toque em <b>Calibrar</b> durante o voo, sem pausar. Os botões de tiro, míssil, leme e motor continuam na tela.</p>
   <p><b>Fase 2, o canyon do filme:</b> voe baixo e rápido pelo canyon sinuoso, abaixo do radar, com meta de <b>2:30</b>. No fim, <b>suba por cima da montanha</b>, <b>mergulhe sobre o alvo</b> no vale, solte a <b>bomba</b> (M ou botão Bomba) e saia <b>puxando tudo</b>, chegando perto de <b>10G</b>. Subir demais no canyon faz o radar te pegar.</p>
   <p><b>Fase 3, aeroporto:</b> primeiro <b>pouse</b> na pista ao entardecer, baixe o <b>trem de pouso</b> com <b>G</b> ou no botão <b>Trem</b>, freie até parar, <b>abasteça</b> e faça o <b>checklist</b> tocando nos itens. Depois acelere e <b>decole</b> puxando o manche na velocidade certa. Durante qualquer fase, o botão <b>Fases</b> no topo troca de fase na hora.</p>
   <div class="row">
@@ -2656,7 +2662,10 @@ function applyControlMode(){
       '. Toque para trocar.');
   }
   if(controlMode!=='analog'){analogState.roll=0;analogState.pitch=0;}
-  if(controlMode!=='tilt'){tiltState.roll=0;tiltState.pitch=0;}
+  if(controlMode!=='tilt'){
+    tiltState.roll=0;tiltState.pitch=0;
+    if(typeof cancelTiltCalibration==='function')cancelTiltCalibration();
+  }
   $('hint').textContent=controlHint();
   try{if(window.localStorage)window.localStorage.setItem('ultimo-voo-controle',controlMode);}catch(e){}
 }
@@ -2770,6 +2779,91 @@ var tiltListening=false;
 var tiltPermissionOk=false; /* já liberado neste aparelho: não pede de novo */
 var tiltSensorOk=null;      /* null = ainda não sabe, true/false depois do teste */
 var tiltWatchdog=null;
+var tiltLastReading=null;   /* última leitura do sensor {beta,gamma,angle,right,up,at} */
+var tiltCalibratePending=null; /* {notBefore,announce} esperando leitura nova p/ calibrar */
+var tiltRecalibrateTimer=null; /* recalibração agendada p/ depois que a tela assenta */
+var tiltCalibrateHold=false;   /* segura a força em zero enquanto calibra/recatibra */
+var tiltOrientationChangedAt=0; /* quando a tela girou/travou pela última vez */
+var tiltButtonTimer=null;
+var tiltCalibrateDeadlineTimer=null;
+function tiltNow(){return (window.performance&&performance.now)?performance.now():Date.now();}
+function updateTiltDot(){
+  var dot=$('tiltDot');
+  if(dot)dot.style.transform='translate('+(tiltState.roll*17)+'px,'+(tiltState.pitch*17)+'px)';
+}
+function setCalibrateButton(state){
+  var btn=$('btnCalibrate');if(!btn)return;
+  if(tiltButtonTimer){clearTimeout(tiltButtonTimer);tiltButtonTimer=null;}
+  btn.classList.toggle('calibrating',state==='calibrating');
+  btn.classList.toggle('calibrated',state==='calibrated');
+  btn.textContent=state==='calibrating'?'Calibrando…':(state==='calibrated'?'Calibrado ✓':'Calibrar');
+  if(state==='calibrated'){
+    tiltButtonTimer=setTimeout(function(){
+      btn.classList.remove('calibrated');btn.textContent='Calibrar';tiltButtonTimer=null;
+    },1400);
+  }
+}
+function applyTiltCenter(reading,announce){
+  tiltCenter={right:reading.right,up:reading.up,angle:reading.angle};
+  tiltCalibratePending=null;
+  if(tiltCalibrateDeadlineTimer){clearTimeout(tiltCalibrateDeadlineTimer);tiltCalibrateDeadlineTimer=null;}
+  tiltCalibrateHold=false;
+  tiltState.roll=0;tiltState.pitch=0;
+  updateTiltDot(); /* pontinho no centro de verdade, para conferir com os olhos */
+  setCalibrateButton('calibrated');
+  if(announce)showToast('Calibrado: esta posição do celular é o centro.',2.5);
+}
+function requestTiltCalibration(opts){
+  opts=opts||{};
+  if(controlMode!=='tilt')return;
+  var now=tiltNow(),angle=screenAngle();
+  var fresh=tiltLastReading&&tiltLastReading.angle===angle&&
+    (now-tiltLastReading.at)<=750&&tiltLastReading.at>=tiltOrientationChangedAt;
+  if(fresh&&!opts.waitForFresh){
+    /* calibra na hora do toque, com a leitura mais recente na orientação atual */
+    applyTiltCenter(tiltLastReading,opts.announce);
+    return;
+  }
+  /* leitura velha, de outra orientação ou esperando a tela assentar:
+     a próxima leitura nova vira o centro, com a força segurada em zero */
+  tiltCalibratePending={notBefore:now+(opts.delay||0),announce:!!opts.announce};
+  tiltCalibrateHold=true;
+  tiltState.roll=0;tiltState.pitch=0;
+  updateTiltDot();
+  setCalibrateButton('calibrating');
+  if(tiltCalibrateDeadlineTimer)clearTimeout(tiltCalibrateDeadlineTimer);
+  var pendingRef=tiltCalibratePending;
+  tiltCalibrateDeadlineTimer=setTimeout(function(){
+    tiltCalibrateDeadlineTimer=null;
+    if(tiltCalibratePending===pendingRef){
+      /* continua esperando a próxima leitura, mas avisa em vez de fingir que calibrou */
+      setCalibrateButton('idle');
+      showToast('Sensor ainda não respondeu: segure o celular e toque em Calibrar de novo.',3.5);
+    }
+  },(opts.delay||0)+3000);
+}
+function scheduleTiltRecalibration(delay,announce){
+  /* tela cheia, trava de orientação ou giro da tela: espera a tela e o sensor
+     assentarem e recalibra com leitura nova, sem inverter os comandos */
+  tiltOrientationChangedAt=tiltNow();
+  if(controlMode!=='tilt'||!tiltListening)return;
+  tiltCalibrateHold=true;
+  tiltState.roll=0;tiltState.pitch=0;
+  updateTiltDot();
+  setCalibrateButton('calibrating');
+  if(tiltRecalibrateTimer)clearTimeout(tiltRecalibrateTimer);
+  tiltRecalibrateTimer=setTimeout(function(){
+    tiltRecalibrateTimer=null;
+    requestTiltCalibration({waitForFresh:true,announce:announce});
+  },delay||650);
+}
+function cancelTiltCalibration(){
+  if(tiltRecalibrateTimer){clearTimeout(tiltRecalibrateTimer);tiltRecalibrateTimer=null;}
+  if(tiltCalibrateDeadlineTimer){clearTimeout(tiltCalibrateDeadlineTimer);tiltCalibrateDeadlineTimer=null;}
+  tiltCalibratePending=null;
+  tiltCalibrateHold=false;
+  setCalibrateButton('idle');
+}
 function screenAngle(){
   var a=null;
   if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.angle==='number')
@@ -2800,14 +2894,33 @@ function onDeviceOrientation(e){
   if(!e||e.beta===null||e.beta===undefined||e.gamma===null||e.gamma===undefined)return;
   tiltSensorOk=true;
   if(tiltWatchdog){clearTimeout(tiltWatchdog);tiltWatchdog=null;}
-  if(controlMode!=='tilt')return;
   var angle=screenAngle();
   var grav=tiltGravity(e.beta,e.gamma,angle);
-  if(!tiltCenter||tiltCenter.angle!==angle){
-    /* primeira leitura, calibração ou tela girada: esta posição é o centro,
-       assim girar a tela nunca inverte os comandos */
-    tiltCenter={right:grav.right,up:grav.up,angle:angle};
-    tiltState.roll=0;tiltState.pitch=0;
+  tiltLastReading={beta:e.beta,gamma:e.gamma,angle:angle,
+    right:grav.right,up:grav.up,at:tiltNow()};
+  if(controlMode!=='tilt')return;
+  if(tiltCalibratePending){
+    if(tiltNow()>=tiltCalibratePending.notBefore){
+      applyTiltCenter(tiltLastReading,tiltCalibratePending.announce);
+    }else{
+      tiltState.roll=0;tiltState.pitch=0;updateTiltDot();
+    }
+    return;
+  }
+  if(tiltCalibrateHold){
+    /* recalibração agendada: força em zero até a tela assentar e calibrar */
+    tiltState.roll=0;tiltState.pitch=0;updateTiltDot();
+    return;
+  }
+  if(!tiltCenter){
+    applyTiltCenter(tiltLastReading,false);
+    return;
+  }
+  if(tiltCenter.angle!==angle){
+    /* a tela girou sem passar pelos eventos de tela cheia/orientação:
+       não centra na leitura do meio do giro; agenda p/ quando assentar */
+    scheduleTiltRecalibration(650,false);
+    return;
   }
   var targetRoll=tiltInputFromDelta(grav.right-tiltCenter.right);
   var targetPitch=tiltInputFromDelta(-(grav.up-tiltCenter.up));
@@ -2816,10 +2929,10 @@ function onDeviceOrientation(e){
   tiltState.pitch+=(targetPitch-tiltState.pitch)*0.4;
   if(Math.abs(tiltState.roll)<0.001)tiltState.roll=0;
   if(Math.abs(tiltState.pitch)<0.001)tiltState.pitch=0;
-  var dot=$('tiltDot');
-  if(dot)dot.style.transform='translate('+(tiltState.roll*17)+'px,'+(tiltState.pitch*17)+'px)';
+  updateTiltDot();
 }
 function tiltUnavailable(message,markSensor){
+  cancelTiltCalibration();
   if(markSensor)tiltSensorOk=false; /* permissão negada pode ser tentada de novo; sensor mudo, não */
   if(controlMode==='tilt'){
     controlMode='analog'; /* volta aos analógicos sem quebrar o jogo */
@@ -2850,8 +2963,9 @@ function activateTilt(announce){
     tiltUnavailable('Sensor de inclinação não respondeu neste aparelho. Voltando aos analógicos.');
     return;
   }
-  tiltCenter=null; /* a posição atual vira o centro */
-  tiltState.roll=0;tiltState.pitch=0;
+  /* a posição atual vira o centro: leitura fresca calibra já; sem leitura
+     fresca, a primeira leitura nova calibra (inclusive após a permissão) */
+  requestTiltCalibration({announce:false});
   var DOE=window.DeviceOrientationEvent;
   if(!tiltPermissionOk&&DOE&&typeof DOE.requestPermission==='function'){
     /* iPhone: a permissão só pode ser pedida num toque do jogador */
@@ -2876,11 +2990,18 @@ function prepareTiltForFlight(){
   if(controlMode!=='tilt')return;
   activateTilt(false); /* toque de decolar: pede permissão se faltar e calibra o centro */
 }
-if($('btnCalibrate'))$('btnCalibrate').addEventListener('click',function(){
-  tiltCenter=null; /* a próxima leitura vira o novo centro, sem pausar */
-  tiltState.roll=0;tiltState.pitch=0;
-  showToast('Calibrado: esta posição do celular é o centro.',2.5);
-});
+if($('btnCalibrate')){
+  var lastCalibrateTapAt=0;
+  var calibrateTap=function(e){
+    if(e&&e.preventDefault)e.preventDefault();
+    var now=tiltNow();
+    if(now-lastCalibrateTapAt<500)return; /* pointerdown e click do mesmo toque contam uma vez */
+    lastCalibrateTapAt=now;
+    requestTiltCalibration({announce:true});
+  };
+  $('btnCalibrate').addEventListener('pointerdown',calibrateTap);
+  $('btnCalibrate').addEventListener('click',calibrateTap);
+}
 
 function holdButton(id,key){
   var el=$(id),pointerId=null;
@@ -3016,20 +3137,48 @@ async function toggleFullscreen(){
   }finally{
     syncFullscreenButtons();
     resizeGame();
+    /* entrar/sair da tela cheia e travar/destravar deitado mudam os eixos:
+       recalibra depois que a tela assenta, na posição em que ele segura */
+    scheduleTiltRecalibration(650,false);
   }
 }
 fullscreenButtons.forEach(function(btn){
   if(btn)btn.addEventListener('click',function(){toggleFullscreen();});
 });
 if(document.addEventListener){
-  document.addEventListener('fullscreenchange',function(){syncFullscreenButtons();resizeGame();});
-  document.addEventListener('webkitfullscreenchange',function(){syncFullscreenButtons();resizeGame();});
+  document.addEventListener('fullscreenchange',function(){
+    syncFullscreenButtons();resizeGame();scheduleTiltRecalibration(650,false);
+  });
+  document.addEventListener('webkitfullscreenchange',function(){
+    syncFullscreenButtons();resizeGame();scheduleTiltRecalibration(650,false);
+  });
 }
-window.addEventListener('resize',resizeGame);
+var lastViewportLandscape=window.innerWidth>=window.innerHeight;
+var lastScreenAngle=screenAngle();
+window.addEventListener('resize',function(){
+  resizeGame();
+  var landscape=window.innerWidth>=window.innerHeight;
+  var angle=screenAngle();
+  if(landscape!==lastViewportLandscape||angle!==lastScreenAngle){
+    lastViewportLandscape=landscape;lastScreenAngle=angle;
+    scheduleTiltRecalibration(650,false);
+  }
+});
 window.addEventListener('orientationchange',function(){
   resizeGame();
   setTimeout(resizeGame,250);
+  lastViewportLandscape=window.innerWidth>=window.innerHeight;
+  lastScreenAngle=screenAngle();
+  scheduleTiltRecalibration(650,false);
 });
+if(window.screen&&window.screen.orientation&&window.screen.orientation.addEventListener){
+  window.screen.orientation.addEventListener('change',function(){
+    resizeGame();
+    lastViewportLandscape=window.innerWidth>=window.innerHeight;
+    lastScreenAngle=screenAngle();
+    scheduleTiltRecalibration(650,false);
+  });
+}
 syncFullscreenButtons();
 
 /* ---------- laço principal ---------- */
