@@ -282,6 +282,35 @@
   }
   @media (hover:hover) and (pointer:fine){
     body.controls-analog.playing #controls{display:none}
+    body.controls-analog.controls-tilt.playing #controls{display:block}
+  }
+  /* ---------- controle por inclinação do celular ---------- */
+  body.controls-tilt .stickWrap{display:none!important}
+  #btnCalibrate,#tiltIndicator{display:none}
+  body.controls-tilt.playing #btnCalibrate{display:inline-flex;position:absolute;z-index:7;
+    left:calc(14px + env(safe-area-inset-left,0px));
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:auto;height:52px;padding:0 18px;border-radius:99px;font-size:15px}
+  #tiltIndicator{position:absolute;z-index:7;width:64px;height:64px;border-radius:50%;
+    right:calc(14px + env(safe-area-inset-right,0px));
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    border:1px solid rgba(255,209,102,.5);background:rgba(10,18,36,.42);backdrop-filter:blur(5px);
+    pointer-events:none}
+  body.controls-tilt.playing #tiltIndicator{display:block}
+  #tiltIndicator::before,#tiltIndicator::after{content:"";position:absolute;background:rgba(255,233,196,.28);border-radius:99px}
+  #tiltIndicator::before{left:10px;right:10px;top:50%;height:2px;transform:translateY(-50%)}
+  #tiltIndicator::after{top:10px;bottom:10px;left:50%;width:2px;transform:translateX(-50%)}
+  #tiltDot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+    background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.6),rgba(255,154,60,.9) 55%,rgba(120,52,18,.9));
+    box-shadow:0 2px 8px rgba(0,0,0,.45);will-change:transform}
+  #tiltIndicator .tLab{position:absolute;left:50%;transform:translateX(-50%);bottom:-2px;padding:1px 7px;border-radius:99px;
+    background:rgba(10,18,36,.55);color:#ffe9c4;font-size:8.5px;font-weight:800;letter-spacing:.08em;
+    text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 3px #000}
+  @media (orientation:landscape) and (max-height:500px){
+    body.controls-tilt.playing #btnCalibrate{left:calc(10px + env(safe-area-inset-left,0px));
+      bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));height:48px}
+    #tiltIndicator{right:calc(10px + env(safe-area-inset-right,0px));
+      bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:58px;height:58px}
   }
 </style>
 </head>
@@ -345,13 +374,16 @@
     <div class="stickBase"></div><span class="stickArrow arrU">▲</span><span class="stickArrow arrD">▼</span>
     <div class="stickKnob"></div><span class="stickLab">manche</span>
   </div>
+  <button class="padbtn" id="btnCalibrate" type="button" aria-label="Calibrar a inclinação: a posição atual do celular vira o centro">Calibrar</button>
+  <div id="tiltIndicator" aria-hidden="true"><div id="tiltDot"></div><span class="tLab">inclinação</span></div>
 </div>
 
 <section class="sheet" id="startSheet">
   <h1>ÚLTIMO <span>VOO</span></h1>
   <p>Um caça voando baixo sobre o mar, no fim de tarde. Derrube os <b>10 aviões inimigos</b> seguindo a seta no topo da tela. Voo de verdade: <b>esquerda/direita só gira</b> o avião; para fazer a curva, <b>incline e puxe o manche</b> (seta para baixo ou S, como nos jogos de avião; W empurra e desce). <b>Q/E</b> é o leme, o pedal da cauda. <b>Espaço</b> é a metralhadora; segure o inimigo na mira até <b>travar</b> e lance o <b>míssil</b> com <b>M</b> ou no botão Míssil.</p>
   <p class="long">É o teste que você pediu, Júnior: dá para ficar bonito assim, de graça, com Three.js no navegador. Toque em <b>Camadas</b> para desligar e ligar cada camada do vídeo — forma, material, luz, atmosfera, partículas e movimento — e ver o que cada uma faz.</p>
-  <p><b>No celular, dois analógicos:</b> o <b>esquerdo gira</b> o avião para os lados e o <b>direito é o manche</b>: <b>puxe para baixo para subir</b>, empurre para cima para descer. Para fazer a curva, <b>incline com o esquerdo e puxe com o direito ao mesmo tempo</b>. Se preferir os botões antigos, troque em <b>Controle</b> aqui embaixo.</p>
+  <p><b>No celular, dois analógicos:</b> o <b>esquerdo gira</b> o avião para os lados e o <b>direito é o manche</b>: <b>puxe para baixo para subir</b>, empurre para cima para descer. Para fazer a curva, <b>incline com o esquerdo e puxe com o direito ao mesmo tempo</b>. Se preferir, troque em <b>Controle</b> aqui embaixo: tem também o modo <b>inclinação</b>, pilotando só inclinando o celular, e os <b>botões</b> antigos.</p>
+  <p><b>Modo inclinação:</b> segure o celular deitado do jeito que você gosta de voar. <b>Inclinar para a esquerda/direita gira</b> o avião para o mesmo lado; <b>puxar a parte de cima do celular na sua direção sobe</b> o nariz e <b>empurrar para longe desce</b>, como o manche invertido. Ao decolar, a posição do celular vira o centro; se ficar torto, toque em <b>Calibrar</b> durante o voo, sem pausar. Os botões de tiro, míssil, leme e motor continuam na tela.</p>
   <p><b>Fase 2, o canyon do filme:</b> voe baixo e rápido pelo canyon sinuoso, abaixo do radar, com meta de <b>2:30</b>. No fim, <b>suba por cima da montanha</b>, <b>mergulhe sobre o alvo</b> no vale, solte a <b>bomba</b> (M ou botão Bomba) e saia <b>puxando tudo</b>, chegando perto de <b>10G</b>. Subir demais no canyon faz o radar te pegar.</p>
   <div class="row">
     <button class="phasebtn" id="startBtn" type="button">Fase 1 · Mar e inimigos<small>Derrube os 10 aviões inimigos</small></button>
@@ -2062,9 +2094,8 @@ function startFlight(ph){
   $('btnMissile').classList.remove('ready');
   $('btnFire').textContent=phase===2?'Bomba':'Tiro';
   $('btnMissile').setAttribute('aria-label',phase===2?'Soltar a bomba no alvo':'Lançar míssil no alvo travado');
-  $('hint').textContent=phase===2?
-    'Baixo no canyon · incline + puxe (S) nas curvas · suba a montanha, mergulhe e solte a bomba (M)':
-    'Analógico esquerdo gira · direito puxe ↓ para subir · incline + puxe para curvar';
+  $('hint').textContent=controlHint();
+  prepareTiltForFlight(); /* no modo inclinação: pede permissão no toque e calibra o centro ao decolar */
   $('againBtn').textContent='Voar de novo';
   $('freeBtn').textContent=phase===2?'Fase 1 · Mar':'Continuar livre';
   $('startSheet').classList.add('hidden');
@@ -2098,10 +2129,14 @@ $('soundBtn').addEventListener('click',function(){
 var controlMode='analog';
 try{
   var savedMode=window.localStorage&&window.localStorage.getItem('ultimo-voo-controle');
-  if(savedMode==='buttons'||savedMode==='analog')controlMode=savedMode;
+  if(savedMode==='buttons'||savedMode==='analog'||savedMode==='tilt')controlMode=savedMode;
 }catch(e){}
 var analogState={roll:0,pitch:0};
+var tiltState={roll:0,pitch:0};
 function controlHint(){
+  if(controlMode==='tilt')return phase===2?
+    'Incline o celular nas curvas · puxe a parte de cima para subir · baixo no canyon · bomba no marcador verde':
+    'Incline o celular para girar · puxe a parte de cima para subir · incline + puxe para curvar';
   if(controlMode==='analog')return phase===2?
     'Esquerdo gira · direito puxe ↓ nas curvas · baixo no canyon · bomba no marcador verde':
     'Esquerdo gira · direito puxe ↓ para subir · incline + puxe para curvar';
@@ -2110,20 +2145,30 @@ function controlHint(){
     '◀ ▶ gira · incline + puxe (S) para curvar · Q/E leme · Espaço tiro · M míssil';
 }
 function applyControlMode(){
-  document.body.classList.toggle('controls-analog',controlMode==='analog');
-  document.body.classList.toggle('controls-buttons',controlMode!=='analog');
+  /* o modo inclinação reaproveita o desenho dos analógicos (botões nos cantos,
+     motor deslizante), só sem os analógicos na tela: por isso mantém a classe */
+  document.body.classList.toggle('controls-analog',controlMode!=='buttons');
+  document.body.classList.toggle('controls-tilt',controlMode==='tilt');
+  document.body.classList.toggle('controls-buttons',controlMode==='buttons');
   var btn=$('controlModeBtn');
   if(btn){
-    btn.textContent=controlMode==='analog'?'Controle: analógicos':'Controle: botões';
-    btn.setAttribute('aria-pressed',String(controlMode==='analog'));
+    btn.textContent=controlMode==='analog'?'Controle: analógicos':
+      (controlMode==='tilt'?'Controle: inclinação':'Controle: botões');
+    btn.setAttribute('aria-pressed',String(controlMode!=='buttons'));
+    btn.setAttribute('aria-label','Controle atual: '+
+      (controlMode==='analog'?'dois analógicos':(controlMode==='tilt'?'inclinação do celular':'botões'))+
+      '. Toque para trocar.');
   }
   if(controlMode!=='analog'){analogState.roll=0;analogState.pitch=0;}
+  if(controlMode!=='tilt'){tiltState.roll=0;tiltState.pitch=0;}
   $('hint').textContent=controlHint();
   try{if(window.localStorage)window.localStorage.setItem('ultimo-voo-controle',controlMode);}catch(e){}
 }
 if($('controlModeBtn'))$('controlModeBtn').addEventListener('click',function(){
-  controlMode=controlMode==='analog'?'buttons':'analog';
+  /* analógicos -> inclinação -> botões -> analógicos */
+  controlMode=controlMode==='analog'?'tilt':(controlMode==='tilt'?'buttons':'analog');
   applyControlMode();
+  if(controlMode==='tilt')activateTilt(true); /* permissão pedida neste toque, nunca ao abrir a página */
 });
 function stickValue(raw){
   var dead=0.08,a=Math.abs(raw);
@@ -2211,6 +2256,132 @@ if($('throttle')){
 }
 applyControlMode();syncThrottle();
 
+/* ---------- controle por inclinação do celular ----------
+   A gravidade é projetada nos eixos da tela (direita e cima), então os sinais
+   ficam certos deitado dos dois lados e também em pé:
+   - inclinar o celular para a direita aumenta a gravidade para a direita da
+     tela e gira o avião para a direita, proporcional;
+   - puxar a parte de cima do celular na sua direção diminui a gravidade para
+     cima da tela e funciona como puxar o manche: o nariz sobe. Empurrar a
+     parte de cima para longe desce, igual ao manche invertido aprovado.
+   A posição ao decolar (ou ao tocar em Calibrar) vira o centro. */
+var tiltCenter=null;        /* {right,up,angle} da posição central */
+var tiltListening=false;
+var tiltPermissionOk=false; /* já liberado neste aparelho: não pede de novo */
+var tiltSensorOk=null;      /* null = ainda não sabe, true/false depois do teste */
+var tiltWatchdog=null;
+function screenAngle(){
+  var a=null;
+  if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.angle==='number')
+    a=window.screen.orientation.angle;
+  else if(typeof window.orientation==='number')a=window.orientation;
+  if(a===null||a===undefined||isNaN(a))a=(window.innerWidth>=window.innerHeight)?90:0;
+  a=((a%360)+360)%360;
+  if(a>45&&a<=135)return 90;
+  if(a>135&&a<=225)return 180;
+  if(a>225&&a<=315)return 270;
+  return 0;
+}
+function tiltGravity(beta,gamma,angle){
+  var b=beta*Math.PI/180,g=gamma*Math.PI/180;
+  var gx=Math.sin(g)*Math.cos(b);  /* gravidade para a direita do aparelho em pé */
+  var gy=-Math.sin(b);             /* gravidade para cima do aparelho em pé */
+  if(angle===90)return {right:-gy,up:gx};   /* deitado, parte de cima para a esquerda */
+  if(angle===270)return {right:gy,up:-gx};  /* deitado, parte de cima para a direita */
+  if(angle===180)return {right:-gx,up:-gy};
+  return {right:gx,up:gy};                   /* em pé */
+}
+function tiltInputFromDelta(delta){
+  /* força total com uns 24 graus de inclinação; zona morta e curva suave
+     vêm do mesmo stickValue dos analógicos */
+  return stickValue(Math.max(-1,Math.min(1,delta/0.40)));
+}
+function onDeviceOrientation(e){
+  if(!e||e.beta===null||e.beta===undefined||e.gamma===null||e.gamma===undefined)return;
+  tiltSensorOk=true;
+  if(tiltWatchdog){clearTimeout(tiltWatchdog);tiltWatchdog=null;}
+  if(controlMode!=='tilt')return;
+  var angle=screenAngle();
+  var grav=tiltGravity(e.beta,e.gamma,angle);
+  if(!tiltCenter||tiltCenter.angle!==angle){
+    /* primeira leitura, calibração ou tela girada: esta posição é o centro,
+       assim girar a tela nunca inverte os comandos */
+    tiltCenter={right:grav.right,up:grav.up,angle:angle};
+    tiltState.roll=0;tiltState.pitch=0;
+  }
+  var targetRoll=tiltInputFromDelta(grav.right-tiltCenter.right);
+  var targetPitch=tiltInputFromDelta(-(grav.up-tiltCenter.up));
+  /* suavização para a mão não tremer o avião */
+  tiltState.roll+=(targetRoll-tiltState.roll)*0.4;
+  tiltState.pitch+=(targetPitch-tiltState.pitch)*0.4;
+  if(Math.abs(tiltState.roll)<0.001)tiltState.roll=0;
+  if(Math.abs(tiltState.pitch)<0.001)tiltState.pitch=0;
+  var dot=$('tiltDot');
+  if(dot)dot.style.transform='translate('+(tiltState.roll*17)+'px,'+(tiltState.pitch*17)+'px)';
+}
+function tiltUnavailable(message,markSensor){
+  if(markSensor)tiltSensorOk=false; /* permissão negada pode ser tentada de novo; sensor mudo, não */
+  if(controlMode==='tilt'){
+    controlMode='analog'; /* volta aos analógicos sem quebrar o jogo */
+    applyControlMode();
+  }
+  showToast(message,3.5);
+}
+function startTiltListening(){
+  if(tiltListening)return;
+  tiltListening=true;
+  window.addEventListener('deviceorientation',onDeviceOrientation);
+  if(tiltSensorOk!==true){
+    /* aparelho sem sensor (computador, navegador sem acesso): os eventos não
+       chegam, então avisa e volta aos analógicos em vez de deixar sem controle */
+    tiltWatchdog=setTimeout(function(){
+      tiltWatchdog=null;
+      if(tiltSensorOk!==true)
+        tiltUnavailable('Sensor de inclinação não respondeu neste aparelho. Voltando aos analógicos.',true);
+    },2500);
+  }
+}
+function activateTilt(announce){
+  if(typeof window.DeviceOrientationEvent==='undefined'){
+    tiltUnavailable('Este aparelho não tem sensor de inclinação. Voltando aos analógicos.');
+    return;
+  }
+  if(tiltSensorOk===false){
+    tiltUnavailable('Sensor de inclinação não respondeu neste aparelho. Voltando aos analógicos.');
+    return;
+  }
+  tiltCenter=null; /* a posição atual vira o centro */
+  tiltState.roll=0;tiltState.pitch=0;
+  var DOE=window.DeviceOrientationEvent;
+  if(!tiltPermissionOk&&DOE&&typeof DOE.requestPermission==='function'){
+    /* iPhone: a permissão só pode ser pedida num toque do jogador */
+    DOE.requestPermission().then(function(answer){
+      if(answer==='granted'){
+        tiltPermissionOk=true;
+        startTiltListening();
+        if(announce)showToast('Inclinação ligada: segure o celular como quer voar; ao decolar, essa posição é o centro.',3.5);
+      }else{
+        tiltUnavailable('Inclinação não liberada neste aparelho. Voltando aos analógicos.');
+      }
+    }).catch(function(){
+      tiltUnavailable('Inclinação não liberada neste aparelho. Voltando aos analógicos.');
+    });
+    return;
+  }
+  tiltPermissionOk=true; /* Android libera direto */
+  startTiltListening();
+  if(announce)showToast('Inclinação ligada: segure o celular como quer voar; ao decolar, essa posição é o centro.',3.5);
+}
+function prepareTiltForFlight(){
+  if(controlMode!=='tilt')return;
+  activateTilt(false); /* toque de decolar: pede permissão se faltar e calibra o centro */
+}
+if($('btnCalibrate'))$('btnCalibrate').addEventListener('click',function(){
+  tiltCenter=null; /* a próxima leitura vira o novo centro, sem pausar */
+  tiltState.roll=0;tiltState.pitch=0;
+  showToast('Calibrado: esta posição do celular é o centro.',2.5);
+});
+
 function holdButton(id,key){
   var el=$(id),pointerId=null;
   function on(e){
@@ -2264,7 +2435,7 @@ window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
 /* arrastar na tela pilota */
 var dragStart=null;
 container.addEventListener('pointerdown',function(e){
-  if(controlMode==='analog')return; /* no modo analógico, cada polegar tem seu controle */
+  if(controlMode!=='buttons')return; /* analógicos e inclinação têm seu próprio controle; arrastar é do modo botões */
   dragStart={x:e.clientX,y:e.clientY,id:e.pointerId};dragSteer={x:0,y:0};
 });
 window.addEventListener('pointermove',function(e){
@@ -2372,7 +2543,7 @@ function wrapAround(obj,range){
 
 function startBarrel(){
   if(state.mode!=='flying'||state.barrelT>=0)return;
-  var sx=(keys['arrowright']||keys['d']||btnState.right||analogState.roll>0.25)?1:((keys['arrowleft']||keys['a']||btnState.left||analogState.roll<-0.25)?-1:1);
+  var sx=(keys['arrowright']||keys['d']||btnState.right||analogState.roll>0.25||tiltState.roll>0.25)?1:((keys['arrowleft']||keys['a']||btnState.left||analogState.roll<-0.25||tiltState.roll<-0.25)?-1:1);
   state.barrelDir=sx;
   state.barrelT=0;state.barrelEase=0;
 }
@@ -2610,10 +2781,10 @@ function checkCrash(){
   }
 }
 
-function showToast(text){
+function showToast(text,secs){
   $('toast').textContent=text;
   $('toast').style.display='block';
-  state.toastT=1.4;
+  state.toastT=secs||1.4;
 }
 function tryLaunchMissile(){
   if(state.mode!=='flying')return;
@@ -2924,6 +3095,7 @@ function step(dt,t){
   sx+=btnState.right-btnState.left;
   sy+=btnState.up-btnState.down;
   if(controlMode==='analog'){sx+=analogState.roll;sy+=analogState.pitch;}
+  if(controlMode==='tilt'){sx+=tiltState.roll;sy+=tiltState.pitch;}
   if(dragSteer){sx+=dragSteer.x;sy+=dragSteer.y;}
   sx=Math.max(-1,Math.min(1,sx));sy=Math.max(-1,Math.min(1,sy));
   if(state.mode==='crashing'){sx=0;sy=0;} /* controles desligados na animação de queda */
