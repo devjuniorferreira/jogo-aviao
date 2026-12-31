@@ -348,8 +348,31 @@
   .phasebtn:active{background:rgba(255,154,60,.5)}
   .missionbtn{width:100%;background:linear-gradient(180deg,#ffb347,#ff7e3c);color:#2a1400;border-color:#ffd166;font-size:19px}
   .missionbtn small{color:#4a2408}
-  #missionRecord{font-size:13px;color:#ffd9a0;margin-top:8px}
-  #startSheet{max-height:calc(100dvh - 16px);overflow:auto}
+  /* tela inicial limpa: titulo e botoes, sem parede de texto */
+  #startSheet{max-height:calc(100dvh - 16px);overflow:auto;text-align:center;
+    width:min(620px,calc(100vw - 20px));padding:18px 20px}
+  #startSheet button{pointer-events:auto;touch-action:manipulation}
+  #startSheet .row{margin-top:12px}
+  #startSheet .missionbtn{min-height:68px;font-size:22px;text-align:center}
+  .startPhases{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .startPhases .phasebtn{min-height:64px;text-align:center;font-size:17px}
+  .startTools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .startTools .ghostbtn{min-height:54px;padding:10px 6px;font-size:15px}
+  @media (orientation:landscape) and (max-height:500px){
+    #startSheet{padding:10px 14px}
+    #startSheet .row{margin-top:8px}
+    #startSheet .missionbtn{min-height:52px;font-size:19px}
+    .startPhases{margin-top:8px}
+    .startPhases .phasebtn{min-height:50px;font-size:15px;padding:6px 8px}
+    .startTools{margin-top:8px}
+    .startTools .ghostbtn{min-height:46px;font-size:13.5px}
+  }
+  @media (orientation:portrait) and (max-width:700px){
+    #startSheet{padding:16px 14px}
+    .startPhases,.startTools{gap:8px}
+    .startPhases .phasebtn{font-size:15px;padding:8px 4px}
+    .startTools .ghostbtn{font-size:13.5px;padding:8px 4px;line-height:1.25}
+  }
   #err{position:fixed;z-index:50;inset:auto 12px 12px 12px;background:#5b1414;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;display:none}
 
   /* ---------- dois analógicos virtuais (celular) ---------- */
@@ -551,26 +574,18 @@
 
 <section class="sheet" id="startSheet">
   <h1>ÚLTIMO <span>VOO</span></h1>
-  <p>Um caça voando baixo sobre o mar, no fim de tarde. Derrube os aviões inimigos seguindo a seta no topo da tela e o <b>radar</b> no canto esquerdo — são <b>poucos por vez</b>, nascendo aos poucos — mas cuidado: <b>agora eles atiram de volta</b>, em rajadas com pausa para você desviar, e desviam quando você trava o míssil neles. Seu avião tem <b>integridade</b> no topo da tela; atingido, ele treme, solta fumaça e perde força, e se zerar você é abatido. Na Fase 1 vêm <b>ondas</b> cada vez um pouco mais difíceis, com reparo parcial entre elas e recorde de derrubados guardado neste aparelho. Voo de verdade: <b>esquerda/direita só gira</b> o avião; para fazer a curva, <b>incline e puxe o manche</b> (seta para baixo ou S, como nos jogos de avião; W empurra e desce). <b>Q/E</b> é o leme, o pedal da cauda. <b>Espaço</b> é a metralhadora; segure o inimigo na mira até <b>travar</b> e lance o <b>míssil</b> com <b>M</b> ou no botão Míssil. Nas ondas seguintes aparece um <b>ás</b> que trava míssil em você; o radar mostra o míssil vindo piscando em laranja e o aviso diz de onde ele vem: solte as <b>chamas</b> com <b>F</b> ou no botão Chamas e <b>vire forte</b> para o míssil explodir nelas.</p>
-  <p class="long">É o teste que você pediu, Júnior: dá para ficar bonito assim, de graça, com Three.js no navegador. Em <b>Configurações</b> dá para desligar e ligar cada camada do vídeo — forma, material, luz, atmosfera, partículas e movimento — e ver o que cada uma faz.</p>
-  <p><b>No celular, dois analógicos:</b> o <b>esquerdo gira</b> o avião para os lados e o <b>direito é o manche</b>: <b>puxe para baixo para subir</b>, empurre para cima para descer. Para fazer a curva, <b>incline com o esquerdo e puxe com o direito ao mesmo tempo</b>. Se preferir, troque em <b>Configurações</b> aqui embaixo ou durante o voo: tem também o modo <b>inclinação</b>, pilotando só inclinando o celular, e os <b>botões</b> antigos.</p>
-  <p><b>Modo inclinação:</b> segure o celular deitado do jeito que você gosta de voar. <b>Inclinar para a esquerda/direita gira</b> o avião para o mesmo lado; <b>puxar a parte de cima do celular na sua direção sobe</b> o nariz e <b>empurrar para longe desce</b>, como o manche invertido. Ao decolar, a posição do celular vira o centro; entrar em tela cheia ou girar a tela recalibra sozinho, e se ficar torto, toque em <b>Calibrar</b> durante o voo, sem pausar. Os botões de tiro, míssil, leme e motor continuam na tela.</p>
-  <p><b>Fase 2, o canyon do filme:</b> voe baixo e rápido pelo canyon sinuoso, abaixo do radar, com meta de <b>2:30</b>. No fim, <b>suba por cima da montanha</b>, <b>mergulhe sobre o alvo</b> no vale, solte a <b>bomba</b> (M ou botão Bomba) e saia <b>puxando tudo</b>, chegando perto de <b>10G</b>. Subir demais no canyon faz o radar te pegar.</p>
-  <p><b>Fase 3, aeroporto:</b> primeiro <b>pouse</b> na pista ao entardecer, baixe o <b>trem de pouso</b> com <b>G</b> ou no botão <b>Trem</b>, freie até parar, <b>abasteça</b> e faça o <b>checklist</b> tocando nos itens. Depois acelere e <b>decole</b> puxando o manche na velocidade certa. Durante qualquer fase, <b>Configurações</b> pausa o jogo e troca fase, controle e gráfico na hora.</p>
-  <p><b>Missão completa:</b> decole do aeroporto, passe baixo pelo canyon, destrua a base, derrube <b>5 inimigos</b> sobre o mar e pouse de volta. As três fases separadas continuam aqui embaixo.</p>
-  <p><b>Som e música:</b> tudo gerado por código, sem arquivo pesado. O motor acompanha velocidade e acelerador, o vento só aparece em curva forte ou descida rápida, os avisos ajudam na trava e no radar, e a música acalma no aeroporto e sobe na batalha e no canyon. Em <b>Configurações</b> dá para desligar efeitos e música separadamente e ajustar o volume.</p>
   <div class="row">
-    <button class="phasebtn missionbtn" id="startMissionBtn" type="button">★ Missão completa<small>Aeroporto → canyon e base → batalha → pouso de volta</small></button>
+    <button class="phasebtn missionbtn" id="startMissionBtn" type="button">★ Missão completa</button>
   </div>
-  <p id="missionRecord"></p>
-  <p id="combatRecord"></p>
-  <div class="row">
-    <button class="phasebtn" id="startBtn" type="button">Fase 1 · Mar e inimigos<small>Ondas de inimigos que atiram de volta</small></button>
-    <button class="phasebtn" id="startCanyonBtn" type="button">Fase 2 · Canyon do filme<small>Baixo no canyon, bomba no alvo e subida a 10G</small></button>
-    <button class="phasebtn" id="startAirportBtn" type="button">Fase 3 · Aeroporto<small>Pouse, abasteça, checklist e decole</small></button>
+  <div class="startPhases">
+    <button class="phasebtn" id="startBtn" type="button">Fase 1<small>Mar</small></button>
+    <button class="phasebtn" id="startCanyonBtn" type="button">Fase 2<small>Canyon</small></button>
+    <button class="phasebtn" id="startAirportBtn" type="button">Fase 3<small>Aeroporto</small></button>
   </div>
-  <div class="row">
-    <button class="ghostbtn" id="startSettingsBtn" type="button" aria-haspopup="dialog">⚙ Configurações · controle, gráfico, som e tela cheia</button>
+  <div class="startTools">
+    <button class="ghostbtn" id="startControlBtn" type="button" aria-label="Trocar o controle: analógicos, inclinação ou botões">Controle: Analógicos</button>
+    <button class="ghostbtn" id="startFullscreenBtn" type="button" aria-pressed="false">Tela cheia</button>
+    <button class="ghostbtn" id="startSettingsBtn" type="button" aria-haspopup="dialog">⚙ Configurações</button>
   </div>
 </section>
 
@@ -3345,6 +3360,9 @@ function startFlight(ph,opts){
   if(phase===3&&!(campaign.active&&campaign.stage===1))
     towerSay('Torre: aproximação autorizada. Baixe o trem e pouse suave.','approach');
 }
+$('startControlBtn').addEventListener('click',function(){
+  chooseControlMode(controlMode==='analog'?'tilt':controlMode==='tilt'?'buttons':'analog');
+});
 $('startBtn').addEventListener('click',function(){startFlight(1);});
 $('startCanyonBtn').addEventListener('click',function(){startFlight(2);});
 $('startAirportBtn').addEventListener('click',function(){startFlight(3);});
@@ -3567,6 +3585,9 @@ function applyControlMode(){
     if(typeof cancelTiltCalibration==='function')cancelTiltCalibration();
   }
   $('hint').textContent=controlHint();
+  var startControlBtn=$('startControlBtn');
+  if(startControlBtn)startControlBtn.textContent='Controle: '+
+    (controlMode==='tilt'?'Inclinação':controlMode==='buttons'?'Botões':'Analógicos');
   if(typeof syncSettings==='function')syncSettings();
   try{if(window.localStorage)window.localStorage.setItem('ultimo-voo-controle',controlMode);}catch(e){}
 }
@@ -3981,7 +4002,7 @@ window.addEventListener('pointerup',function(e){if(dragStart&&e.pointerId===drag
 window.addEventListener('pointercancel',function(e){if(dragStart&&e.pointerId===dragStart.id){dragStart=null;dragSteer=null;}});
 
 /* ---------- tela cheia + deitado no celular ---------- */
-var fullscreenButtons=[$('settingsFullscreenBtn')];
+var fullscreenButtons=[$('startFullscreenBtn'),$('settingsFullscreenBtn')];
 function isFullscreen(){
   return !!(document.fullscreenElement||document.webkitFullscreenElement);
 }
