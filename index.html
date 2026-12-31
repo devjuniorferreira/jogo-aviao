@@ -14,11 +14,17 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <title>Jogo de avião — Último Voo</title>
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:#1b2a4a;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:#fff}
+  /* jogo inteiro sem seleção de texto: segurar um botão no Android não pode
+     abrir o menu Copiar/Selecionar tudo e travar a tela (relato do Júnior) */
+  *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  ::selection{background:transparent}
+  img,canvas,svg{-webkit-user-drag:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#1b2a4a;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:#fff;
+    touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
   #scene{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
   canvas{display:block}
-  button{font-family:inherit;cursor:pointer}
+  button{font-family:inherit;cursor:pointer;touch-action:manipulation}
   button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 
   .hud{position:fixed;z-index:5;pointer-events:none}
@@ -50,7 +56,8 @@
   #btnFlare.empty{opacity:.45}
   /* radar de combate: canto esquerdo, abaixo dos mostradores, centro livre */
   #radar{position:fixed;z-index:5;left:10px;top:calc(92px + env(safe-area-inset-top,0px));
-    width:104px;height:104px;border-radius:50%;pointer-events:none;display:none;
+    width:104px;height:104px;border-radius:50%;pointer-events:auto;touch-action:none;
+    cursor:pointer;display:none;
     background:radial-gradient(circle,rgba(8,30,24,.62) 0 58%,rgba(8,30,24,.78) 100%);
     border:1px solid rgba(120,255,190,.45);box-shadow:0 4px 18px rgba(0,0,0,.4);overflow:hidden}
   body.playing:not(.phase2):not(.phase3) #radar{display:block}
@@ -66,6 +73,11 @@
   .radarDot{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;
     background:#ff4632;box-shadow:0 0 7px rgba(255,70,50,.9);display:none}
   .radarDot.ace{background:#ff2e88;box-shadow:0 0 9px rgba(255,46,136,.95)}
+  #radar>*{pointer-events:none} /* o toque é do radar inteiro, pontos não roubam o dedo */
+  #radar.looking-back{border-color:rgba(255,209,102,.95);
+    box-shadow:0 0 0 2px rgba(255,209,102,.45),0 4px 18px rgba(0,0,0,.4)}
+  #radar.looking-back .lab{color:#ffd166}
+  body.looking-back #crosshair{opacity:.15} /* olhando p/ trás, a cruz de mira não manda */
   .radarMissile{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;
     background:#ffb03a;border:2px solid #ff4632;box-shadow:0 0 12px rgba(255,120,40,1);display:none;
     animation:lockPulse .35s ease-in-out infinite alternate}
@@ -233,11 +245,12 @@
   .volumeRow{display:flex;align-items:center;gap:12px;margin-top:10px;padding:9px 11px;border-radius:11px;
     border:1px solid rgba(255,209,102,.35);background:rgba(255,255,255,.06)}
   .volumeRow label{font-size:14px;font-weight:800;color:#ffe9c4;white-space:nowrap}
-  .volumeRow input{flex:1;min-width:90px;accent-color:#ffb347;height:34px}
+  .volumeRow input{flex:1;min-width:90px;accent-color:#ffb347;height:34px;touch-action:pan-y}
   .volumeRow output{min-width:44px;text-align:right;font-weight:800;color:#ffd166;font-variant-numeric:tabular-nums}
   .settingsNote{margin:7px 0 0;font-size:12.5px;line-height:1.4;color:#e8dcc6}
   #settingsBtn{pointer-events:auto;touch-action:manipulation}
-  body.settings-open #controls,body.settings-open #crosshair,body.settings-open #hint,body.settings-open #checklist,body.settings-open #towerMsg{visibility:hidden!important}
+  body.settings-open #controls,body.settings-open #crosshair,body.settings-open #hint,body.settings-open #checklist,body.settings-open #towerMsg,body.settings-open #radar{visibility:hidden!important}
+  .sheet,#checklist{touch-action:pan-y}
   .settingsHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .settingsHead p{margin-top:2px;font-size:13px}
   .settingsSection{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
@@ -514,20 +527,20 @@
   <button class="iconbtn" id="settingsBtn" type="button" aria-label="Abrir configurações: pausa o jogo e troca fase, controle e gráfico" aria-haspopup="dialog" aria-expanded="false">⚙ Configurações</button>
 </div>
 
-<div class="hud plate" id="enemyGuide"><span id="arrow">▲</span> <span id="guideLabel">Inimigo a</span> <b id="enemyDist">—</b> m</div>
+<div class="hud plate" id="enemyGuide"><span id="arrow">▲</span> <span id="guideLabel">Inimigo a</span> <b id="enemyDist">—</b></div>
 <div class="hud" id="crosshair">+</div>
 <div id="lockMarker"><span id="lockLabel">TRAVANDO</span></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="warn">Cuidado: perto da água!</div>
 <div class="hud plate" id="combatWarn" role="alert"></div>
 <div class="hud plate" id="towerMsg" role="status" aria-live="polite"></div>
-<div id="radar" aria-label="Radar: inimigos em vermelho, míssil vindo em laranja piscando">
+<div id="radar" role="button" aria-pressed="false" aria-label="Radar: inimigos em vermelho, míssil vindo em laranja piscando. Segure para olhar para trás">
   <div class="ring"></div><div class="me"></div>
   <div class="radarDot" id="radarE0"></div><div class="radarDot" id="radarE1"></div>
   <div class="radarDot" id="radarE2"></div><div class="radarMissile" id="radarMissile"></div>
   <div class="lab">radar</div>
 </div>
-<div id="hint" class="gone">Analógico esquerdo gira · direito puxe ↓ para subir · incline + puxe para curvar</div>
+<div id="hint" class="gone">Analógico esquerdo gira · direito puxe ↓ para subir · incline + puxe para curvar · segure o radar (ou C) para olhar para trás</div>
 
 <section id="checklist" aria-label="Abastecimento e checklist">
   <h2>Abastecimento e checklist</h2>
@@ -679,6 +692,17 @@
 "use strict";
 var errBox=document.getElementById('err');
 window.addEventListener('error',function(e){errBox.style.display='block';errBox.textContent='Ops, algo travou: '+(e.message||'erro desconhecido');});
+/* fora o menu de copiar: segurar botão, HUD, radar ou analógico no Android
+   selecionava o texto e abria Copiar/Selecionar tudo, travando a tela.
+   CSS já desliga a seleção; aqui bloqueia também menu de contexto, início
+   de seleção e arrastar imagem, sem impedir toque, clique nem rolagem. */
+['contextmenu','selectstart','dragstart'].forEach(function(type){
+  document.addEventListener(type,function(e){e.preventDefault();},{capture:true});
+});
+document.addEventListener('pointerdown',function(){
+  var sel=window.getSelection&&window.getSelection();
+  if(sel&&sel.removeAllRanges)sel.removeAllRanges();
+},{capture:true,passive:true});
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- base ---------- */
@@ -704,7 +728,7 @@ container.appendChild(renderer.domElement);
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87b5d6);
 scene.fog=new THREE.Fog(0xe8935f,200,1450);
-var camera=new THREE.PerspectiveCamera(58,window.innerWidth/window.innerHeight,0.1,4000);
+var camera=new THREE.PerspectiveCamera(58,window.innerWidth/window.innerHeight,0.5,9000);
 
 var SUN_DIR=new THREE.Vector3(-0.55,0.20,-0.81).normalize();
 var sun=new THREE.DirectionalLight(0xffa95e,3.8);
@@ -802,15 +826,15 @@ if('environmentIntensity' in scene)scene.environmentIntensity=0.5;
 
 /* ---------- mar ---------- */
 var islandUniformData=[];for(var iui=0;iui<16;iui++)islandUniformData.push(new THREE.Vector4(0,0,1,0));
-var oceanUniforms={uTime:{value:0},sunDir:{value:SUN_DIR},uCam:{value:new THREE.Vector3()},uAtmo:{value:1},
+var oceanUniforms={uTime:{value:0},sunDir:{value:SUN_DIR},uCam:{value:new THREE.Vector3()},uAtmo:{value:1},uHorizon:{value:3800},
   uIslands:{value:islandUniformData}};
 var ocean=new THREE.Mesh(
-  new THREE.PlaneGeometry(3400,3400,1,1),
+  new THREE.PlaneGeometry(9000,9000,1,1),
   new THREE.ShaderMaterial({
     uniforms:oceanUniforms,fog:false,
     vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:[
-      'varying vec3 vW;uniform float uTime;uniform vec3 sunDir;uniform vec3 uCam;uniform float uAtmo;uniform vec4 uIslands[16];',
+      'varying vec3 vW;uniform float uTime;uniform vec3 sunDir;uniform vec3 uCam;uniform float uAtmo;uniform float uHorizon;uniform vec4 uIslands[16];',
       'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
       'float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);',
       ' return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
@@ -849,7 +873,7 @@ var ocean=new THREE.Mesh(
       '   shore=max(shore,ring*(0.55+0.45*sin(dd*0.55-uTime*1.6)));}',
       ' col=mix(col,vec3(0.97,0.95,0.90),clamp(shore,0.0,1.0)*0.55);',
       ' float d=distance(uCam,vW);',
-      ' col=mix(col,mix(vec3(0.53,0.71,0.84),vec3(0.93,0.60,0.39),uAtmo),smoothstep(240.0,1450.0,d));',
+      ' col=mix(col,mix(vec3(0.53,0.71,0.84),vec3(0.93,0.60,0.39),uAtmo),smoothstep(500.0,uHorizon,d));',
       ' gl_FragColor=vec4(col,1.0);}'
     ].join('\n')
   })
@@ -887,6 +911,9 @@ var treeGeo=new THREE.ConeGeometry(3.4,12,9);
 var trunkGeo=new THREE.CylinderGeometry(0.45,0.6,4,6);
 var cSand=new THREE.Color(0xd9b380),cGrass=new THREE.Color(0x4a7a44),
     cForest=new THREE.Color(0x2e5d3a),cRock=new THREE.Color(0x7a7268),cTmp=new THREE.Color();
+var ISLAND_SPOTS=[[-900,-900],[-1700,-1600],[-650,-6500],[-1750,-8200],
+  [-2900,-9800],[650,-10400],[-3900,-1900],[-4300,-6500],[-600,850],[-1900,450],
+  [1750,750],[-4600,-4300],[-900,-11200],[2100,-7600],[-3600,900],[2500,-2500]];
 for(var i=0;i<16;i++){
   var isl=new THREE.Group();
   var R=60+rand()*130,H=18+rand()*55;
@@ -950,7 +977,7 @@ for(var i=0;i<16;i++){
   }
   isl.add(rocks);
   isl.userData.R=R;isl.userData.H=H; /* para saber a altura do terreno na colisão */
-  isl.position.set((rand()-0.5)*2200,0,(rand()-0.5)*2200);
+  isl.position.set(ISLAND_SPOTS[i][0],0,ISLAND_SPOTS[i][1]);
   scene.add(isl);islands.push(isl);
 }
 
@@ -1023,7 +1050,14 @@ for(var ci=0;ci<QUALITY.clouds;ci++){
 function layoutCloudsForPhase(){
   clouds.forEach(function(cl){
     var u=cl.userData;
-    if(phase===3){
+    if(typeof worldUnified!=='undefined'&&worldUnified){
+      /* mapa único: layout constante em todas as regiões, sem nuvem baixa
+         tampando a entrada do canyon nem a pista, e sem salto ao trocar */
+      cl.visible=u.band!==0;
+      cl.position.y=u.baseY+150;
+      cl.scale.set(u.baseW*0.65,u.baseW*0.65*0.42,1);
+      cl.material.opacity=0.45;
+    }else if(phase===3){
       cl.visible=u.band!==0;
       cl.position.y=u.baseY+190;
       cl.scale.set(u.baseW*0.68,u.baseW*0.68*0.42,1);
@@ -1059,6 +1093,40 @@ try{
 }catch(e){campaign.record=null;}
 function campaignStageName(stage){
   return ['','Decolagem do aeroporto','Canyon e base','Batalha sobre o mar','Volta e pouso'][stage]||'';
+}
+/* ---------- mapa único ----------
+   Aeroporto numa ilha grande a sudoeste, canyon numa faixa de montanhas
+   a leste, mar e batalha no meio. A missão e a Fase 1 vivem neste mundo
+   contínuo, sem corte nem troca de cenário: decola, voa até o canyon,
+   destrói a base, batalha sobre o mar e pousa no mesmo aeroporto.
+   As fases 2 e 3 separadas continuam sendo treino, cada uma no seu lugar.
+   Longe é silhueta, perto é detalhe: grupo detalhado só aparece perto,
+   dentro da neblina, para o Galaxy A15 não desenhar tudo no máximo. */
+var WORLD={
+  airport:new THREE.Vector3(-2850,0,-4200), /* centro da ilha do aeroporto */
+  islandR:1380,
+  seaStart:new THREE.Vector3(-1050,62,-2350),
+  menu:new THREE.Vector3(-1750,62,-3300),
+  battle:new THREE.Vector3(-1500,72,-9000)
+};
+var worldUnified=true; /* true na missão, na Fase 1 e na tela inicial */
+var airportOffset=WORLD.airport.clone();
+var airportFreeCycle=false; /* Fase 1: pousou no aeroporto do mapa */
+function airportLocalPos(pos){
+  return {x:pos.x-airportOffset.x,z:pos.z-airportOffset.z};
+}
+function airportWorldPos(x,y,z){
+  return new THREE.Vector3(x+airportOffset.x,y,z+airportOffset.z);
+}
+function setAirportOffsetForWorld(){
+  airportOffset.copy(worldUnified?WORLD.airport:new THREE.Vector3(0,0,0));
+  if(typeof airportGroup!=='undefined'&&airportGroup)
+    airportGroup.position.copy(airportOffset);
+}
+/* combate de verdade só na Fase 1 livre e na etapa 3 da missão;
+   no voo até o canyon e na volta ninguém atira nem renasce */
+function combatActive(){
+  return phase===1&&(!campaign.active||campaign.stage===3);
 }
 var CANYON={startS:-220,canyonEnd:8200,ridge1S:8500,ridge1H:212,targetS:8950,
   ridge2S:9450,ridge2H:258,winS:9720,ceiling:92,meta:150};
@@ -1101,6 +1169,16 @@ function canyonHeightAt(x,z){
   return h;
 }
 var canyonGroup=new THREE.Group();canyonGroup.visible=false;scene.add(canyonGroup);
+/* faixa de terra do canyon: cápsula de 2,5 km de largura, pontas redondas */
+function desertCapsuleGeometry(){
+  var shape=new THREE.Shape();
+  shape.moveTo(-1250,-4700);
+  shape.lineTo(-1250,4700);
+  shape.absarc(0,4700,1250,Math.PI,0,true);
+  shape.lineTo(1250,-4700);
+  shape.absarc(0,-4700,1250,0,Math.PI,true);
+  return new THREE.ShapeGeometry(shape,24);
+}
 function canyonTexture(kind){
   var c=document.createElement('canvas');c.width=c.height=512;
   var g=c.getContext('2d');
@@ -1196,8 +1274,8 @@ var canyonMat=new THREE.MeshStandardMaterial({map:canyonRockTex,vertexColors:tru
   mesh.receiveShadow=true;
   canyonGroup.add(mesh);
   /* deserto ao redor, bem mais escuro que o leito, para não lavar o horizonte */
-  var desertTex=canyonFloorTex.clone();desertTex.needsUpdate=true;desertTex.repeat.set(46,110);
-  var desert=new THREE.Mesh(new THREE.PlaneGeometry(5200,12400),
+  var desertTex=canyonFloorTex.clone();desertTex.needsUpdate=true;desertTex.repeat.set(0.004,0.004);
+  var desert=new THREE.Mesh(desertCapsuleGeometry(),
     new THREE.MeshStandardMaterial({map:desertTex,color:0x8a6844,roughness:1,metalness:0,envMapIntensity:0.12}));
   desert.rotation.x=-Math.PI/2;desert.position.set(0,-2.5,-4900);
   canyonGroup.add(desert);
@@ -1436,10 +1514,10 @@ function airportTexture(kind){
   tex.anisotropy=QUALITY.aniso;
   return tex;
 }
-var fuelTruck=null,fuelHose=null,airportBeacon=null,windsock=null,papiLights=[];
+var fuelTruck=null,fuelHose=null,airportBeacon=null,windsock=null,papiLights=[],airportMountains=null;
 (function buildAirport(){
   var grassTex=airportTexture('grass');grassTex.repeat.set(34,34);
-  var grass=new THREE.Mesh(new THREE.PlaneGeometry(2800,2800),
+  var grass=new THREE.Mesh(new THREE.CircleGeometry(1280,48),
     new THREE.MeshStandardMaterial({map:grassTex,color:0xb9bd8f,roughness:1,metalness:0,envMapIntensity:0.14}));
   grass.rotation.x=-Math.PI/2;grass.position.set(0,-0.06,-120);
   grass.receiveShadow=true;airportGroup.add(grass);
@@ -1660,7 +1738,10 @@ var fuelTruck=null,fuelHose=null,airportBeacon=null,windsock=null,papiLights=[];
   foliage2.frustumCulled=false;trunks2.frustumCulled=false;
   airportGroup.add(foliage2);airportGroup.add(trunks2);
 
-  /* montanhas ao fundo, fechando o horizonte no entardecer */
+  /* montanhas ao fundo, fechando o horizonte no entardecer: só na Fase 3
+     separada; no mapa único a ilha fica no mar, sem montanha flutuando */
+  airportMountains=new THREE.Group();airportMountains.visible=false;
+  airportGroup.add(airportMountains);
   var mountMat=new THREE.MeshStandardMaterial({color:0x5d5468,roughness:1,flatShading:true,envMapIntensity:0.12});
   var mountMat2=new THREE.MeshStandardMaterial({color:0x4c5a52,roughness:1,flatShading:true,envMapIntensity:0.12});
   for(var mi2=0;mi2<22;mi2++){
@@ -1670,8 +1751,72 @@ var fuelTruck=null,fuelHose=null,airportBeacon=null,windsock=null,papiLights=[];
     var mount=new THREE.Mesh(new THREE.ConeGeometry(300+((mi2*61)%260),mh,7),mi2%2?mountMat:mountMat2);
     mount.position.set(Math.cos(ma)*mr,mh/2-8,-120+Math.sin(ma)*mr);
     mount.rotation.y=mi2*0.7;
-    airportGroup.add(mount);
+    airportMountains.add(mount);
   }
+})();
+airportGroup.position.copy(airportOffset);
+
+/* silhuetas do mapa único: de longe vê-se a ilha com pista e torre e a
+   faixa de montanhas do canyon; o detalhe só entra de perto, na neblina */
+var worldGroup=new THREE.Group();scene.add(worldGroup);
+var airportSilhouetteDetail=new THREE.Group();
+(function buildWorldSilhouettes(){
+  var island=new THREE.Mesh(new THREE.CylinderGeometry(WORLD.islandR,1520,12,48),
+    new THREE.MeshStandardMaterial({color:0x77804f,roughness:1,metalness:0,envMapIntensity:0.12}));
+  island.position.copy(WORLD.airport).add(new THREE.Vector3(0,-6.35,-120));
+  worldGroup.add(island);
+  var sand=new THREE.Mesh(new THREE.RingGeometry(1240,1440,48),
+    new THREE.MeshStandardMaterial({color:0xd9b380,roughness:1,metalness:0,envMapIntensity:0.15}));
+  sand.rotation.x=-Math.PI/2;
+  sand.position.copy(WORLD.airport).add(new THREE.Vector3(0,-0.12,-120));
+  worldGroup.add(sand);
+  var foam=new THREE.Mesh(new THREE.RingGeometry(1440,1590,48),
+    new THREE.MeshBasicMaterial({color:0xfff3e0,transparent:true,opacity:0.16,depthWrite:false}));
+  foam.rotation.x=-Math.PI/2;
+  foam.position.copy(WORLD.airport).add(new THREE.Vector3(0,0.3,-120));
+  worldGroup.add(foam);
+  var strip=new THREE.Mesh(new THREE.PlaneGeometry(46,940),
+    new THREE.MeshStandardMaterial({color:0x33373d,roughness:0.95,metalness:0}));
+  strip.rotation.x=-Math.PI/2;
+  strip.position.copy(WORLD.airport).add(new THREE.Vector3(0,0.01,-150));
+  airportSilhouetteDetail.add(strip);
+  var towerMat=new THREE.MeshStandardMaterial({color:0xcfd4d8,roughness:0.8,metalness:0.05});
+  var tower=new THREE.Mesh(new THREE.CylinderGeometry(10,13,52,10),towerMat);
+  tower.position.copy(WORLD.airport).add(new THREE.Vector3(118,26,96));
+  airportSilhouetteDetail.add(tower);
+  var cab=new THREE.Mesh(new THREE.BoxGeometry(26,11,26),
+    new THREE.MeshStandardMaterial({color:0x2c3e50,roughness:0.4,metalness:0.2}));
+  cab.position.copy(WORLD.airport).add(new THREE.Vector3(118,57,96));
+  airportSilhouetteDetail.add(cab);
+  var terminal=new THREE.Mesh(new THREE.BoxGeometry(92,19,160),
+    new THREE.MeshStandardMaterial({color:0xb8b0a0,roughness:0.9,metalness:0}));
+  terminal.position.copy(WORLD.airport).add(new THREE.Vector3(196,9.5,-30));
+  airportSilhouetteDetail.add(terminal);
+  worldGroup.add(airportSilhouetteDetail);
+})();
+var canyonSilhouette=new THREE.Group();
+(function buildCanyonSilhouette(){
+  var desert=new THREE.Mesh(desertCapsuleGeometry(),
+    new THREE.MeshStandardMaterial({color:0x9a7448,roughness:1,metalness:0,envMapIntensity:0.1}));
+  desert.rotation.x=-Math.PI/2;desert.position.set(0,-2.7,-4900);
+  canyonSilhouette.add(desert);
+  var rockMat=new THREE.MeshStandardMaterial({color:0x9c5a3c,roughness:1,flatShading:true,envMapIntensity:0.12});
+  var rockMat2=new THREE.MeshStandardMaterial({color:0x8a4f34,roughness:1,flatShading:true,envMapIntensity:0.12});
+  for(var s=-100;s<=10100;s+=620){
+    for(var side=-1;side<=1;side+=2){
+      var h=205+((s*7+side*31)%40);
+      var cone=new THREE.Mesh(new THREE.ConeGeometry(350,h,7),(s/620+side)%2?rockMat:rockMat2);
+      cone.position.set(canyonCenterX(s)+side*330,h/2-6,-s);
+      cone.rotation.y=s*0.01+side;
+      canyonSilhouette.add(cone);
+    }
+  }
+  [[CANYON.ridge1S,245],[CANYON.ridge2S,290]].forEach(function(r){
+    var cone=new THREE.Mesh(new THREE.ConeGeometry(430,r[1],8),rockMat2);
+    cone.position.set(canyonCenterX(r[0]),r[1]/2-6,-r[0]);
+    canyonSilhouette.add(cone);
+  });
+  worldGroup.add(canyonSilhouette);
 })();
 
 
@@ -2407,7 +2552,7 @@ function spawnSmoke(pos){
 /* ---------- estado do jogo ---------- */
 var state={
   mode:'menu', /* menu | flying | paused | done */
-  pos:new THREE.Vector3(0,62,0),yaw:0.35,pitch:0,roll:0,
+  pos:WORLD.menu.clone(),yaw:0.35,pitch:0,roll:0,
   /* orientação de verdade: quaternion nos eixos do avião (nariz -Z, asa direita +X, topo +Y) */
   quat:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0.35,0,'YXZ')),
   speed:42,targetSpeed:42,steerX:0,steerY:0,
@@ -2459,6 +2604,7 @@ function activeEnemySlots(){
   /* poucos de cada vez, a pedido do Júnior (31/12: ainda achou muitos):
      1 por vez no começo e na batalha da missão, 2 só nas ondas seguintes
      da Fase 1 e na reta final da missão, nascendo longe e vindo */
+  if(!combatActive())return 0;
   if(campaign.active&&campaign.stage===3)return state.kills>=3?2:1;
   return combatLevel()>=2?2:1;
 }
@@ -2944,6 +3090,7 @@ function musicIntensityTarget(){
     return campaign.active?0.90:0.84;
   }
   if(phase===1){
+    if(campaign.active&&campaign.stage!==3)return campaign.stage===1?0.45:0.38;
     var danger=0;
     if(typeof hostileMissile==='function'&&hostileMissile())danger=1;
     else if(enemies.some(function(en){return en.alive&&en.lockT>0.15;}))danger=0.94;
@@ -3042,6 +3189,47 @@ var layers=[
   {id:'movimento',name:'6 · Movimento',desc:'Câmera com atraso e balanço, visão que abre ao acelerar, asas que flexionam e superfícies que mexem. Desligado, tudo fica rígido.'}
 ];
 var layerOn={forma:true,material:true,luz:true,atmosfera:true,particulas:true,movimento:true};
+var fogTarget={color:new THREE.Color(0xe8935f),near:420,far:4600};
+function snapFog(){
+  if(scene.fog){
+    scene.fog.color.copy(fogTarget.color);
+    scene.fog.near=fogTarget.near;scene.fog.far=fogTarget.far;
+  }
+}
+/* peso por distância: detalhe só de perto, silhueta de longe, troca dentro
+   da neblina. No treino separado, só o cenário da fase aparece. */
+function updateWorldVisibility(){
+  if(!worldUnified){
+    worldGroup.visible=false;
+    canyonGroup.visible=phase===2;
+    airportGroup.visible=phase===3;
+    if(airportMountains)airportMountains.visible=phase===3;
+    ocean.visible=phase===1;
+    islands.forEach(function(isl){isl.visible=phase===1;});
+    return;
+  }
+  worldGroup.visible=true;
+  ocean.visible=true;
+  if(airportMountains)airportMountains.visible=false;
+  var adx=state.pos.x-WORLD.airport.x,adz=state.pos.z-(WORLD.airport.z-120);
+  var airportDist=Math.sqrt(adx*adx+adz*adz);
+  var airportDetail=airportDist<2300||phase===3;
+  airportGroup.visible=airportDetail;
+  airportSilhouetteDetail.visible=!airportDetail;
+  var cs=Math.max(-300,Math.min(10000,-state.pos.z));
+  var cdx=state.pos.x-canyonCenterX(cs),cdz=state.pos.z+cs;
+  var canyonDist=Math.sqrt(cdx*cdx+cdz*cdz);
+  var canyonDetail=canyonDist<2500||phase===2;
+  canyonGroup.visible=canyonDetail;
+  canyonSilhouette.visible=!canyonDetail;
+  islands.forEach(function(isl){
+    var dx=isl.position.x-state.pos.x,dz=isl.position.z-state.pos.z;
+    isl.visible=dx*dx+dz*dz<3200*3200;
+  });
+  enemies.forEach(function(en){
+    en.group.visible=combatActive()&&state.mode==='flying'&&en.alive;
+  });
+}
 function applyLayers(){
   /* forma ligada: caça e inimigos procedurais detalhados;
      forma desligada: caixas simples, sem chama/luz flutuando sobre elas */
@@ -3068,14 +3256,26 @@ function applyLayers(){
   exhaustLight.visible=layerOn.material;
   scene.environment=layerOn.material?envTex:null;
   sun.visible=layerOn.luz;rim.visible=layerOn.luz;fill.visible=layerOn.luz;
-  hemi.intensity=layerOn.luz?(phase===2?0.72:(phase===3?0.74:0.78)):1.8;
+  hemi.intensity=layerOn.luz?(worldUnified?0.76:(phase===2?0.72:(phase===3?0.74:0.78))):1.8;
   renderer.toneMappingExposure=layerOn.luz?1.22:0.95;
-  document.getElementById('grade').style.display=(layerOn.luz&&layerOn.atmosfera&&phase===1)?'block':'none';
+  document.getElementById('grade').style.display=(layerOn.luz&&layerOn.atmosfera&&(phase===1||worldUnified))?'block':'none';
   sky.visible=layerOn.atmosfera;
   sunSprite.visible=layerOn.atmosfera;
   sunCore.visible=layerOn.atmosfera;
-  scene.fog=layerOn.atmosfera?(phase===2?new THREE.Fog(0xc9855c,700,3400):(phase===3?new THREE.Fog(0xd98a5f,320,2700):new THREE.Fog(0xe8935f,200,1450))):null;
+  /* neblina com alvo: ao atravessar de uma região para outra no mapa único,
+     ela desliza devagar até o valor novo, sem corte seco na tela */
+  if(worldUnified){
+    if(phase===2)fogTarget={color:new THREE.Color(0xc9855c),near:650,far:3600};
+    else if(phase===3)fogTarget={color:new THREE.Color(0xd98a5f),near:360,far:3800};
+    else fogTarget={color:new THREE.Color(0xe8935f),near:420,far:4600};
+  }else if(phase===2)fogTarget={color:new THREE.Color(0xc9855c),near:700,far:3400};
+  else if(phase===3)fogTarget={color:new THREE.Color(0xd98a5f),near:320,far:2700};
+  else fogTarget={color:new THREE.Color(0xe8935f),near:200,far:1450};
+  if(layerOn.atmosfera){
+    if(!scene.fog)scene.fog=new THREE.Fog(fogTarget.color.getHex(),fogTarget.near,fogTarget.far);
+  }else scene.fog=null;
   oceanUniforms.uAtmo.value=layerOn.atmosfera?1:0;
+  oceanUniforms.uHorizon.value=worldUnified?3800:1450;
   cloudsGroup.visible=layerOn.particulas;
   dust.visible=layerOn.particulas;
   trails.forEach(function(t){t.mesh.visible=layerOn.particulas;});
@@ -3115,7 +3315,62 @@ applyLayers();
 
 /* ---------- interface ---------- */
 var $=function(id){return document.getElementById(id);};
-function setPlayingUI(on){document.body.classList.toggle('playing',!!on);}
+function setPlayingUI(on){
+  document.body.classList.toggle('playing',!!on);
+  if(!on)resetRearView();
+}
+/* olhar para trás segurando o radar (ou a tecla C): a câmera gira por cima
+   do avião e mostra quem vem atrás, para entender a curva de reversão.
+   Soltou, volta para a frente. O dedo no radar tem captura própria, então
+   não rouba os analógicos; escorregar para fora mantém olhando até soltar. */
+var rearViewPointerId=null,rearViewKeyHeld=false,rearViewAmount=0;
+var radarEl=$('radar'),radarLab=radarEl?radarEl.querySelector('.lab'):null;
+function rearViewWanted(){
+  return phase===1&&state.mode==='flying'&&!settingsOpen&&
+    (rearViewPointerId!==null||rearViewKeyHeld);
+}
+function syncRearViewUI(){
+  var visual=rearViewWanted()||rearViewAmount>0.03;
+  document.body.classList.toggle('looking-back',visual);
+  if(radarEl){
+    radarEl.classList.toggle('looking-back',visual);
+    radarEl.setAttribute('aria-pressed',String(rearViewWanted()));
+  }
+  if(radarLab){
+    var txt=visual?'atrás':'radar';
+    if(radarLab.textContent!==txt)radarLab.textContent=txt;
+  }
+}
+function clearRearViewInput(){
+  rearViewPointerId=null;rearViewKeyHeld=false;syncRearViewUI();
+}
+function resetRearView(){
+  rearViewPointerId=null;rearViewKeyHeld=false;rearViewAmount=0;syncRearViewUI();
+}
+if(radarEl){
+  radarEl.addEventListener('pointerdown',function(e){
+    if(rearViewPointerId!==null)return;
+    if(phase!==1||state.mode!=='flying'||settingsOpen)return;
+    e.preventDefault();
+    rearViewPointerId=e.pointerId;
+    try{radarEl.setPointerCapture(e.pointerId);}catch(err){}
+    syncRearViewUI();
+  });
+  radarEl.addEventListener('pointermove',function(e){
+    if(e.pointerId===rearViewPointerId)e.preventDefault();
+  });
+  var rearRelease=function(e){
+    if(e.pointerId!==rearViewPointerId)return;
+    rearViewPointerId=null;syncRearViewUI();
+  };
+  radarEl.addEventListener('pointerup',rearRelease);
+  radarEl.addEventListener('pointercancel',rearRelease);
+  radarEl.addEventListener('lostpointercapture',rearRelease);
+}
+window.addEventListener('blur',clearRearViewInput);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)clearRearViewInput();
+});
 var hintTimer=null;
 function showHintBriefly(){
   var h=$('hint');if(!h)return;
@@ -3129,7 +3384,7 @@ var qualityMode='auto';
 function syncSettings(){
   var sheet=$('settingsSheet');if(!sheet)return;
   var phaseBtns=sheet.querySelectorAll('button[data-settings-phase]');
-  var phaseSmall=['','Ondas que atiram de volta','Bomba no alvo e subida a 10G','Pouse, abasteça e decole'];
+  var phaseSmall=['','Mar e aeroporto na ilha, ondas que atiram de volta','Bomba no alvo e subida a 10G','Pouse, abasteça e decole'];
   for(var i=0;i<phaseBtns.length;i++){
     var btnPhase=Number(phaseBtns[i].getAttribute('data-settings-phase'));
     var isPhase=!campaign.active&&btnPhase===phase;
@@ -3194,6 +3449,7 @@ function syncSettings(){
 }
 function openSettings(){
   if(settingsOpen)return;
+  resetRearView();
   settingsOpen=true;
   settingsReturnMode=state.mode;
   if(state.mode==='flying'||state.mode==='crashing'||state.mode==='falling')state.mode='paused';
@@ -3241,6 +3497,7 @@ function chooseControlMode(next){
 }
 function goHome(){
   campaign.active=false;campaign.stage=0;campaign.pending=0;
+  worldUnified=true;airportFreeCycle=false;setAirportOffsetForWorld();
   campaign.failed=false;campaign.completed=false;
   settingsOpen=false;
   document.body.classList.remove('settings-open');
@@ -3249,22 +3506,20 @@ function goHome(){
   var checklist=$('checklist');if(checklist)checklist.classList.remove('open');
   phase=1;
   document.body.classList.remove('phase2');document.body.classList.remove('phase3');
-  canyonGroup.visible=false;airportGroup.visible=false;
-  layoutCloudsForPhase();applyLayers();
-  ocean.visible=true;
-  islands.forEach(function(isl){isl.visible=true;});
+  layoutCloudsForPhase();applyLayers();snapFog();
   state.wave=1;state.waveKills=0;state.waveGoal=10;state.integrity=100;state.shotDown=false;
   enemyBullets.forEach(function(b){b.life=0;b.mesh.visible=false;});
   flarePuffs.forEach(function(fp){fp.life=0;fp.sprite.visible=false;});
   missiles.forEach(function(m){m.life=0;m.target=null;m.hostile=false;m.decoyPos=null;m.group.visible=false;});
   syncHull();syncFlare();
   resetMission();resetAirport();resetEnemies();
-  enemies.forEach(function(en){en.group.visible=en.alive;});
+  enemies.forEach(function(en){en.alive=false;en.group.visible=false;});
   state.mode='menu';state.crashed=false;crash=null;clearCrashFx();plane.visible=true;
-  state.pos.set(0,62,0);state.yaw=0.35;state.pitch=0;state.roll=0;
+  state.pos.copy(WORLD.menu);state.yaw=0.35;state.pitch=0;state.roll=0;
   state.speed=40;state.targetSpeed=42;
   state.quat.setFromEuler(new THREE.Euler(0,0.35,0,'YXZ'));
   snapCamera=true;
+  updateWorldVisibility();
   setPlayingUI(false);
   $('startSheet').classList.remove('hidden');
   updateMissionRecord();updateCombatRecordUI();
@@ -3337,6 +3592,7 @@ if('serviceWorker' in navigator&&
 
 function startFlight(ph,opts){
   unlockAudio(); /* o toque que começa o voo também libera o som */
+  resetRearView();
   if(!opts||!opts.keepCampaign){
     campaign.active=false;campaign.stage=0;campaign.pending=0;
     campaign.failed=false;campaign.completed=false;
@@ -3348,15 +3604,13 @@ function startFlight(ph,opts){
   state.enemyShots=0;state.enemyHits=0;state.hitsTaken=0;state.shotDown=false;
   state.burstPauseT=0;state.fallVy=0;
   phase=(ph===2||ph===3)?ph:1;
+  /* Fase 1 vive no mapa único, com aeroporto na ilha e canyon ao longe;
+     fases 2 e 3 separadas são treino, cada cenário no seu lugar */
+  worldUnified=phase===1;airportFreeCycle=false;setAirportOffsetForWorld();
   document.body.classList.toggle('phase2',phase===2);
   document.body.classList.toggle('phase3',phase===3);
-  canyonGroup.visible=phase===2;
-  airportGroup.visible=phase===3;
   layoutCloudsForPhase();
-  applyLayers();
-  ocean.visible=phase===1;
-  islands.forEach(function(isl){isl.visible=phase===1;});
-  enemies.forEach(function(en){en.group.visible=phase===1&&en.alive;});
+  applyLayers();snapFog();
   resetMission();
   resetAirport();
   settingsOpen=false;
@@ -3368,19 +3622,13 @@ function startFlight(ph,opts){
     state.yaw=canyonHeadingYaw(CANYON.startS);state.pitch=0;state.roll=0;
   }else if(phase===3){
     /* aproximação ao entardecer, um pouco fora do eixo para alinhar na pista */
-    state.pos.set(28,92,900);
+    state.pos.copy(airportWorldPos(28,92,900));
     state.yaw=0.035;state.pitch=-0.105;state.roll=0;
     airport.prevY=state.pos.y;
   }else{
-    state.pos.set(0,62,0);state.yaw=0.35;state.pitch=0;state.roll=0;
+    state.pos.copy(WORLD.seaStart);state.yaw=0.35;state.pitch=0;state.roll=0;
   }
-  /* nenhuma ilha alta em cima do ponto de partida, senão já nasce batendo */
-  islands.forEach(function(isl){
-    var dx=isl.position.x,dz=isl.position.z,lim=isl.userData.R+90;
-    if(dx*dx+dz*dz<lim*lim){isl.position.x+=700;isl.position.z-=700;}
-  });
-  state.quat.setFromEuler(new THREE.Euler(phase===3?state.pitch:0,
-    phase===1?0.35:state.yaw,0,'YXZ'));
+  state.quat.setFromEuler(new THREE.Euler(phase===3?state.pitch:0,state.yaw,0,'YXZ'));
   if(phase===2){state.speed=64;state.targetSpeed=64;}
   else if(phase===3){state.speed=48;state.targetSpeed=46;}
   else{state.speed=42;state.targetSpeed=42;}
@@ -3401,20 +3649,8 @@ function startFlight(ph,opts){
   var cw=$('combatWarn');if(cw)cw.style.display='none';
   var df=$('damageFlash');if(df)df.style.opacity='0';
   smokePuffs.forEach(function(p){p.life=0;p.sprite.visible=false;});
-  $('missileCount').textContent=phase===2?'1':(phase===3?'28%':String(state.missileAmmo));
-  $('killsLab').textContent=phase===2?'ritmo':(phase===3?'etapa':'onda 1');
-  $('missilesLab').textContent=phase===2?'bomba':(phase===3?'combust.':'mísseis');
-  $('gLab').textContent=phase===3?'trem':'força G';
-  $('gCount').textContent=phase===3?'↑':'1,0';
-  $('btnMissile').textContent=phase===2?'Bomba':'Míssil';
-  $('btnMissile').classList.remove('ready');
-  $('btnFire').textContent=phase===2?'Bomba':(phase===3?'Trem':'Tiro');
-  $('btnFire').setAttribute('aria-label',phase===3?'Baixar ou recolher o trem de pouso, tecla G':
-    (phase===2?'Soltar a bomba':'Atirar nos inimigos'));
-  $('btnRoll').textContent=phase===3?'Freio':'Giro';
-  $('btnRoll').setAttribute('aria-label',phase===3?'Freio no chão, segure para parar':'Fazer um giro completo com o avião');
-  $('btnMissile').setAttribute('aria-label',phase===2?'Soltar a bomba no alvo':'Lançar míssil no alvo travado');
-  $('hint').textContent=controlHint();
+  syncPhaseUI();
+  updateWorldVisibility();
   prepareTiltForFlight(); /* no modo inclinação: pede permissão no toque e calibra o centro ao decolar */
   $('againBtn').textContent='Voar de novo';
   $('freeBtn').textContent=phase===2?'Fase 1 · Mar':(phase===3?'Trocar de fase':'Continuar livre');
@@ -3424,7 +3660,7 @@ function startFlight(ph,opts){
   syncSettings();
   setPlayingUI(true);
   showHintBriefly();
-  $('killCount').textContent=phase===2?'0:00':(phase===3?'Pouso':'0/'+state.totalKills);
+  if(!campaign.active&&phase===1)showToast('Fase 1: batalha sobre o mar. O aeroporto fica na ilha a sudoeste, o canyon a leste',3.6);
   if(!campaign.active&&phase===2)showToast('Fase 2: baixo no canyon, meta 2:30 até a bomba no alvo');
   if(!campaign.active&&phase===3)showToast('Fase 3: alinhe na pista, baixe o trem (G) e pouse suave',3.4);
   if(phase===3&&!(campaign.active&&campaign.stage===1))
@@ -3455,9 +3691,162 @@ $('freeBtn').addEventListener('click',function(){
   $('endSheet').classList.add('hidden');resetEnemies();
 });
 
-/* ---------- missão completa: aeroporto -> canyon/base -> batalha -> pouso ----------
-   Reutiliza os três cenários já construídos, só mostrando e escondendo grupos
-   pelo startFlight. As fases separadas continuam existindo do mesmo jeito. */
+/* ---------- mapa único: trocar de região sem corte ----------
+   A posição, a velocidade e o rumo continuam os mesmos; só mudam as
+   regras da região (combate, canyon ou aeroporto), a neblina desliza
+   e o detalhe entra/sai por distância. Nada de teleporte no voo normal. */
+function syncPhaseUI(){
+  document.body.classList.toggle('phase2',phase===2);
+  document.body.classList.toggle('phase3',phase===3);
+  var combat=combatActive();
+  $('missileCount').textContent=phase===2?'1':(phase===3?Math.round(airport.fuel)+'%':
+    (combat?String(state.missileAmmo):'—'));
+  $('killsLab').textContent=phase===2?'ritmo':(phase===3?'etapa':
+    (campaign.active?(campaign.stage===1?'canyon':(campaign.stage===4?'aeroporto':'inimigos')):'onda '+state.wave));
+  $('missilesLab').textContent=phase===2?'bomba':(phase===3?'combust.':
+    (combat?'mísseis':'etapa '+(campaign.active?campaign.stage+'/4':'')));
+  $('gLab').textContent=phase===3?'trem':'força G';
+  $('gCount').textContent=phase===3?(airport.gear>0.85?'↓':(airport.gear<0.15?'↑':'…')):'1,0';
+  $('killCount').textContent=phase===2?'0:00':(phase===3?'Pouso':
+    (campaign.active&&campaign.stage!==3?'—':state.kills+'/'+state.totalKills));
+  $('btnMissile').textContent=phase===2?'Bomba':'Míssil';
+  $('btnMissile').classList.remove('ready');
+  $('btnMissile').style.display=(phase===1&&!combat)?'none':'';
+  $('btnFire').textContent=phase===2?'Bomba':((phase===3||!combat)?'Trem':'Tiro');
+  $('btnFire').style.display='';
+  $('btnFire').setAttribute('aria-label',(phase===3||!combat)?'Baixar ou recolher o trem de pouso, tecla G':
+    (phase===2?'Soltar a bomba':'Atirar nos inimigos'));
+  $('btnFlare').style.display=(phase===1&&!combat)?'none':'';
+  $('btnRoll').textContent=phase===3?'Freio':'Giro';
+  $('btnRoll').setAttribute('aria-label',phase===3?'Freio no chão, segure para parar':'Fazer um giro completo com o avião');
+  $('btnMissile').setAttribute('aria-label',phase===2?'Soltar a bomba no alvo':'Lançar míssil no alvo travado');
+  $('hint').textContent=controlHint();
+}
+function setRegionPhase(next){
+  phase=next;
+  layoutCloudsForPhase();
+  applyLayers(); /* neblina desliza no step, sem snap */
+  syncPhaseUI();
+  syncSettings();
+  updateWorldVisibility();
+}
+function clearCombatFx(){
+  enemyBullets.forEach(function(b){b.life=0;b.mesh.visible=false;});
+  bullets.forEach(function(b){b.life=0;b.mesh.visible=false;});
+  missiles.forEach(function(m){m.life=0;m.target=null;m.hostile=false;m.decoyPos=null;m.group.visible=false;});
+  flarePuffs.forEach(function(fp){fp.life=0;fp.sprite.visible=false;});
+  state.lockTarget=null;state.lockTimer=0;state.locked=false;
+  var cw=$('combatWarn');if(cw)cw.style.display='none';
+}
+function hideEnemies(){
+  enemies.forEach(function(en){en.alive=false;en.group.visible=false;en.lockT=0;en.burstLeft=0;});
+}
+function beginCanyonTransit(){
+  campaign.stats.checklist=airport.checklistScore;
+  campaign.stats.takeoff=airport.takeoff?airport.takeoff.score:0;
+  hideEnemies();clearCombatFx();
+  state.elapsed=0;
+  state.targetSpeed=Math.max(64,state.targetSpeed);
+  setRegionPhase(1);
+  showToast('Decolagem feita! Siga a seta até a entrada do canyon, a leste',3.8);
+  chime();showHintBriefly();
+}
+function beginCanyonStage(){
+  campaign.stage=2;
+  resetMission();
+  state.elapsed=0;
+  hideEnemies();clearCombatFx();
+  setRegionPhase(2);
+  showToast('Etapa 2 de 4: baixo no canyon, destrua a base e saia subindo forte',3.6);
+  chime();showHintBriefly();
+}
+function beginBattleStage(){
+  campaign.stats.canyonTime=state.elapsed;
+  campaign.stats.bombTime=mission.hitTime;
+  campaign.stats.gMax=mission.gMax;
+  campaign.stage=3;
+  state.kills=0;state.totalKills=5;state.elapsed=0;
+  state.integrity=100;syncHull();
+  state.missileAmmo=state.missileMax;state.flareAmmo=state.flareMax;syncFlare();
+  clearCombatFx();
+  setRegionPhase(1);
+  resetEnemies();
+  showToast('Base destruída! Etapa 3 de 4: os inimigos esperam sobre o mar, derrube 5',3.8);
+  chime();showHintBriefly();
+}
+function beginReturnStage(retry){
+  if(!retry){
+    campaign.stats.kills=state.kills;
+    state.elapsed=0;
+  }
+  campaign.stage=4;
+  hideEnemies();clearCombatFx();
+  setRegionPhase(1);
+  showToast('Etapa 4 de 4: siga a seta de volta ao aeroporto e pouse suave',3.8);
+  towerSay('Torre: retorno autorizado. Pista livre para o pouso.','return');
+  chime();showHintBriefly();
+}
+function beginAirportApproach(){
+  var gear=airport.gear,gearTarget=airport.gearTarget;
+  resetAirport();
+  airport.gear=gear;airport.gearTarget=gearTarget;
+  airport.stage='approach';airport.fuel=28;
+  hideEnemies();clearCombatFx();
+  setRegionPhase(3);
+  if(campaign.active&&campaign.stage===4){
+    showToast('Aeroporto à frente: baixe o trem, alinhe na pista e pouse',3.6);
+  }else{
+    airportFreeCycle=true;
+    showToast('Aeroporto da ilha: pouse, abasteça, repare e decole de volta ao mar',3.6);
+  }
+  towerSay('Torre: aproximação autorizada. Baixe o trem e pouse suave.','approach');
+  showHintBriefly();
+}
+function returnToSea(){
+  airportFreeCycle=false;
+  state.elapsed=0;
+  clearCombatFx();
+  setRegionPhase(1);
+  resetEnemies();
+  showToast('De volta ao mar: a batalha continua de onde parou',3.4);
+  showHintBriefly();
+}
+/* portas de região: entrar baixo na boca do canyon, chegar perto e devagar
+   do aeroporto, sair do aeroporto de volta ao mar. Tudo voando, sem corte. */
+function updateUnifiedGates(){
+  if(!worldUnified||state.mode!=='flying'||settingsOpen)return;
+  if(campaign.active&&campaign.stage===1&&phase===1){
+    var s=-state.pos.z,d=state.pos.x-canyonCenterX(s);
+    var f=forwardVec();
+    if(s>-420&&s<280&&Math.abs(d)<280&&state.pos.y<112&&f.z<-0.35)
+      beginCanyonStage();
+    return;
+  }
+  if(phase===1&&(campaign.active?campaign.stage===4:true)){
+    var loc=airportLocalPos(state.pos);
+    var dx=loc.x,dz=loc.z+150;
+    if(dx*dx+dz*dz<1250*1250&&state.pos.y<185&&state.speed<72)
+      beginAirportApproach();
+    return;
+  }
+  if(phase===3&&airportFreeCycle&&(airport.stage==='climb'||airport.stage==='approach')){
+    var loc2=airportLocalPos(state.pos);
+    var ddx=loc2.x,ddz=loc2.z+120;
+    if((airport.stage==='climb'&&state.pos.y>95)||ddx*ddx+ddz*ddz>1900*1900)
+      returnToSea();
+    return;
+  }
+  if(phase===3&&campaign.active&&campaign.stage===4&&airport.stage==='approach'){
+    var loc3=airportLocalPos(state.pos);
+    var ddx3=loc3.x,ddz3=loc3.z+120;
+    if(ddx3*ddx3+ddz3*ddz3>2300*2300)beginReturnStage(true);
+  }
+}
+
+/* ---------- missão completa no mapa único ----------
+   Decola do aeroporto da ilha, voa até o canyon, destrói a base, batalha
+   sobre o mar e pousa no mesmo aeroporto, tudo num voo contínuo sem corte.
+   Continuar de uma etapa depois de falhar recoloca o avião no começo dela. */
 function updateMissionRecord(){
   var el=$('missionRecord');if(!el)return;
   if(campaign.record&&(campaign.record.bestTime||campaign.record.bestScore)){
@@ -3470,39 +3859,81 @@ function updateMissionRecord(){
   }
 }
 function setupCampaignStage(stage){
+  unlockAudio();
+  resetRearView();
+  worldUnified=true;airportFreeCycle=false;setAirportOffsetForWorld();
   campaign.active=true;campaign.stage=stage;campaign.pending=0;
   campaign.failed=false;campaign.completed=false;campaign.gearWarnT=0;
-  var ph=[0,3,2,1,3][stage];
-  startFlight(ph,{keepCampaign:true});
-  campaign.active=true;campaign.stage=stage;
+  state.integrity=100;state.flareAmmo=state.flareMax;state.flareReloadT=0;
+  state.flareCooldown=0;state.damageSmokeT=0;state.hitFlashT=0;
+  state.combatWarnT=0;state.combatWarnText='';state.shotDown=false;
+  state.burstPauseT=0;state.fallVy=0;state.kills=0;state.elapsed=0;
+  state.freeFlight=false;state.barrelT=-1;state.crashed=false;
+  state.missileAmmo=state.missileMax;state.missileCooldown=0;state.missileReloadT=0;
+  crash=null;clearCrashFx();plane.visible=true;
+  resetMission();resetAirport();clearCombatFx();
+  smokePuffs.forEach(function(p){p.life=0;p.sprite.visible=false;});
+  trails.forEach(function(t){t.history.length=0;});
+  settingsOpen=false;
+  document.body.classList.remove('settings-open');
+  $('settingsSheet').classList.add('hidden');
+  $('startSheet').classList.add('hidden');
+  $('endSheet').classList.add('hidden');
+  $('checklist').classList.remove('open');
+  if(fuelHose)fuelHose.visible=false;
+  state.mode='flying';
   if(stage===1){
-    /* parado na pista, trem baixado, checklist curto reutilizando o da Fase 3 */
+    phase=3;
     airport.stage='service';airport.serviceT=0;airport.onGround=true;
     airport.heading=0;airport.pitchGround=0;airport.gear=1;airport.gearTarget=1;
     airport.fuel=86;airport.fuelPrompted=false;
-    state.pos.set(0,gearContactY(),235);
-    state.speed=0;state.targetSpeed=0;
-    state.quat.setFromEuler(new THREE.Euler(0,0,0,'YXZ'));
-    syncAngles();snapCamera=true;
+    state.pos.copy(airportWorldPos(0,gearContactY(),235));
+    state.yaw=0;state.pitch=0;state.roll=0;state.speed=0;state.targetSpeed=0;
     if(fuelTruck){fuelTruck.position.set(96,0,-178);fuelTruck.rotation.y=0.5;}
-    if(fuelHose)fuelHose.visible=false;
     $('checklist').classList.add('open');
     syncChecklistUI();
+  }else if(stage===2){
+    phase=2;
+    state.pos.set(canyonCenterX(CANYON.startS),44,-CANYON.startS);
+    state.yaw=canyonHeadingYaw(CANYON.startS);state.pitch=0;state.roll=0;
+    state.speed=64;state.targetSpeed=64;
+  }else if(stage===3){
+    phase=1;state.totalKills=5;
+    state.pos.set(canyonCenterX(CANYON.winS),90,-CANYON.winS);
+    state.yaw=0;state.pitch=0;state.roll=0;state.speed=64;state.targetSpeed=64;
+  }else{
+    phase=3;
+    airport.stage='approach';
+    state.pos.copy(airportWorldPos(28,92,900));
+    state.yaw=0.035;state.pitch=-0.105;state.roll=0;
+    state.speed=48;state.targetSpeed=46;
+    airport.prevY=state.pos.y;
+  }
+  state.quat.setFromEuler(new THREE.Euler(stage===4?state.pitch:0,state.yaw,0,'YXZ'));
+  syncAngles();snapCamera=true;
+  mission.prevF.copy(forwardVec());
+  layoutCloudsForPhase();applyLayers();snapFog();
+  syncHull();syncFlare();syncPhaseUI();
+  if(stage===3)resetEnemies();else hideEnemies();
+  updateWorldVisibility();
+  if(stage===1){
     $('hint').textContent='Etapa 1 de 4 · Faça o checklist ou pule · depois acelere e decole · ⚙ Configurações pausa';
-    showToast('Missão completa, etapa 1 de 4: checklist e decolagem do aeroporto',3.6);
+    showToast('Missão completa, etapa 1 de 4: checklist e decolagem do aeroporto da ilha',3.6);
   }else if(stage===2){
     $('hint').textContent='Etapa 2 de 4 · '+controlHint();
     showToast('Etapa 2 de 4: baixo no canyon, destrua a base e saia subindo forte',3.6);
   }else if(stage===3){
-    state.totalKills=5;state.kills=0;
-    $('killCount').textContent='0/5';
-    $('killsLab').textContent='inimigos';
     $('hint').textContent='Etapa 3 de 4 · Derrube 5 inimigos, eles atiram de volta · chamas (F) contra míssil · '+controlHint();
     showToast('Etapa 3 de 4: batalha sobre o mar, derrube 5 inimigos. Eles atiram de volta!',3.6);
-  }else if(stage===4){
+  }else{
     $('hint').textContent='Etapa 4 de 4 · Volte ao aeroporto, baixe o trem e pouse · '+controlHint();
     showToast('Etapa 4 de 4: volta ao aeroporto. Alinhe na pista e pouse suave',3.6);
   }
+  prepareTiltForFlight();
+  $('againBtn').textContent='Voar de novo';
+  $('freeBtn').textContent='Continuar livre';
+  $('homeBtn').classList.add('hidden');
+  setPlayingUI(true);
   showHintBriefly();
   syncSettings();
 }
@@ -3512,24 +3943,14 @@ function startFullMission(){
   setupCampaignStage(1);
 }
 function queueCampaignStage(next){
+  /* só o encerramento espera o fim do quadro; o resto é transição voando */
   if(!campaign.active||campaign.pending)return;
-  if(campaign.stage===1){
-    campaign.stats.checklist=airport.checklistScore;
-    campaign.stats.takeoff=airport.takeoff?airport.takeoff.score:0;
-  }else if(campaign.stage===2){
-    campaign.stats.canyonTime=state.elapsed;
-    campaign.stats.bombTime=mission.hitTime;
-    campaign.stats.gMax=mission.gMax;
-  }else if(campaign.stage===3){
-    campaign.stats.kills=state.kills;
-  }
   campaign.pending=next;
 }
 function processCampaignPending(){
   if(settingsOpen||!campaign.active||!campaign.pending)return;
   var next=campaign.pending;campaign.pending=0;
   if(next==='finish')finishFullMission();
-  else setupCampaignStage(next);
 }
 function campaignFail(titulo,texto){
   if(!campaign.active)return false;
@@ -3628,6 +4049,12 @@ var analogState={roll:0,pitch:0};
 var tiltState={roll:0,pitch:0};
 function controlHint(){
   var suffix=' · ⚙ Configurações pausa e troca fase, controle e gráfico';
+  if(campaign.active&&campaign.stage===1&&phase===1)
+    return 'Siga a seta até a entrada do canyon · desça baixo na entrada · segure o radar p/ olhar p/ trás'+suffix;
+  if(campaign.active&&campaign.stage===4&&phase===1)
+    return 'Siga a seta de volta ao aeroporto · baixe o trem com G perto da pista · pouse suave'+suffix;
+  if(airportFreeCycle&&phase===3)
+    return 'Pouse, abasteça e repare no aeroporto da ilha · decole para voltar à batalha'+suffix;
   if(phase===3){
     if(controlMode==='tilt')return 'Incline para alinhar na pista · baixe o trem no botão Trem · pouse suave e freie'+suffix;
     if(controlMode==='analog')return 'Esquerdo alinha · direito controla a descida · baixe o trem no botão Trem · pouse suave'+suffix;
@@ -3635,13 +4062,13 @@ function controlHint(){
   }
   if(controlMode==='tilt')return phase===2?
     'Incline o celular nas curvas · puxe a parte de cima para subir · baixo no canyon · bomba no marcador verde'+suffix:
-    'Incline + puxe para curvar · fique atrás dele para atirar · botão Chamas contra míssil'+suffix;
+    'Incline + puxe para curvar · fique atrás dele para atirar · Chamas contra míssil · segure o radar p/ olhar p/ trás · aeroporto na ilha a sudoeste'+suffix;
   if(controlMode==='analog')return phase===2?
     'Esquerdo gira · direito puxe ↓ nas curvas · baixo no canyon · bomba no marcador verde'+suffix:
-    'Esquerdo gira · direito puxe ↓ para subir · fique atrás dele para atirar · botão Chamas contra míssil'+suffix;
+    'Esquerdo gira · direito puxe ↓ para subir · fique atrás dele para atirar · Chamas contra míssil · segure o radar p/ olhar p/ trás · aeroporto na ilha a sudoeste'+suffix;
   return phase===2?
     'Baixo no canyon · incline + puxe (S) nas curvas · suba a montanha, mergulhe e solte a bomba (M)':
-    '◀ ▶ gira · incline + puxe (S) para curvar · Espaço tiro · M míssil · F chamas contra míssil'+suffix;
+    '◀ ▶ gira · incline + puxe (S) para curvar · Espaço tiro · M míssil · F chamas · segure C p/ olhar p/ trás · aeroporto na ilha a sudoeste'+suffix;
 }
 function applyControlMode(){
   /* o modo inclinação reaproveita o desenho dos analógicos (botões nos cantos,
@@ -4022,7 +4449,7 @@ holdButton('btnUp','up');holdButton('btnDown','down');
 holdButton('btnFire','fire');
 $('btnFire').addEventListener('pointerdown',function(){
   if(phase===2)dropBomb();
-  else if(phase===3)toggleGear();
+  else if(phase===3||(phase===1&&!combatActive()))toggleGear();
 });
 holdButton('btnRudderLeft','rudderLeft');holdButton('btnRudderRight','rudderRight');
 holdButton('btnRoll','brake'); /* na fase 3 o botão Giro vira Freio segurado */
@@ -4047,15 +4474,21 @@ window.addEventListener('keydown',function(e){
     else if(state.mode==='flying'&&phase===2&&!e.repeat)dropBomb();
     /* na fase 3, Espaço segurado é freio no chão (lido no passo do jogo) */
   }
-  if(e.key.toLowerCase()==='g'&&state.mode==='flying'&&phase===3&&!e.repeat)toggleGear();
+  if(e.key.toLowerCase()==='g'&&state.mode==='flying'&&(phase===3||worldUnified)&&!e.repeat)toggleGear();
   if((e.key.toLowerCase()==='b'||e.key.toLowerCase()==='r')&&state.mode==='flying'&&phase!==3&&!e.repeat)startBarrel();
-  if(e.key.toLowerCase()==='f'&&state.mode==='flying'&&phase===1&&!e.repeat)deployFlares();
+  if(e.key.toLowerCase()==='f'&&state.mode==='flying'&&combatActive()&&!e.repeat)deployFlares();
+  if(e.key.toLowerCase()==='c'&&state.mode==='flying'&&phase===1&&!settingsOpen){
+    rearViewKeyHeld=true;syncRearViewUI();
+  }
   if(e.key.toLowerCase()==='m'&&state.mode==='flying'&&!e.repeat){
     if(phase===2)dropBomb();else if(phase===1)tryLaunchMissile();
   }
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>=0)e.preventDefault();
 });
-window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+window.addEventListener('keyup',function(e){
+  keys[e.key.toLowerCase()]=false;
+  if(e.key.toLowerCase()==='c'){rearViewKeyHeld=false;syncRearViewUI();}
+});
 
 /* arrastar na tela pilota */
 var dragStart=null;
@@ -4352,7 +4785,7 @@ function launchEnemyMissile(en){
   combatWarn('Míssil vindo! Solte as chamas (F) e vire forte!',2.2);
 }
 function deployFlares(){
-  if(state.mode!=='flying'||phase!==1)return;
+  if(state.mode!=='flying'||!combatActive())return;
   if(state.flareCooldown>0)return;
   if(state.flareAmmo<=0){
     showToast('Sem chamas — recarregando');
@@ -4415,7 +4848,7 @@ function deployFlares(){
   }
 }
 function damagePlayer(amount,source){
-  if(state.mode!=='flying'||phase!==1||state.integrity<=0)return;
+  if(state.mode!=='flying'||!combatActive()||state.integrity<=0)return;
   state.integrity=Math.max(0,state.integrity-amount);
   state.hitsTaken++;
   state.hitFlashT=1;
@@ -4495,7 +4928,7 @@ function updateEnemies(dt){
         en.group.userData.muzzle.material.opacity=0;
     }
     if(!en.alive){
-      if(en.index<activeEnemySlots()&&(state.mode==='flying'||state.mode==='menu')){
+      if(combatActive()&&en.index<activeEnemySlots()&&state.mode==='flying'){
         en.respawn-=dt;
         if(en.respawn<=0)placeEnemy(en,false);
       }
@@ -4515,7 +4948,7 @@ function updateEnemies(dt){
     var toPlayerN=dist>1?toPlayer.clone().normalize():ef.clone();
     var toEnemyN=toPlayerN.clone().negate();
     var angleToPlayer=ef.angleTo(toPlayerN);
-    var flyingCombat=state.mode==='flying'&&phase===1&&!campaign.pending;
+    var flyingCombat=state.mode==='flying'&&combatActive()&&!campaign.pending;
     /* você está atrás dele, apontando para ele: ele foge, não rodeia de volta.
        Era esse o problema relatado: os dois rodeando colados, sem perseguição. */
     var playerBehind=ef.dot(toPlayerN)<-0.38&&pf.dot(toEnemyN)>0.5&&dist<360;
@@ -4867,7 +5300,7 @@ function updateDamageFx(dt){
   var warnEl=$('combatWarn');
   if(warnEl){
     var hm=hostileMissile();
-    if(hm&&phase===1&&state.mode==='flying'&&!hm.decoyPos){
+    if(hm&&combatActive()&&state.mode==='flying'&&!hm.decoyPos){
       var dx=hm.group.position.x-state.pos.x,dz=hm.group.position.z-state.pos.z;
       var dist=Math.round(Math.sqrt(dx*dx+dz*dz));
       var diff=angleWrap(Math.atan2(-dx,-dz)-state.yaw);
@@ -4900,7 +5333,7 @@ function updateRadar(){
   enemies.forEach(function(en,i){
     var dot=$('radarE'+i);
     if(!dot)return;
-    if(en.alive&&phase===1){
+    if(en.alive&&combatActive()){
       dot.className='radarDot'+(en.role==='ace'?' ace':'');
       place(dot,en.group.position);
     }else dot.style.display='none';
@@ -4908,12 +5341,13 @@ function updateRadar(){
   var hm=hostileMissile();
   var md=$('radarMissile');
   if(md){
-    if(hm&&phase===1)place(md,hm.group.position);
+    if(hm&&combatActive())place(md,hm.group.position);
     else md.style.display='none';
   }
 }
 
 function fireBullet(){
+  if(!combatActive())return;
   fireSide=-fireSide;
   var b=bullets[bulletIdx++%bullets.length];
   var dir=forwardVec();
@@ -4954,9 +5388,7 @@ function killEnemy(en){
     $('killCount').textContent=state.kills+'/5';
     $('killsLab').textContent='inimigos';
     if(state.kills>=5){
-      showToast('Batalha vencida! Voltando ao aeroporto para pousar',3.4);
-      chime();
-      queueCampaignStage(4);
+      beginReturnStage(false);
     }else{
       showToast('Inimigo derrubado: '+state.kills+' de 5',1.8);
     }
@@ -4983,8 +5415,10 @@ function killEnemy(en){
 /* ---------- queda na água e batida na terra ---------- */
 /* altura do terreno em (x,z): 0 no mar, cone da ilha + faixa de areia */
 function terrainHeightAt(x,z){
-  if(phase===3)return 0; /* aeroporto plano; prédios têm colisão própria */
-  if(phase===2)return canyonHeightAt(x,z);
+  if(!worldUnified){
+    if(phase===3)return 0; /* aeroporto plano; prédios têm colisão própria */
+    if(phase===2)return canyonHeightAt(x,z);
+  }
   var best=0;
   for(var i=0;i<islands.length;i++){
     var isl=islands[i],R=isl.userData.R,H=isl.userData.H;
@@ -4994,6 +5428,19 @@ function terrainHeightAt(x,z){
     if(d<R){
       var h=(H-4)-H*(d/R); /* topo H-4 no centro, base -4 na borda do cone */
       if(h>best)best=h;
+    }
+  }
+  if(worldUnified){
+    /* ilha do aeroporto: terra plana dentro do raio, mar fora */
+    var al=airportLocalPos({x:x,z:z});
+    var adx=al.x,adz=al.z+120;
+    if(adx*adx+adz*adz<WORLD.islandR*WORLD.islandR)best=Math.max(best,0.6);
+    /* faixa do canyon: parede só perto da rota; deserto plano no resto
+       da faixa; fora dela, mar. Sem parede invisível longe do canyon. */
+    var cs=-z,cd=x-canyonCenterX(cs);
+    if(cs>-560&&cs<10800&&Math.abs(x)<1250){
+      var ch=Math.abs(cd)<=600?canyonHeightAt(x,z):0.6;
+      if(ch>best)best=ch;
     }
   }
   return best;
@@ -5082,6 +5529,8 @@ function finishCrash(){
       else if(mission.stage==='popup'||mission.stage==='dive'){cTitulo='Você bateu na montanha';cTexto='A montanha do fim do canyon não perdoa. Suba por cima dela antes de mergulhar no alvo.';}
       else{cTitulo='Você bateu na parede do canyon';cTexto='Curva fechada pede inclinar e puxar o manche junto, sem subir acima das paredes.';}
     }else if(state.shotDown){cTitulo='Você foi abatido';cTexto='O fogo inimigo zerou a integridade do avião na batalha. Desvie das rajadas e solte as chamas com F, virando forte, quando o míssil vier.';}
+    else if(campaign.stage===1){cTitulo=type==='water'?'Você caiu no mar':'Você bateu na terra';cTexto='O voo até a entrada do canyon terminou antes da hora. Siga a seta, mantenha altura sobre o mar e desça só na entrada.';}
+    else if(campaign.stage===4){cTitulo=type==='water'?'Você caiu no mar':'Você bateu na terra';cTexto='A volta ao aeroporto terminou antes do pouso. Siga a seta, baixe o trem perto da pista e aproxime devagar.';}
     else if(type==='water'&&gentle){cTitulo='Pouso no mar';cTexto='Na batalha, o avião desceu até a água e afundou devagar.';}
     else if(type==='water'){cTitulo='Você caiu no mar';cTexto='O impacto na água foi forte demais durante a batalha.';}
     else if(gentle){cTitulo='Pouso na ilha';cTexto='O avião deslizou na ilha e parou durante a batalha.';}
@@ -5175,6 +5624,19 @@ function updateCrash(dt){
 /* checa batida depois de mover: água no nível 0, terra na altura da ilha */
 function checkCrash(){
   if(state.mode!=='flying'||phase===3)return; /* fase 3 tem contato próprio com a pista */
+  if(worldUnified){
+    /* prédio do aeroporto também derruba quem passa baixo no mapa */
+    var bl=airportLocalPos(state.pos);
+    var bld=airportBuildingAt(bl.x,bl.z,state.pos.y);
+    if(bld&&state.pos.y<bld.h+1.4){
+      var bh=bld.h;
+      airport.crashTitle='Você bateu num prédio do aeroporto';
+      airport.crashText='Torre, terminal e hangares são sólidos. Passe por cima ou pouse na pista.';
+      state.pos.y=Math.max(state.pos.y,bh+0.6);
+      startCrash('land',bh,false);
+      return;
+    }
+  }
   var groundY=terrainHeightAt(state.pos.x,state.pos.z);
   var clearance=state.pos.y-groundY;
   if(clearance>1.45)return; /* voo baixo normal não dispara */
@@ -5182,7 +5644,7 @@ function checkCrash(){
   var f=forwardVec();
   var descent=f.y*state.speed-(1-Math.cos(state.roll))*3.5; /* negativo = descendo */
   var level=Math.abs(state.pitch)<0.38&&Math.abs(Math.sin(state.roll))<0.62;
-  if(phase===2){
+  if(phase===2&&groundY>0.05){
     /* no canyon, bater na parede, no chão ou na montanha é sempre forte */
     state.pos.y=groundY+1.35;
     startCrash('land',groundY,false);
@@ -5203,7 +5665,7 @@ function showToast(text,secs){
   state.toastT=secs||1.4;
 }
 function tryLaunchMissile(){
-  if(state.mode!=='flying')return;
+  if(state.mode!=='flying'||!combatActive())return;
   if(!state.locked||!state.lockTarget||!state.lockTarget.alive){
     showToast('Sem trava de mira — segure o inimigo na cruz');
     beep(220,0.12,0.07);
@@ -5276,7 +5738,7 @@ function updateLock(dt){
   var marker=$('lockMarker'),cross=$('crosshair');
   cross.className='hud'+(state.locked?' locked':(state.lockTarget?' locking':''));
   $('btnMissile').classList.toggle('ready',!!state.locked);
-  if(state.lockTarget&&state.lockTarget.alive&&state.mode==='flying'){
+  if(state.lockTarget&&state.lockTarget.alive&&state.mode==='flying'&&rearViewAmount<0.35){
     var p=state.lockTarget.group.position.clone().project(camera);
     if(p.z<1){
       marker.style.display='block';
@@ -5355,9 +5817,7 @@ function missionWin(){
   if(campaign.active&&campaign.stage===2){
     $('gloc').style.opacity='0';
     bombMarker.visible=false;
-    showToast('Base destruída e saída feita! Inimigos à frente sobre o mar',3.4);
-    chime();
-    queueCampaignStage(3);
+    beginBattleStage();
     return;
   }
   state.mode='done';
@@ -5564,14 +6024,14 @@ function updateGearVisual(dt){
       leg.hub.rotation.x=leg.wheel.rotation.x;
     }
   });
-  gearGroup.visible=phase===3&&airport.gear>0.02;
-  var lightOn=phase===3&&airport.gear>0.45&&
+  gearGroup.visible=(phase===3||worldUnified)&&airport.gear>0.02;
+  var lightOn=(phase===3||worldUnified)&&airport.gear>0.45&&
     (airport.stage==='approach'||airport.stage==='takeoff'||airport.stage==='climb'||airport.lightsTestT>0);
   landingLight.intensity=lightOn?520:0;
   landingCone.material.opacity=lightOn?0.085:0;
 }
 function toggleGear(){
-  if(phase!==3||state.mode!=='flying')return;
+  if((phase!==3&&!worldUnified)||state.mode!=='flying')return;
   if(airport.stage==='service'){
     showToast('Confira o trem no checklist, tocando no item Trem de pouso');
     return;
@@ -5610,9 +6070,10 @@ function airportCrash(titulo,texto,gentle){
 function touchdownAirport(){
   syncAngles();
   var vy=airport.vy,speed=state.speed;
-  var onRunway=Math.abs(state.pos.x)<=AIRPORT.runwayHalfW&&
-    state.pos.z<=AIRPORT.thresholdZ+12&&state.pos.z>=AIRPORT.endZ-12;
-  var paved=airportPaved(state.pos.x,state.pos.z);
+  var loc=airportLocalPos(state.pos);
+  var onRunway=Math.abs(loc.x)<=AIRPORT.runwayHalfW&&
+    loc.z<=AIRPORT.thresholdZ+12&&loc.z>=AIRPORT.endZ-12;
+  var paved=airportPaved(loc.x,loc.z);
   var belly=airport.gear<0.85;
   var hard=vy<-10.5||speed>66||Math.abs(Math.sin(state.roll))>0.72||
     state.pitch<-0.28||state.pitch>0.58;
@@ -5629,7 +6090,7 @@ function touchdownAirport(){
     return;
   }
   var score=100;
-  score-=onRunway?Math.min(34,Math.abs(state.pos.x)*1.05):26;
+  score-=onRunway?Math.min(34,Math.abs(loc.x)*1.05):26;
   score-=Math.max(0,(-vy-2))*5.2;
   score-=Math.abs(speed-46)*0.85;
   score-=Math.abs(Math.sin(state.roll))*18;
@@ -5639,7 +6100,7 @@ function touchdownAirport(){
   var quality=belly?'Pouso de barriga, com faíscas':
     (score>=88?'Toque suave, de piloto':(score>=70?'Bom pouso':(score>=48?'Pouso aceitável':'Pouso áspero')));
   airport.landing={score:score,quality:quality,touchSpeed:speed,descent:vy,
-    center:state.pos.x,gearDown:!belly,onRunway:onRunway};
+    center:loc.x,gearDown:!belly,onRunway:onRunway};
   airport.stage='rollout';airport.onGround=true;airport.stopT=0;
   airport.heading=state.yaw;airport.pitchGround=0;
   state.pos.y=gearContactY();
@@ -5652,7 +6113,8 @@ function touchdownAirport(){
     showToast('Pouso de barriga! Faíscas no asfalto. Freie até parar',3.2);
     crashSound();
   }else{
-    showToast(quality+'! Agora freie até parar para abastecer',3.2);
+    showToast(quality+'! '+(campaign.active&&campaign.stage===4?
+      'Freie até parar para encerrar a missão':'Agora freie até parar para abastecer'),3.2);
     towerSay('Torre: toque confirmado. Freie até parar.','touchdown');
   }
   $('hint').textContent='Freie com Ctrl, Espaço ou botão Freio · Q/E e o giro viram no chão';
@@ -5661,7 +6123,8 @@ function touchdownAirport(){
 function checkAirportContact(dt){
   if(phase!==3||state.mode!=='flying'||airport.onGround)return;
   if(airport.stage!=='approach'&&airport.stage!=='climb')return;
-  var building=airportBuildingAt(state.pos.x,state.pos.z,state.pos.y);
+  var loc=airportLocalPos(state.pos);
+  var building=airportBuildingAt(loc.x,loc.z,state.pos.y);
   if(building){
     airportCrash('Você bateu num prédio do aeroporto',
       'A aproximação passou baixa demais sobre os prédios. Venha alinhado com a pista, '+
@@ -5669,6 +6132,16 @@ function checkAirportContact(dt){
     return;
   }
   if(airport.stage!=='approach')return;
+  if(worldUnified){
+    var idx=loc.x,idz=loc.z+120;
+    if(idx*idx+idz*idz>WORLD.islandR*WORLD.islandR&&state.pos.y<=2.2){
+      /* desceu até o mar fora da ilha: é pouso na água, não na pista */
+      airport.stage='done';
+      state.pos.y=Math.max(state.pos.y,0.9);
+      startCrash('water',0,state.speed<50);
+      return;
+    }
+  }
   var contactY=gearContactY();
   if(state.pos.y<=contactY&&airport.vy<2.5){
     state.pos.y=contactY;
@@ -5700,6 +6173,10 @@ function checklistDoneCount(){
 }
 function startService(){
   airport.stage='service';airport.serviceT=0;airport.fuelPrompted=false;
+  if(airportFreeCycle&&state.integrity<100){
+    state.integrity=100;syncHull();
+    showToast('Reparo completo no aeroporto: integridade 100%',3.2);
+  }
   state.speed=0;state.targetSpeed=0;
   if(fuelTruck){fuelTruck.position.set(96,0,-178);fuelTruck.rotation.y=0.5;}
   if(fuelHose)fuelHose.visible=false;
@@ -5814,14 +6291,15 @@ function liftoffAirport(){
   state.quat.setFromEuler(new THREE.Euler(Math.max(0.10,airport.pitchGround),airport.heading,0,'YXZ'));
   state.targetSpeed=Math.max(60,state.targetSpeed);
   var rotateSpeed=state.speed;
-  var score=100-Math.abs(rotateSpeed-48)*2.2-Math.abs(state.pos.x)*0.9;
+  var score=100-Math.abs(rotateSpeed-48)*2.2-Math.abs(airportLocalPos(state.pos).x)*0.9;
   airport.takeoff={score:Math.max(20,Math.min(100,Math.round(score))),rotateSpeed:rotateSpeed,gearUp:false};
   showToast(campaign.active&&campaign.stage===1?
     'Decolou! Recolha o trem com G ou botão Trem e suba a 90 m':
     'Decolou! Recolha o trem com G ou botão Trem e suba',3.2);
   $('hint').textContent=campaign.active&&campaign.stage===1?
-    'Suba a 90 m com o trem recolhido para entrar no canyon':
-    'Suba reto até passar bem alto · G recolhe o trem';
+    'Suba a 90 m com o trem recolhido e siga a seta até o canyon':
+    (airportFreeCycle?'Suba e volte ao mar para continuar a batalha':
+    'Suba reto até passar bem alto · G recolhe o trem');
   showHintBriefly();
   towerSay('Torre: decolagem confirmada. Recolha o trem.','liftoff');
 }
@@ -5835,7 +6313,7 @@ function updateGround(dt,sx,sy,rudder){
   }else if(state.speed>throttle){
     var decel=braking?8.5:3.0;
     if(airport.gear<0.85)decel+=4.5; /* barriga raspando freia forte */
-    if(!airportPaved(state.pos.x,state.pos.z))decel+=2.2;
+    if(!airportPaved(airportLocalPos(state.pos).x,airportLocalPos(state.pos).z))decel+=2.2;
     state.speed=Math.max(throttle,state.speed-decel*dt);
   }
   if(throttle===0&&state.speed>0)
@@ -5878,7 +6356,8 @@ function updateGround(dt,sx,sy,rudder){
     }
   }
 
-  var building=airportBuildingAt(state.pos.x,state.pos.z,state.pos.y);
+  var gloc=airportLocalPos(state.pos);
+  var building=airportBuildingAt(gloc.x,gloc.z,state.pos.y);
   if(building&&airport.stage!=='service'){
     if(state.speed>7){
       airportCrash('Você bateu num prédio do aeroporto',
@@ -5887,13 +6366,13 @@ function updateGround(dt,sx,sy,rudder){
     return;
   }
   if(airport.stage==='rollout'){
-    if(!airportPaved(state.pos.x,state.pos.z)&&state.speed>27){
+    if(!airportPaved(gloc.x,gloc.z)&&state.speed>27){
       airportCrash('Você saiu da pista',
         'Na rolagem o avião saiu do asfalto em velocidade e deslizou pela grama. '+
         'Freie cedo e corrija o centro com Q/E, sem virar de uma vez.',true);
       return;
     }
-    if((state.pos.z<AIRPORT.endZ-16||state.pos.z>AIRPORT.thresholdZ+46)&&state.speed>18){
+    if((gloc.z<AIRPORT.endZ-16||gloc.z>AIRPORT.thresholdZ+46)&&state.speed>18){
       airportCrash('Passou do fim da pista',
         'Faltou freio na rolagem e a pista acabou. Toque mais cedo, no começo da pista, e freie logo depois do toque.',true);
       return;
@@ -5908,7 +6387,7 @@ function updateGround(dt,sx,sy,rudder){
   }
   if(airport.stage==='takeoff'){
     if(state.speed>=47&&airport.pitchGround>=0.085){liftoffAirport();return;}
-    if(state.pos.z<AIRPORT.endZ+24&&state.speed>20){
+    if(gloc.z<AIRPORT.endZ+24&&state.speed>20){
       airportCrash('A pista acabou antes de decolar',
         'O avião chegou ao fim da pista ainda no chão. Acelere o motor até o fim e '+
         'puxe o manche a uns 165 km/h, sem esperar demais.',false);
@@ -5931,7 +6410,7 @@ function updateAirport(dt){
   if(windsock)windsock.rotation.y=Math.sin(elapsedT*0.7)*0.35;
   /* PAPI: mais branco = alto, mais vermelho = baixo, dois e dois = na rampa */
   if(airport.stage==='approach'&&papiLights.length===4){
-    var desired=Math.max(2,(state.pos.z-AIRPORT.touchZ)*0.085+2);
+    var desired=Math.max(2,(airportLocalPos(state.pos).z-AIRPORT.touchZ)*0.085+2);
     var diff=state.pos.y-desired;
     var whites=diff>16?4:(diff>5?3:(diff>-5?2:(diff>-14?1:0)));
     papiLights.forEach(function(light,i){
@@ -5943,7 +6422,8 @@ function updateAirport(dt){
     /* caminhão sai do pátio e encosta do lado direito do avião */
     var right=new THREE.Vector3(Math.cos(airport.heading),0,-Math.sin(airport.heading));
     var fwd=new THREE.Vector3(-Math.sin(airport.heading),0,-Math.cos(airport.heading));
-    var target=state.pos.clone().addScaledVector(right,11.5).addScaledVector(fwd,1.5);
+    var sloc=airportLocalPos(state.pos);
+    var target=new THREE.Vector3(sloc.x,0,sloc.z).addScaledVector(right,11.5).addScaledVector(fwd,1.5);
     target.y=0;
     var start=new THREE.Vector3(96,0,-178);
     var f=Math.min(1,airport.serviceT/4);
@@ -5966,7 +6446,7 @@ function updateAirport(dt){
       if(fuelHose&&fuelTruck){
         fuelHose.visible=true;
         var hoseA=new THREE.Vector3(fuelTruck.position.x,2.7,fuelTruck.position.z);
-        var hoseB=new THREE.Vector3(state.pos.x+right.x*1.1,1.5,state.pos.z+right.z*1.1);
+        var hoseB=new THREE.Vector3(sloc.x+right.x*1.1,1.5,sloc.z+right.z*1.1);
         var hoseDir=hoseB.clone().sub(hoseA);
         fuelHose.position.copy(hoseA).addScaledVector(hoseDir,0.5);
         fuelHose.scale.set(1,Math.max(0.1,hoseDir.length()),1);
@@ -5981,24 +6461,22 @@ function updateAirport(dt){
   }
   /* guia da etapa */
   if(airport.stage==='approach'){
-    airport.guidePos.set(0,2,AIRPORT.touchZ);airport.guideLabel='Pista a';
+    airport.guidePos.copy(airportWorldPos(0,2,AIRPORT.touchZ));airport.guideLabel='Pista a';
   }else if(airport.stage==='rollout'){
-    airport.guidePos.set(82,2,AIRPORT.apronZ);airport.guideLabel='Pátio a';
+    airport.guidePos.copy(airportWorldPos(82,2,AIRPORT.apronZ));airport.guideLabel='Pátio a';
   }else if(airport.stage==='service'){
     airport.guidePos.copy(state.pos);airport.guideLabel='Abastecendo';
   }else if(airport.stage==='takeoff'){
-    airport.guidePos.set(0,12,AIRPORT.endZ);airport.guideLabel='Fim da pista a';
+    airport.guidePos.copy(airportWorldPos(0,12,AIRPORT.endZ));airport.guideLabel='Fim da pista a';
   }else{
-    airport.guidePos.set(0,90,-760);
+    airport.guidePos.copy(airportWorldPos(0,90,-760));
     airport.guideLabel=(campaign.active&&campaign.stage===1)?'Suba a 90 m':'Suba reto';
   }
   if(airport.stage==='climb'&&state.mode==='flying'){
     if(airport.takeoff&&airport.gearTarget<0.5)airport.takeoff.gearUp=true;
     if(campaign.active&&campaign.stage===1){
       if(state.pos.y>=90&&airport.gear<0.5&&airport.gearTarget<0.5){
-        showToast('Altura alcançada! Entrando no canyon, fique baixo',3.4);
-        chime();
-        queueCampaignStage(2);
+        beginCanyonTransit();
       }else if(state.pos.y>=90){
         campaign.gearWarnT-=dt;
         if(campaign.gearWarnT<=0){
@@ -6006,7 +6484,15 @@ function updateAirport(dt){
           campaign.gearWarnT=3;
         }
       }
-    }else if(state.pos.y>58||(state.pos.z<-700&&state.pos.y>42))airportWin();
+    }else if(campaign.active&&campaign.stage===4){
+      /* arremeteu: volta a ser aproximação, tenta de novo */
+      if(state.pos.y>115){
+        airport.stage='approach';airport.landing=null;
+        showToast('Arremeteu! Volte, alinhe na pista e tente o pouso de novo',3.2);
+      }
+    }else if(airportFreeCycle){
+      /* a porta de região devolve ao mar quando subir ou afastar */
+    }else if(state.pos.y>58||(airportLocalPos(state.pos).z<-700&&state.pos.y>42))airportWin();
   }
 }
 
@@ -6091,6 +6577,8 @@ function step(dt,t){
     var effTarget=Math.max(20,Math.min(95,state.targetSpeed-forwardVec().y*16));
     if(phase===1&&state.integrity<35)
       effTarget=Math.min(effTarget,34+state.integrity*0.55); /* machucado perde força */
+    if(worldUnified&&phase===1&&airport.gear>0.5)
+      effTarget=Math.min(effTarget,58); /* trem baixado arrasta, como de verdade */
     state.speed+=(effTarget-state.speed)*Math.min(1,dt*0.8);
     /* metralhadora: Espaço ou botão Tiro segurado. F agora solta as chamas. */
     fireCooldown-=dt;
@@ -6101,7 +6589,7 @@ function step(dt,t){
         state.flareReloadT=0;state.flareAmmo++;syncFlare();
       }
     }else state.flareReloadT=0;
-    if(phase===1&&(keys[' ']||btnState.fire)&&fireCooldown<=0){
+    if(combatActive()&&(keys[' ']||btnState.fire)&&fireCooldown<=0){
       fireBullet();fireCooldown=0.14;
     }
     /* míssil: recarga de 1 a cada 4 s, até o máximo */
@@ -6110,7 +6598,7 @@ function step(dt,t){
       state.missileReloadT+=dt;
       if(state.missileReloadT>=4){
         state.missileReloadT=0;state.missileAmmo++;
-        $('missileCount').textContent=String(state.missileAmmo);
+        if(combatActive())$('missileCount').textContent=String(state.missileAmmo);
       }
     }else state.missileReloadT=0;
     }
@@ -6135,10 +6623,21 @@ function step(dt,t){
         if(phase===2&&state.mode==='flying')updateMission(dt);
       }else if(state.mode!=='falling'&&state.pos.y<9)state.pos.y=9;
     }
-    var altCap=phase===2?360:(phase===3?280:230);
+    var altCap=phase===3?280:360; /* alto o bastante para sair do canyon e passar as montanhas, sem corte */
     if(state.pos.y>altCap)state.pos.y=altCap;
   }
   if(phase===3&&state.mode!=='paused')updateAirport(dt);
+  if(worldUnified&&phase!==3&&state.mode!=='paused')updateGearVisual(dt);
+  if(state.mode!=='paused'){
+    updateUnifiedGates();
+    updateWorldVisibility();
+    if(scene.fog&&layerOn.atmosfera){
+      var fogK=Math.min(1,dt*0.8);
+      scene.fog.color.lerp(fogTarget.color,fogK);
+      scene.fog.near+=(fogTarget.near-scene.fog.near)*fogK;
+      scene.fog.far+=(fogTarget.far-scene.fog.far)*fogK;
+    }
+  }
 
   var bob=(!reduced&&layerOn.movimento)?Math.sin(t*1.7)*0.09:0;
   plane.position.copy(state.pos);plane.position.y+=bob;
@@ -6236,7 +6735,9 @@ function step(dt,t){
   sunCore.position.copy(sunSprite.position);
   sun.position.copy(state.pos).addScaledVector(SUN_DIR,300);
   sun.target.position.copy(state.pos);
-  if(phase===1)islands.forEach(function(o,idx){wrapAround(o,2200);
+  rim.position.copy(state.pos).add(tmpV.set(120,40,220));
+  fill.position.copy(state.pos).add(tmpV.set(200,160,140));
+  islands.forEach(function(o,idx){
     islandUniformData[idx].set(o.position.x,o.position.z,o.userData.R,0);});
   foamMat.opacity=0.16+Math.sin(t*1.4)*0.06;
   clouds.forEach(function(o){wrapAround(o,2000);if(state.mode!=='paused')o.position.x+=dt*1.6;});
@@ -6289,6 +6790,7 @@ function step(dt,t){
 
   /* câmera: persegue com atraso, balança e abre a visão com a velocidade */
   if(menu){
+    rearViewAmount=0;syncRearViewUI();
     state.menuAngle+=dt*(reduced?0.03:0.11);
     var menuDist=smallScreen()?15.5:21;
     tmpV.set(Math.sin(state.menuAngle)*menuDist,(state.crashed?9.5:6.5)+Math.sin(t*0.4)*2.2,Math.cos(state.menuAngle)*menuDist).add(state.pos);
@@ -6300,14 +6802,33 @@ function step(dt,t){
     camera.rotation.z+=camRoll;
     if(Math.abs(fov-54)>0.1){fov+=(54-fov)*dt*2;camera.fov=fov;camera.updateProjectionMatrix();}
   }else{
+    /* segurar o radar/C: amount vai a 1 e a câmera gira por cima do avião
+       até a frente dele, olhando para trás; soltar volta do mesmo jeito */
+    var rearTarget=rearViewWanted()?1:0;
+    rearViewAmount+=(rearTarget-rearViewAmount)*Math.min(1,dt*(reduced?10:4.2));
+    if(Math.abs(rearTarget-rearViewAmount)<0.002)rearViewAmount=rearTarget;
+    var rearEase=rearViewAmount*rearViewAmount*(3-2*rearViewAmount);
+    syncRearViewUI();
     var camYaw=crash?crash.camYaw:state.yaw;
     var backBase=phase===2?(smallScreen()?new THREE.Vector3(0,10.5,22):new THREE.Vector3(0,9,26)):
       (phase===3?(smallScreen()?new THREE.Vector3(0,7.2,17.5):new THREE.Vector3(0,6.2,20.5)):
       (smallScreen()?new THREE.Vector3(0,5.4,13.2):new THREE.Vector3(0,4.6,17.5)));
-    var back=backBase.applyEuler(new THREE.Euler(crash?0.10:state.pitch*0.45,camYaw,0,'YXZ'));
-    tmpV.copy(state.pos).add(back);
-    if(snapCamera){camPos.copy(tmpV);snapCamera=false;
-      camLook.copy(forwardVec().multiplyScalar(20).add(state.pos));}
+    var camEuler=new THREE.Euler(crash?0.10:state.pitch*0.45,camYaw,0,'YXZ');
+    var back=backBase.applyEuler(camEuler);
+    var frontBase=smallScreen()?new THREE.Vector3(0,6.4,-17):new THREE.Vector3(0,5.6,-21);
+    var front=frontBase.applyEuler(camEuler);
+    tmpV.copy(state.pos).add(back.lerp(front,rearEase));
+    /* a câmera persegue com atraso: sem avançar o alvo pela velocidade, ela
+       ficaria colada no nariz em vez de na frente olhando para trás */
+    if(rearEase>0)tmpV.addScaledVector(forwardVec(),state.speed*0.29*rearEase);
+    var look=forwardVec().multiplyScalar(phase===2?44:(phase===3?36:20)).add(state.pos);
+    look.y+=phase===2?-8:(phase===3?-3.2:(smallScreen()?-0.6:1.2)); /* canyon e aeroporto: olhar um pouco para baixo mostra chão e pista */
+    if(rearEase>0){
+      var rearLook=forwardVec().multiplyScalar(-34).add(state.pos);
+      rearLook.y+=2.0; /* avião embaixo no quadro, quem vem atrás aparece por cima dele */
+      look.lerp(rearLook,rearEase);
+    }
+    if(snapCamera){camPos.copy(tmpV);snapCamera=false;camLook.copy(look);}
     if(layerOn.movimento&&!reduced){
       camPos.lerp(tmpV,Math.min(1,dt*3.4));
       tmpV2.copy(camPos);
@@ -6324,13 +6845,11 @@ function step(dt,t){
     }else{
       camPos.copy(tmpV);camera.position.copy(tmpV);
     }
-    var look=forwardVec().multiplyScalar(phase===2?44:(phase===3?36:20)).add(state.pos);
-    look.y+=phase===2?-8:(phase===3?-3.2:(smallScreen()?-0.6:1.2)); /* canyon e aeroporto: olhar um pouco para baixo mostra chão e pista */
     if(layerOn.movimento&&!reduced)camLook.lerp(look,Math.min(1,dt*5.5));
     else camLook.copy(look);
     camera.lookAt(camLook);
     /* acompanha parte do giro, com atraso para não enjoar */
-    var rollTarget=(layerOn.movimento&&!crash)?Math.sin(state.roll)*0.42:0;
+    var rollTarget=((layerOn.movimento&&!crash)?Math.sin(state.roll)*0.42:0)*(1-rearEase);
     camRoll+=(rollTarget-camRoll)*Math.min(1,dt*4.5);
     camera.rotation.z+=camRoll;
     var targetFov=(layerOn.movimento?56+(state.speed/88)*14+surf.ab*4:58)-(smallScreen()?5:0)+(phase===2?9:(phase===3?4:0));
@@ -6338,7 +6857,7 @@ function step(dt,t){
   }
 
   /* trava de mira e aviso curto */
-  if(state.mode!=='paused'&&phase===1)updateLock(dt);
+  if(state.mode!=='paused'&&combatActive())updateLock(dt);
   if(phase===2&&state.mode!=='flying'&&state.mode!=='paused')updateMission(dt);
   if(state.toastT>0){
     state.toastT-=dt;
@@ -6354,13 +6873,13 @@ function step(dt,t){
   $('alt').textContent=String(Math.max(0,Math.round(state.pos.y)));
   var mins=Math.floor(state.elapsed/60),secs=Math.floor(state.elapsed%60);
   $('time').textContent=mins+':'+(secs<10?'0':'')+secs;
-  var near=phase===1?nearestEnemy():null;
+  var near=combatActive()?nearestEnemy():null;
   var toEnemy;
   if(phase===3){
     toEnemy=tmpV.copy(airport.guidePos).sub(state.pos);
     $('guideLabel').textContent=campaign.active?
       'Etapa '+campaign.stage+'/4 · '+airport.guideLabel:airport.guideLabel;
-    $('enemyDist').textContent=airport.stage==='service'?'—':String(Math.round(toEnemy.length()));
+    $('enemyDist').textContent=airport.stage==='service'?'—':Math.round(toEnemy.length())+' m';
     $('killCount').textContent=airport.stage==='approach'?'Pouso':
       (airport.stage==='rollout'?'Freie':(airport.stage==='service'?'Checklist':
       (airport.stage==='takeoff'?'Decole':'Suba')));
@@ -6371,14 +6890,55 @@ function step(dt,t){
     toEnemy=tmpV.copy(gp).sub(state.pos);
     $('guideLabel').textContent=campaign.active?
       'Etapa 2/4 · '+(mission.guideLabel||'Alvo a'):(mission.guideLabel||'Alvo a');
-    $('enemyDist').textContent=String(Math.round(toEnemy.length()));
+    $('enemyDist').textContent=Math.round(toEnemy.length())+' m';
     $('gCount').textContent=fmtG(mission.g);
     var paceTxt=(mission.pace>=0?'+':'−')+fmtTime(Math.abs(mission.pace));
     $('killCount').textContent=mission.stage==='climb'||!targetAlive?fmtTime(state.elapsed):paceTxt;
   }else{
-    toEnemy=near?tmpV.copy(near.group.position).sub(state.pos):tmpV.set(0,0,-1);
-    $('guideLabel').textContent=campaign.active?'Etapa 3/4 · Inimigo a':'Inimigo a';
-    $('enemyDist').textContent=near?String(Math.round(toEnemy.length())):'—';
+    var guideTarget=null,guideTxt='Inimigo a';
+    if(campaign.active&&campaign.stage===1){
+      /* a reta do aeroporto atravessaria a parede do canyon: a seta manda
+         contornar a faixa de montanhas pelo sul e só então entrar */
+      if(state.pos.x<-1400&&state.pos.z<-400){
+        guideTarget=new THREE.Vector3(-1700,80,750);
+        guideTxt='Etapa 1/4 · Contorne pelo sul a';
+      }else if(state.pos.z>420){
+        /* alinhar com a boca do canyon antes de entrar, sem bater na parede */
+        guideTarget=new THREE.Vector3(canyonCenterX(-1200),65,1200);
+        guideTxt='Etapa 1/4 · Alinhe com a entrada a';
+      }else{
+        guideTarget=new THREE.Vector3(canyonCenterX(-80),55,80);
+        guideTxt='Etapa 1/4 · Entrada do canyon a';
+      }
+    }else if(campaign.active&&campaign.stage===4){
+      if(state.pos.x>-1900&&state.pos.z<-7000){
+        guideTarget=new THREE.Vector3(-1900,260,-9900);
+        guideTxt='Etapa 4/4 · Saia pelo oeste, alto a';
+      }else{
+        guideTarget=airportWorldPos(0,55,520);
+        guideTxt='Etapa 4/4 · Aeroporto a';
+      }
+    }else if(near){
+      guideTarget=near.group.position;
+      guideTxt=campaign.active?'Etapa 3/4 · Inimigo a':'Inimigo a';
+    }else if(state.pos.x>-1400){
+      guideTarget=state.pos.z>-5000?new THREE.Vector3(-1700,80,750):
+        new THREE.Vector3(-1900,260,-9900);
+      guideTxt='Aeroporto pelo contorno a';
+    }else{
+      guideTarget=airportWorldPos(0,55,520);
+      guideTxt='Aeroporto a';
+    }
+    toEnemy=tmpV.copy(guideTarget).sub(state.pos);
+    var guideDist=toEnemy.length();
+    $('guideLabel').textContent=guideTxt;
+    $('enemyDist').textContent=guideDist>=1500?
+      (guideDist/1000).toFixed(1).replace('.',',')+' km':Math.round(guideDist)+' m';
+    if(campaign.active&&campaign.stage!==3){
+      $('killCount').textContent=guideDist>=1000?
+        (guideDist/1000).toFixed(1).replace('.',',')+' km':Math.round(guideDist)+' m';
+      $('missileCount').textContent='—';
+    }
   }
   if(phase===1)updateRadar();
   var bearing=Math.atan2(-toEnemy.x,-toEnemy.z);
@@ -6391,14 +6951,15 @@ function step(dt,t){
   var radarWarn=phase===2&&mission.stage==='canyon'&&state.pos.y>CANYON.ceiling;
   if(phase===3&&flying){
     var warn3='';
+    var wloc=airportLocalPos(state.pos);
     if(airport.stage==='approach'){
-      var desiredAlt=Math.max(2,(state.pos.z-AIRPORT.touchZ)*0.085+2);
+      var desiredAlt=Math.max(2,(wloc.z-AIRPORT.touchZ)*0.085+2);
       if(airport.gearTarget<0.5&&state.pos.y<55)warn3='Baixe o trem de pouso! Botão Trem ou tecla G';
       else if(state.speed>58)warn3='Rápido demais para pousar: freie para uns 165 km/h';
       else if(state.speed<34&&state.pos.y<60)warn3='Devagar demais: acelere um pouco';
-      else if(state.pos.z>AIRPORT.touchZ&&state.pos.y>desiredAlt+34)warn3='Alto demais: desça para a rampa da pista';
-      else if(Math.abs(state.pos.x)>42&&state.pos.y<70)warn3='Fora do eixo: alinhe com o centro da pista';
-    }else if(airport.stage==='rollout'&&state.speed>26&&state.pos.z<AIRPORT.endZ+190){
+      else if(wloc.z>AIRPORT.touchZ&&state.pos.y>desiredAlt+34)warn3='Alto demais: desça para a rampa da pista';
+      else if(Math.abs(wloc.x)>42&&state.pos.y<70)warn3='Fora do eixo: alinhe com o centro da pista';
+    }else if(airport.stage==='rollout'&&state.speed>26&&wloc.z<AIRPORT.endZ+190){
       warn3='Freie! O fim da pista está chegando';
     }else if(airport.stage==='takeoff'&&state.speed>34&&state.speed<47){
       warn3='Quase lá: puxe o manche a uns 165 km/h';
@@ -6406,9 +6967,25 @@ function step(dt,t){
     $('warn').textContent=warn3;
     $('warn').style.display=warn3?'block':'none';
   }else if(!radarWarn){
-    $('warn').textContent=phase===2?'Cuidado: perto da parede!':
-      (groundBelow>0.05?'Cuidado: perto da ilha!':'Cuidado: perto da água!');
-    $('warn').style.display=nearGround?'block':'none';
+    var warnTxt='';
+    if(phase===1&&flying&&campaign.active&&campaign.stage===1){
+      var es=-state.pos.z,ed=state.pos.x-canyonCenterX(es);
+      var eDist=Math.sqrt(ed*ed+(state.pos.z-80)*(state.pos.z-80));
+      if(eDist<1100&&state.pos.y>112)warnTxt='Desça: a entrada do canyon é baixa, abaixo das paredes';
+      else if(eDist<650&&state.speed>74)warnTxt='Freie um pouco para entrar no canyon';
+    }else if(phase===1&&flying&&(campaign.active?campaign.stage===4:true)){
+      var aloc=airportLocalPos(state.pos);
+      var aDist=Math.sqrt(aloc.x*aloc.x+(aloc.z+150)*(aloc.z+150));
+      if(aDist<1700&&state.speed>=72)warnTxt='Freie para uns 200 km/h para pousar no aeroporto';
+      else if(aDist<1700&&state.pos.y>=185)warnTxt='Desça para a aproximação do aeroporto';
+    }
+    if(!warnTxt&&phase===1&&flying&&groundBelow>100&&state.pos.y-groundBelow<48)
+      warnTxt='Montanha do canyon perto: suba por cima ou contorne a faixa';
+    if(!warnTxt&&nearGround)
+      warnTxt=phase===2?'Cuidado: perto da parede!':
+        (groundBelow>0.05?'Cuidado: perto da terra!':'Cuidado: perto da água!');
+    $('warn').textContent=warnTxt;
+    $('warn').style.display=warnTxt?'block':'none';
   }
 }
 
@@ -6444,6 +7021,7 @@ function loop(){
     errBox.textContent='Ops, algo travou: '+(e&&e.message?e.message:e);
   }
 }
+layoutCloudsForPhase();applyLayers();snapFog();updateWorldVisibility();
 loop();
 })();
 </script>
